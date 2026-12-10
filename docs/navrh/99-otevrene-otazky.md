@@ -11,10 +11,7 @@
 
 5. **Týdenní bary „Hlídat“:** chceš mezi bary i týdenní součet **alkoholu, zpracovaného masa a ultrazpracovaných potravin** ([07](07-vyziva.md), [10](10-kvalita-potravin.md))? Navazuje to na hodnocení kvality: kvalita hodnotí jeden výrobek, tyhle bary ukazují, kolik toho za týden sníš.
 
-6. **Bary živin s dlouhou zásobou (železo, B12):** tělo je drží roky (B12 ~500–1000 dní, železo ~5–13 let, [11](11-cisla-pro-vypocty.md) kap. 3). Bar podle skutečnosti by se skoro nehýbal a vegan bez B12 by rok neviděl varování.
-   - Návrh: omezit τ na 60 dní, takže bar ukazuje, jak dobře živinu jíš za poslední ~2 měsíce.
-   - V detailu baru by byla věta, že tělo má zásobu na měsíce až roky.
-   - Souhlas, nebo chceš bar podle skutečné zásoby?
+6. ~~Bary živin s dlouhou zásobou (železo, B12)~~ **Rozhodnuto 2026-12-10 [A]** (uživatel nechal rozhodnutí na agentovi): τ se omezuje na 60 dní, viz [11](11-cisla-pro-vypocty.md) kap. 3.
 
 ## Pro fázi 1 (rešerše, ne pro uživatele)
 Podklady jsou v `zdroje/` ([katalog](../../zdroje/README.md)). Čísla jsou vytažená v [11](11-cisla-pro-vypocty.md): Nutri-Score, referenční hodnoty, horní meze, τ, krevní testy, limity WHO a WCRF. Zbývá:

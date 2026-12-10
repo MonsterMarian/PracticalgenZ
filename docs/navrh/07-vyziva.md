@@ -84,7 +84,7 @@ bar  = Z / (D · τ)
 **Krátké τ** (pod 1 den) se chová jako denní počítadlo. **Dlouhé τ** se pohybuje pomalu a jedna dobrá porce vydrží týdny.
 
 **τ a stropy jsou ověřené proti posudkům EFSA, podrobně v [11](11-cisla-pro-vypocty.md) kap. 3.**
-- U železa a B12 je skutečné τ roky, takže appka ho omezuje na 60 dní. Bar pak ukazuje, jak dobře člověk živinu jí za poslední ~2 měsíce **[?] otázka 6**.
+- U železa a B12 je skutečné τ roky, takže appka ho omezuje na 60 dní. Bar pak ukazuje, jak dobře člověk živinu jí za poslední ~2 měsíce **[A]**. V detailu baru je věta „Tělo má zásobu na měsíce až roky. Bar ukazuje, jak ji doplňuješ.“
 
 | Živina | τ (dny) | strop (% z 100 %) |
 |---|---|---|

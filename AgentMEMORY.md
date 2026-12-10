@@ -1,6 +1,6 @@
 # AgentMEMORY — practic GenZ
 
-Aktualizováno: 2026-12-10 14:15
+Aktualizováno: 2026-12-10 14:30
 
 ## Cíl repa
 Android appka pro „broke“ studenty a lidi na začátku kariéry. Tři funkce:
@@ -23,7 +23,7 @@ Seznam konkurence: `docs/podobne-aplikace.md`.
 
 ## Další kroky
 1. Zapracovat odpovědi na otázky 1–5 (historie lednice v domácnosti, sdílení cen mezi všemi, kdo opravuje výrobky, push notifikace, týdenní bary Hlídat).
-2. Uživatel: odpovědět na otázky 1–6 v 99 (nová 6 = omezit τ železa/B12 na 60 dní) a schválit návrh. Člověk zkontrolovat tabulky [zkontrolovat] v 11 proti PDF. Pak tabulka rizik éček a ~40 textů důvodů (10).
+2. Uživatel: odpovědět na otázky 1–5 v 99 a schválit návrh. Člověk zkontrolovat tabulky [zkontrolovat] v 11 proti PDF. Pak tabulka rizik éček a ~40 textů důvodů (10).
 3. Fáze 1: rešerše konkurence a ověření zbylých značek **[F1]** v `docs/navrh/`.
 
 ## Rozhodnutí a poznámky
@@ -43,6 +43,7 @@ Seznam konkurence: `docs/podobne-aplikace.md`.
 - 2026-12-10 10:43 — zadání nápadu + odpovědi na 10 otázek → založena paměť s rozhodnutími.
 - 2026-12-10 10:56 — odpovědi na domácnost/ceny/model zásob → specifikace v1.
 - 2026-12-10 11:03 — „přihlášení přes DB z MW a BN“ + „seznam podobných appek“ → spec na sdílený Supabase; docs/podobne-aplikace.md.
+- 2026-12-10 14:30 — otázka 6 (τ železa/B12): uživatel „nevím, poraď si“ → rozhodl agent: τ omezené na 60 dní + věta v detailu baru; zapsáno v 07, 11, 99.
 - 2026-12-10 14:15 — „dostahuj co chybí přes můj plugin a vytáhni čísla“ → do pluginu přidán tools/fetch-file.ts (push v jeho repu), staženo 84/86; nová kap. 11 s čísly (EFSA DRV/UL, Mifflin, τ, krevní testy, limity WHO/WCRF, Nutri-Score 2022/2023, prahy EU tvrzení); 07 a 10 navázány na 11 (τ C 34, D 21, Fe a B12 omezeno na 60 → otázka 6; bílkoviny sport 1,4 g/kg; učení z váhy až po 3 týdnech).
 - 2026-12-10 13:06 — „stáhni všechny dokumenty k výpočtům zdravosti“ → zdroje/ (seznam, stahovač, stav, katalog), 60/86 staženo, 26 k ručnímu stažení; 07 opraveno na pásma tlaku ESC 2024.
 - 2026-12-10 11:45 — „kvalita produktu (pivo vs chleba) + odůvodnění a účinky“ → nový 10-kvalita-potravin.md, napojeno do 02/03/04/05/07/08/09, otázka 5 (týdenní bary Hlídat).

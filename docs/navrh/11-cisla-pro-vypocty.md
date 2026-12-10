@@ -121,12 +121,12 @@ Volby v appce tedy sedí. **Kontrola podle EFSA** (18–29 let, PAL 1,6): muž 1
 | vitamín B12 | ztráty 0,1–0,2 % zásoby denně; zásoba 2–3 mg | **~500–1000 dní** | efsa-drv-b12-2015, kap. 2.3.6 |
 | zinek | žádné hlavní úložiště | krátké, dny | efsa-drv-zinek-2014 |
 
-### Problém: skutečné τ je u části živin roky **[?] otázka 6**
+### Problém: skutečné τ je u části živin roky
 - Původní zástupné hodnoty v [07](07-vyziva.md) byly u vitamínu C, D a hořčíku zhruba správně. **U železa a B12 byly 10–30× kratší než ve skutečnosti.**
 - **Se skutečným τ by se bar B12 skoro nehýbal.** Vegan bez B12 by po měsíci viděl 97 % a appka by ho nevarovala ještě rok.
 - Fyziologicky je to pravda, nedostatek B12 se opravdu rozvíjí roky. Pro appku, která má radit, co jíst, je to ale k ničemu.
 
-**Návrh [A]:**
+**Rozhodnuto [A]** (2026-12-10, uživatel nechal rozhodnutí na agentovi):
 1. τ v appce = min(skutečné τ, **60 dní**). Bar pak ukazuje, jak dobře člověk danou živinu jí za poslední ~2 měsíce. Není to přesná zásoba v játrech.
 2. V detailu baru u živin s dlouhou zásobou (železo, B12, folát, jód, vitamín A) věta: „Tělo má zásobu na měsíce až roky. Bar ukazuje, jak ji doplňuješ.“
 3. Krevní test (níže) pak ukáže skutečný stav.
