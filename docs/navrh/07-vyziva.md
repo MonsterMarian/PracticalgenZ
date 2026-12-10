@@ -135,9 +135,13 @@ Většinu vitamínu D tělo vyrobí ze slunce a appka slunce nevidí. U baru vit
 
 **Bílkoviny:** 0,8 g/kg (standard), 1,2 g/kg (sport), 1,6 g/kg (svaly).
 
-**Krevní tlak:**
-- 130/80 a výš → limit soli 5 g/den a vyšší cíl draslíku.
-- 180/120 a výš → jen zpráva „Tohle je vysoký tlak, obrať se na lékaře“, nic víc.
+**Krevní tlak** (pásma podle ESC 2024, zdroj v `zdroje/`):
+- **pod 120/70:** standard.
+- **120–139 / 70–89 (zvýšený tlak):** limit soli 5 g/den a vyšší cíl draslíku.
+- **140/90 a výš (hypertenze):** totéž + poznámka „tohle už je vysoký tlak, řeš ho s lékařem“.
+- **180/120 a výš:** jen zpráva „obrať se na lékaře“, nic víc.
+
+V první verzi tu byla hranice 130/80 z paměti. Opraveno podle ESC 2024.
 
 **Těhotenství a kojení:**
 - hodnoty EFSA, alkohol 0, hlídání vitamínu A;

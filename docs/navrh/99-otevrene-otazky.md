@@ -12,6 +12,7 @@
 5. **Týdenní bary „Hlídat“:** chceš mezi bary i týdenní součet **alkoholu, zpracovaného masa a ultrazpracovaných potravin** ([07](07-vyziva.md), [10](10-kvalita-potravin.md))? Navazuje to na hodnocení kvality: kvalita hodnotí jeden výrobek, tyhle bary ukazují, kolik toho za týden sníš.
 
 ## Pro fázi 1 (rešerše, ne pro uživatele)
+Podklady jsou stažené v `zdroje/` ([katalog](../../zdroje/README.md)). Další krok: vytáhnout z nich čísla do tabulek pro výpočty.
 - Hodnocení kvality: aktuální verze algoritmu Nutri-Score, tabulka rizik přídatných látek (EFSA, IARC), zdroje pro ~40 důvodů, doporučení WHO/WCRF pro alkohol a zpracované maso, soudní spor Yuka vs. výrobci uzenin (co přesně bylo problém).
 - Datové zdroje a licence: Open Food Facts (API, ODbL), USDA FDC, česká nutriční databáze, české recepty.
 - Referenční hodnoty živin: EFSA nebo DACH, hranice pro krevní testy.

@@ -1,0 +1,87 @@
+tema	soubor	zdroj	popis	licence
+01-referencni-hodnoty	efsa-drv-souhrn-2017.pdf	https://www.efsa.europa.eu/sites/default/files/2017_09_DRVs_summary_report.pdf	EFSA: souhrn referenčních hodnot všech živin (PRI, AR, AI) podle věku, pohlaví, těhotenství	EFSA, volně k použití s citací
+01-referencni-hodnoty	efsa-ul-souhrn.pdf	https://www.efsa.europa.eu/sites/default/files/2024-05/ul-summary-report.pdf	EFSA: přehled horních bezpečných mezí (UL), aktuální verze	EFSA, volně k použití s citací
+01-referencni-hodnoty	efsa-ul-metodika-2024.pdf	https://ueaeprints.uea.ac.uk/97593/1/EFSA_panel_2024_EFSA_Journal.pdf	EFSA 2024: metodika stanovení a použití UL	CC BY-ND 4.0
+01-referencni-hodnoty	efsa-drv-energie-2013.pdf	doi:10.2903/j.efsa.2013.3005	EFSA: referenční hodnoty pro energii (PAL, výdej)	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-zinek-2014.pdf	doi:10.2903/j.efsa.2014.3844	EFSA: zinek	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-selen-2014.pdf	doi:10.2903/j.efsa.2014.3846	EFSA: selen	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-jod-2014.pdf	doi:10.2903/j.efsa.2014.3660	EFSA: jód	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-horcik-2015.pdf	doi:10.2903/j.efsa.2015.4186	EFSA: hořčík	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-b12-2015.pdf	doi:10.2903/j.efsa.2015.4150	EFSA: vitamín B12 (zásoby v těle)	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-fosfor-2015.pdf	doi:10.2903/j.efsa.2015.4185	EFSA: fosfor	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-vitamin-e-2015.pdf	doi:10.2903/j.efsa.2015.4149	EFSA: vitamín E	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-b6-2016.pdf	doi:10.2903/j.efsa.2016.4485	EFSA: vitamín B6	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-thiamin-2016.pdf	doi:10.2903/j.efsa.2016.4653	EFSA: thiamin (B1)	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-vitamin-k-2017.pdf	doi:10.2903/j.efsa.2017.4780	EFSA: vitamín K	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-riboflavin-2017.pdf	doi:10.2903/j.efsa.2017.4919	EFSA: riboflavin (B2)	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-sodik-2019.pdf	doi:10.2903/j.efsa.2019.5778	EFSA: sodík	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-chlorid-2019.pdf	doi:10.2903/j.efsa.2019.5779	EFSA: chlorid	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-vitamin-c-2013.pdf	doi:10.2903/j.efsa.2013.3418	EFSA: vitamín C	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-vitamin-d-2016.pdf	doi:10.2903/j.efsa.2016.4547	EFSA: vitamín D	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-folat-2014.pdf	doi:10.2903/j.efsa.2014.3893	EFSA: folát	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-zelezo-2015.pdf	doi:10.2903/j.efsa.2015.4254	EFSA: železo	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-vapnik-2015.pdf	doi:10.2903/j.efsa.2015.4101	EFSA: vápník	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-drasik-2016.pdf	doi:10.2903/j.efsa.2016.4592	EFSA: draslík	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-bilkoviny-2012.pdf	doi:10.2903/j.efsa.2012.2557	EFSA: bílkoviny	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-sacharidy-vlaknina-2010.pdf	doi:10.2903/j.efsa.2010.1462	EFSA: sacharidy a vláknina	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-tuky-2010.pdf	doi:10.2903/j.efsa.2010.1461	EFSA: tuky	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-voda-2010.pdf	doi:10.2903/j.efsa.2010.1459	EFSA: voda	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-vitamin-a-2015.pdf	doi:10.2903/j.efsa.2015.4028	EFSA: vitamín A	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-niacin-2014.pdf	doi:10.2903/j.efsa.2014.3759	EFSA: niacin (B3)	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-biotin-2014.pdf	doi:10.2903/j.efsa.2014.3580	EFSA: biotin (B7)	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-kys-pantotenova-2014.pdf	doi:10.2903/j.efsa.2014.3581	EFSA: kyselina pantotenová (B5)	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-med-2015.pdf	doi:10.2903/j.efsa.2015.4253	EFSA: měď	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-drv-cholin-2016.pdf	doi:10.2903/j.efsa.2016.4484	EFSA: cholin	EFSA, CC BY-ND
+01-referencni-hodnoty	efsa-ul-vitamin-d-2023.pdf	doi:10.2903/j.efsa.2023.8145	EFSA: nová horní mez vitamínu D	CC BY-ND 4.0
+01-referencni-hodnoty	efsa-ul-b6-2023.pdf	doi:10.2903/j.efsa.2023.8006	EFSA: nová horní mez B6	CC BY-ND 4.0
+01-referencni-hodnoty	efsa-ul-selen-2023.pdf	doi:10.2903/j.efsa.2023.7704	EFSA: nová horní mez selenu	CC BY-ND 4.0
+01-referencni-hodnoty	efsa-ul-folat-2023.pdf	doi:10.2903/j.efsa.2023.8353	EFSA: nová horní mez kyseliny listové	CC BY-ND 4.0
+01-referencni-hodnoty	efsa-ul-vitamin-e-2024.pdf	doi:10.2903/j.efsa.2024.8953	EFSA: nová horní mez vitamínu E	CC BY-ND 4.0
+01-referencni-hodnoty	efsa-ul-vitamin-a-2024.pdf	doi:10.2903/j.efsa.2024.8814	EFSA: nová horní mez vitamínu A	CC BY-ND 4.0
+01-referencni-hodnoty	efsa-ul-zelezo-2024.pdf	doi:10.2903/j.efsa.2024.8819	EFSA: nová horní mez železa	CC BY-ND 4.0
+01-referencni-hodnoty	fao-who-vitaminy-mineraly-2004.pdf	https://iris.who.int/server/api/core/bitstreams/d2d18d86-d4ef-471e-a4a0-964044f31c3f/content	FAO/WHO: potřeba vitamínů a minerálů (zásoby, vstřebávání)	WHO, CC BY-NC-SA 3.0 IGO (ověřit)
+02-energie-a-vaha	fao-who-unu-energie-2004.pdf	https://www.fao.org/3/y5686e/y5686e.pdf	FAO/WHO/UNU: potřeba energie člověka (BMR, PAL)	FAO, volně s citací
+02-energie-a-vaha	hall-2011-energeticka-nerovnovaha.pdf	doi:10.1016/S0140-6736(11)60812-X	Hall 2011 (Lancet): jak energetická nerovnováha mění váhu (proč 7700 kcal/kg nestačí)	ověřit (PMC)
+02-energie-a-vaha	thomas-2013-3500kcal.pdf	doi:10.1038/ijo.2013.51	Thomas 2013: lze zhubnout 0,45 kg týdně deficitem 3500 kcal?	ověřit (PMC)
+02-energie-a-vaha	mifflin-1990-bmr.pdf	doi:10.1093/ajcn/51.2.241	Mifflin-St Jeor 1990: rovnice bazálního metabolismu	pravděpodobně placené
+02-energie-a-vaha	issn-bilkoviny-sport-2017.pdf	doi:10.1186/s12970-017-0177-8	ISSN 2017: bílkoviny a sport (g/kg)	CC BY 4.0
+03-zasoby-v-tele	levine-1996-vitamin-c-farmakokinetika.pdf	doi:10.1073/pnas.93.8.3704	Levine 1996: farmakokinetika vitamínu C, nasycení a vylučování (strop zásoby)	ověřit (PMC)
+03-zasoby-v-tele	jones-2008-vitamin-d-farmakokinetika.pdf	doi:10.1093/ajcn/88.2.582S	Jones 2008: farmakokinetika vitamínu D, poločas 25(OH)D	pravděpodobně placené
+04-krevni-testy	who-feritin-2020.pdf	https://iris.who.int/server/api/core/bitstreams/ccf25949-dfa7-4409-8b86-ade1a48dbd8f/content	WHO 2020: feritin a zásoby železa, hranice	CC BY-NC-SA 3.0 IGO
+04-krevni-testy	who-folat-krev-2015.pdf	https://iris.who.int/server/api/core/bitstreams/39db82a4-395b-43cc-ad5d-949f6d647d8a/content	WHO 2015: folát v séru a erytrocytech, hranice	WHO, CC BY-NC-SA 3.0 IGO (ověřit)
+05-tlak-a-stavy	who-sodik-2012.pdf	https://iris.who.int/server/api/core/bitstreams/d0f9feb5-ed78-44d1-9e06-533a93352012/content	WHO 2012: příjem sodíku (max 2 g sodíku / 5 g soli)	WHO (ověřit licenci)
+05-tlak-a-stavy	who-drasik-2012.pdf	https://iris.who.int/server/api/core/bitstreams/8516dcd5-49a9-486e-890b-48471468a5bb/content	WHO 2012: příjem draslíku	WHO (ověřit licenci)
+06-kvalita-nutriscore	nutriscore-potraviny-2022.pdf	https://mpc.gouvernement.lu/dam-assets/le-minist%C3%A8re/consodur/2022-main-algorithm-report-update-final.pdf	Nutri-Score: aktualizovaný algoritmus pro potraviny (tabulky bodů)	vládní dokument, volně s citací
+06-kvalita-nutriscore	nutriscore-napoje-2023.pdf	https://www.santepubliquefrance.fr/sites/default/files/rdd/document/Update%20report%20beverages_31%2001%202023-VOTED.pdf	Nutri-Score: aktualizovaný algoritmus pro nápoje	vládní dokument, volně s citací
+07-kvalita-nova	fao-nova-2019.pdf	https://www.fao.org/3/ca5644en/ca5644en.pdf	FAO 2019: ultrazpracované potraviny a klasifikace NOVA	FAO, CC BY-NC-SA 3.0 IGO
+07-kvalita-nova	monteiro-2019-upf-jak-poznat.pdf	doi:10.1017/S1368980018003762	Monteiro 2019: ultrazpracované potraviny, co to je a jak je poznat	ověřit (PMC)
+07-kvalita-nova	lane-2024-bmj-upf-zdravi.pdf	doi:10.1136/bmj-2023-077310	Lane 2024 (BMJ): zastřešující přehled, ultrazpracované potraviny a zdraví	CC BY-NC 4.0
+07-kvalita-nova	off-nova.html	https://world.openfoodfacts.org/nova	Open Food Facts: jak počítá skupinu NOVA	CC BY-SA
+08-kvalita-aditiva	off-taxonomie-aditiva.json	https://static.openfoodfacts.org/data/taxonomies/additives.json	Open Food Facts: taxonomie přídatných látek (E-čísla, hodnocení EFSA)	ODbL
+08-kvalita-aditiva	off-taxonomie-tridy-aditiv.json	https://static.openfoodfacts.org/data/taxonomies/additives_classes.json	Open Food Facts: třídy přídatných látek	ODbL
+08-kvalita-aditiva	off-taxonomie-alergeny.json	https://static.openfoodfacts.org/data/taxonomies/allergens.json	Open Food Facts: alergeny	ODbL
+08-kvalita-aditiva	off-taxonomie-kategorie.json	https://static.openfoodfacts.org/data/taxonomies/categories.json	Open Food Facts: kategorie (pro poznání uzenin, nápojů atd.)	ODbL
+08-kvalita-aditiva	efsa-dusitany-2017.pdf	doi:10.2903/j.efsa.2017.4786	EFSA 2017: přehodnocení dusitanů E249–E250	CC BY-ND 4.0
+08-kvalita-aditiva	efsa-dusicnany-2017.pdf	doi:10.2903/j.efsa.2017.4787	EFSA 2017: přehodnocení dusičnanů E251–E252	CC BY-ND 4.0
+08-kvalita-aditiva	who-nekaloricka-sladidla-2023.pdf	https://iris.who.int/server/api/core/bitstreams/e567a191-33a4-44ff-8b37-788a4e432764/content	WHO 2023: nekalorická sladidla	WHO (ověřit licenci)
+09-kvalita-rizika	anderson-2023-alkohol-nizke-davky.pdf	doi:10.1016/S2468-2667(22)00317-6	Anderson 2023 (Lancet Public Health): rizika i nízkých dávek alkoholu, WHO Evropa	CC BY (ověřit)
+09-kvalita-rizika	who-alkohol-zprava-2024.pdf	https://iris.who.int/server/api/core/bitstreams/32b161e9-5683-40f5-a1c3-1c92a76d5cda/content	WHO 2024: globální zpráva o alkoholu a zdraví	WHO (ověřit licenci)
+09-kvalita-rizika	wcrf-10-zpusobu-2023.pdf	https://www.wcrf.org/wp-content/uploads/2024/09/10-ways-to-protect-yourself-against-cancer_2023.pdf	WCRF: doporučení k prevenci rakoviny (maso, alkohol)	© WCRF
+09-kvalita-rizika	who-cukry-2015.pdf	https://iris.who.int/server/api/core/bitstreams/4be74f01-de93-4596-bbd1-02a97afb1221/content	WHO 2015: příjem cukrů (max 10 % energie)	WHO (ověřit licenci)
+09-kvalita-rizika	efsa-volne-cukry-2022.pdf	doi:10.2903/j.efsa.2022.7074	EFSA 2022: horní mez příjmu volných cukrů	CC BY-ND 4.0
+09-kvalita-rizika	who-nasycene-trans-tuky-2023.pdf	https://iris.who.int/server/api/core/bitstreams/463fa93e-6c17-4e5b-a4d7-928354ea34c3/content	WHO 2023: nasycené a trans tuky	WHO (ověřit licenci)
+09-kvalita-rizika	who-celkovy-tuk-2023.pdf	https://iris.who.int/server/api/core/bitstreams/fe09e661-09a6-4f53-ae8a-420cbd0c6a6e/content	WHO 2023: celkový tuk	WHO (ověřit licenci)
+09-kvalita-rizika	efsa-kofein-2015.pdf	doi:10.2903/j.efsa.2015.4102	EFSA 2015: bezpečnost kofeinu (energetické nápoje, mladiství, těhotenství)	EFSA, CC BY-ND
+10-databaze-slozeni	usda-sr-legacy-csv-2018-04.zip	https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip	USDA SR Legacy: ~7800 potravin, kompletní živiny	veřejné dílo (USA)
+10-databaze-slozeni	usda-foundation-csv-2026-10-29.zip	https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_csv_2026-10-29.zip	USDA Foundation Foods: nejpřesnější analytická data	veřejné dílo (USA)
+10-databaze-slozeni	usda-foundation-dokumentace-2024.pdf	https://fdc.nal.usda.gov/docs/Foundation_Foods_Documentation_Apr2024.pdf	USDA: dokumentace Foundation Foods	veřejné dílo (USA)
+10-databaze-slozeni	uk-cofid-2021.xlsx	https://assets.publishing.service.gov.uk/media/60538b91e90e07527df82ae4/McCance_Widdowsons_Composition_of_Foods_Integrated_Dataset_2021..xlsx	UK CoFID 2021: evropská tabulka složení potravin	Open Government Licence v3
+10-databaze-slozeni	uk-cofid-2021-uzivatelska-prirucka.pdf	https://assets.publishing.service.gov.uk/media/60538e66d3bf7f03249bac58/McCance_and_Widdowsons_Composition_of_Foods_integrated_dataset_2021.pdf	UK CoFID: příručka	Open Government Licence v3
+11-legislativa	eu-1169-2011-informace-o-potravinach.pdf	https://publications.europa.eu/resource/celex/02011R1169-20180101	EU 1169/2011: povinné údaje na obalu, referenční příjmy (příloha XIII)	EUR-Lex, volně
+11-legislativa	eu-1333-2008-pridatne-latky.pdf	https://publications.europa.eu/resource/celex/32008R1333	EU 1333/2008: přídatné látky	EUR-Lex, volně
+11-legislativa	eu-1924-2006-tvrzeni.pdf	https://publications.europa.eu/resource/celex/32006R1924	EU 1924/2006: výživová a zdravotní tvrzení	EUR-Lex, volně
+11-legislativa	eu-432-2012-povolena-tvrzeni.pdf	https://publications.europa.eu/resource/celex/32012R0432	EU 432/2012: seznam povolených zdravotních tvrzení (texty účinků)	EUR-Lex, volně
+11-legislativa	eu-2019-649-trans-tuky.pdf	https://publications.europa.eu/resource/celex/32019R0649	EU 2019/649: limit průmyslových trans tuků	EUR-Lex, volně
+12-carove-kody	gs1-obecne-specifikace.pdf	https://www.gs1.org/docs/barcodes/GS1_General_Specifications.pdf	GS1: specifikace čárových kódů (prefixy 20–29 pro váhové zboží)	© GS1, volně ke stažení
+09-kvalita-rizika	iarc-114-tiskova-zprava-2015.pdf	https://www.iarc.who.int/wp-content/uploads/2018/07/pr240_E.pdf	IARC 2015: tisková zpráva, zpracované maso = skupina 1, červené maso = 2A	© IARC/WHO, volně s citací
+09-kvalita-rizika	iarc-114-otazky-odpovedi.pdf	https://www.iarc.who.int/wp-content/uploads/2018/07/Monographs-QA_Vol114.pdf	IARC: otázky a odpovědi ke zpracovanému a červenému masu (kolik, jaké riziko)	© IARC/WHO, volně s citací
