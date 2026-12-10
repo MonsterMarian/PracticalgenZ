@@ -48,10 +48,10 @@ skóre = min(skóre, strop za zvláštní rizika)
 ```
 
 ### 1. Výživa (0–100)
-- **Podklad:** **Nutri-Score** (oficiální evropský algoritmus, aktuální verze **[F1]**), spočítaný z hodnot na 100 g/ml.
+- **Podklad:** **Nutri-Score** (oficiální evropský algoritmus, verze 2022 pro potraviny a 2023 pro nápoje; tabulky bodů v [11](11-cisla-pro-vypocty.md) kap. 6), spočítaný z hodnot na 100 g/ml.
   - Penalizuje energii, cukry, nasycené tuky a sůl.
   - Kladně hodnotí vlákninu, bílkoviny a podíl ovoce, zeleniny, luštěnin a ořechů.
-- **Převod na 0–100:** body Nutri-Score se lineárně převedou na 0–100 (A ≈ 80–100 … E ≈ 0–20).
+- **Převod na 0–100:** lineárně v rámci třídy (A = 80–100 … E = 0–19), takže hranice tříd sedí na hranice odznaků ([11](11-cisla-pro-vypocty.md) kap. 6).
 - **Počítáme ho sami** z výživových hodnot, nepřebíráme ho. Funguje tak i u výrobků bez Nutri-Score na obalu a u obecných potravin.
 
 ### 2. Zpracování (0–100)
@@ -91,7 +91,7 @@ Texty „účinek na tebe“ **negeneruje AI za běhu**. Jsou to předem napsan�
 
 - **Jeden důvod = jeden záznam:**
   - klíč (např. `salt_high`, `alcohol`, `processed_meat`, `fiber_high`, `wholegrain`, `e250`);
-  - práh, od kdy platí (např. sůl > 1,5 g/100 g = hodně, < 0,3 g = málo);
+  - práh, od kdy platí: „málo“ podle výživových tvrzení EU (např. sůl ≤ 0,3 g/100 g), „hodně“ podle bodů Nutri-Score (např. sůl > 1,4 g/100 g), viz [11](11-cisla-pro-vypocty.md) kap. 7;
   - **krátký text** (jedna věta na kartu) a **dlouhý text** (účinek);
   - síla důkazů, zdroj (odkaz) a datum poslední kontroly.
 - **Rozsah v MVP:** ~40 důvodů. Sůl, cukry, nasycené tuky, vláknina, bílkoviny, celozrnné, ovoce/zelenina/luštěniny, NOVA 4, alkohol, zpracované maso, trans tuky, energetický nápoj, ~20 nejčastějších éček.

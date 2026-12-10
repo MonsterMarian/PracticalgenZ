@@ -30,7 +30,7 @@ tema	soubor	stav	bajtu	sha256	poznamka
 11-legislativa	eu-1169-2011-informace-o-potravinach.pdf	ok	745522	a26893248b273af8139f91baea1dbbc1f3c32356e944e41b7673ccf4cc066da9	už staženo
 11-legislativa	eu-1333-2008-pridatne-latky.pdf	ok	165128	0fe0ce13bf8f812ec501cc975c3446b0c8e804a0eb9f7015ffb06bcc97938167	už staženo
 11-legislativa	eu-1924-2006-tvrzeni.pdf	ok	238917	09c81574e19649d1dd7e94a66eafed36e41b5a94c32fa81b9c26486eb65d5dac	už staženo
-11-legislativa	eu-432-2012-povolena-tvrzeni.pdf	CHYBA			HTTP 404
+11-legislativa	eu-432-2012-povolena-tvrzeni.pdf	ok	1164541	9dbcbedb19cc59ccbf5f61a0c6ebfae05f41cab90ec649fc4ef026a5a047bf6a	už staženo
 11-legislativa	eu-2019-649-trans-tuky.pdf	ok	386364	b7ca303f6f15ab36fe4afe59114b6a6543b16faf4844fe183ec8416687a8c9d0	už staženo
 12-carove-kody	gs1-obecne-specifikace.pdf	ok	12175796	d32eae37039bdce4931714d6eae73fd682d060c692edecc23620233b0733efe6	už staženo
 09-kvalita-rizika	iarc-114-tiskova-zprava-2015.pdf	ok	43121	1ac5ad626ddf5582884e06e7ae6a3b54501cd55f59c94efbdc5aee01754f153a	už staženo
@@ -38,10 +38,10 @@ tema	soubor	stav	bajtu	sha256	poznamka
 01-referencni-hodnoty	efsa-drv-energie-2013.pdf	ok	3584390	1c3667b5d7ebcad12e0c33be1cde201e873bc3fd7d342b46a66433e951359647	už staženo
 01-referencni-hodnoty	efsa-drv-zinek-2014.pdf	ok	1685749	9070d8b0b12200f2a095095ef98dfd8ec5fa4d22980acee4db53eca68d9e3d4a	už staženo
 01-referencni-hodnoty	efsa-drv-selen-2014.pdf	ok	1217825	cafdf6fd075bfd4f56c9cfd6444cfb48d8a7d0c04e7a590c85fb0325029234ad	už staženo
-01-referencni-hodnoty	efsa-drv-jod-2014.pdf	ok	912062	5293e5087dcb08c069db8b01c5a81451f0564516c54290b3f571cc16713c3faa	https://europepmc.org/articles/PMC13159826?pdf=render
+01-referencni-hodnoty	efsa-drv-jod-2014.pdf	ok	912062	5293e5087dcb08c069db8b01c5a81451f0564516c54290b3f571cc16713c3faa	už staženo
 01-referencni-hodnoty	efsa-drv-horcik-2015.pdf	ok	1262974	e1d20d62af996900e7740e7a8a7c1bfc1d73f6a45139641404cc9107f2030f0c	už staženo
 01-referencni-hodnoty	efsa-drv-b12-2015.pdf	ok	1283675	e33f70b3003605c1eeb113183f5e4d7a95c792891d31ef7f567fdfe866ff8319	už staženo
-01-referencni-hodnoty	efsa-drv-fosfor-2015.pdf	ok	1103895	57fe294e063d101b8e00c6daec7cef95aebb8935b7bc9a9429d7001a0aad83b8	https://europepmc.org/articles/PMC13151608?pdf=render
+01-referencni-hodnoty	efsa-drv-fosfor-2015.pdf	ok	1103895	57fe294e063d101b8e00c6daec7cef95aebb8935b7bc9a9429d7001a0aad83b8	už staženo
 01-referencni-hodnoty	efsa-drv-vitamin-e-2015.pdf	ok	1450545	fcce887f4043631ac30a5de80ff00485855a2f70c37674bcc20d0e9a8eb8293e	už staženo
 01-referencni-hodnoty	efsa-drv-b6-2016.pdf	ok	3974642	26e71045f4827871decbdfbedf5649d19c744951f2bd27e61363613c0c216780	už staženo
 01-referencni-hodnoty	efsa-drv-thiamin-2016.pdf	ok	2944028	95b76ab1893fb42bfb1d063612284958e7cfcb7c73394ce48489085027ebc915	už staženo
@@ -49,39 +49,39 @@ tema	soubor	stav	bajtu	sha256	poznamka
 01-referencni-hodnoty	efsa-drv-riboflavin-2017.pdf	ok	3352885	f0362e4a16ea93101bcdc2bda81de05d78684b8186c7edda06e957fa02bfc538	už staženo
 01-referencni-hodnoty	efsa-drv-sodik-2019.pdf	ok	19145581	0cac5808a78bb6c9582cd6dd3f1eb962e1be562111ca336b27930efb2ad3c45e	už staženo
 01-referencni-hodnoty	efsa-drv-chlorid-2019.pdf	ok	2518979	ad22e086783fff5ee0c37ed68972cb31c225031ef6245802393d4a2d230709da	už staženo
-01-referencni-hodnoty	efsa-drv-vitamin-c-2013.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2013.3418
-01-referencni-hodnoty	efsa-drv-vitamin-d-2016.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2016.4547
-01-referencni-hodnoty	efsa-drv-folat-2014.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2014.3893
-01-referencni-hodnoty	efsa-drv-zelezo-2015.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2015.4254
-01-referencni-hodnoty	efsa-drv-vapnik-2015.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2015.4101
-01-referencni-hodnoty	efsa-drv-drasik-2016.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2016.4592
-01-referencni-hodnoty	efsa-drv-bilkoviny-2012.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2012.2557
-01-referencni-hodnoty	efsa-drv-sacharidy-vlaknina-2010.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2010.1462
-01-referencni-hodnoty	efsa-drv-tuky-2010.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2010.1461
-01-referencni-hodnoty	efsa-drv-voda-2010.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2010.1459
-01-referencni-hodnoty	efsa-drv-vitamin-a-2015.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2015.4028
-01-referencni-hodnoty	efsa-drv-niacin-2014.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2014.3759
-01-referencni-hodnoty	efsa-drv-biotin-2014.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2014.3580
-01-referencni-hodnoty	efsa-drv-kys-pantotenova-2014.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2014.3581
-01-referencni-hodnoty	efsa-drv-med-2015.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2015.4253
-01-referencni-hodnoty	efsa-drv-cholin-2016.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2016.4484
-01-referencni-hodnoty	efsa-ul-vitamin-d-2023.pdf	ok	23310959	a8eefe2cb5ae9bb9d9848273809aacdf7fd7ab9536e56306bae1c1994962f3a0	https://europepmc.org/articles/PMC10407748?pdf=render
+01-referencni-hodnoty	efsa-drv-vitamin-c-2013.pdf	ok	494736	1b7817d8b3512039a5c54656fc48b3aef899d6cf068237d978f57a7e09e5c24f	už staženo
+01-referencni-hodnoty	efsa-drv-vitamin-d-2016.pdf	ok	9126907	8e8493cf2118fc409c224be15f2b53c0c91cd383c9391f83d010cdc2607ab805	už staženo
+01-referencni-hodnoty	efsa-drv-folat-2014.pdf	ok	1006561	e127e42a25307969af32dcbd080f3f4d9a13913a043e718ee9f16578a8837c8a	už staženo
+01-referencni-hodnoty	efsa-drv-zelezo-2015.pdf	ok	2455345	4931869cc060cc01ada39b30ea02fa13a090110042fab7ad82eeac52e55c7540	už staženo
+01-referencni-hodnoty	efsa-drv-vapnik-2015.pdf	ok	1517547	758fbcc581743c1ca15541de2e0af748fe075914ef8c6dd059f1c834e9e6062d	už staženo
+01-referencni-hodnoty	efsa-drv-drasik-2016.pdf	ok	3098294	07a16d5d0362ce203375367b663a94179eaf68c083cd3b122c08f577c40c9e9e	už staženo
+01-referencni-hodnoty	efsa-drv-bilkoviny-2012.pdf	ok	1323850	60b5c9d80ea4b7f8104feacbeef0797eac640b5af907d226fd02c8a1f06114ed	už staženo
+01-referencni-hodnoty	efsa-drv-sacharidy-vlaknina-2010.pdf	ok	1700915	d823be11193fdce384839ccd9681012e6c0951cb2b5d5364f36d3a6bf47b332f	už staženo
+01-referencni-hodnoty	efsa-drv-tuky-2010.pdf	ok	2422225	2d5c8fdcd3145d4e079864e73b60c85b85ca3079bf1a82ca9b57cfa37a736394	už staženo
+01-referencni-hodnoty	efsa-drv-voda-2010.pdf	ok	957544	0d42cc116f72b8375b32f9c172262b18b293a482624da1cf27e04a4866d5fee5	už staženo
+01-referencni-hodnoty	efsa-drv-vitamin-a-2015.pdf	ok	1648503	34cf066f4725e3e597bcb0c2d8dd480ac460be6c3e670eb4880cb66354bee7eb	už staženo
+01-referencni-hodnoty	efsa-drv-niacin-2014.pdf	ok	647273	52abb363f3eb7d590c27ddb21b73e092c6a7799a7a697860989e0e3e6f9854ee	už staženo
+01-referencni-hodnoty	efsa-drv-biotin-2014.pdf	ok	394375	71f4452a7dd07711811fb5ad336dcc7cf199965774f0850f2966c1da41b67095	už staženo
+01-referencni-hodnoty	efsa-drv-kys-pantotenova-2014.pdf	ok	399341	118324318c6ed6212b6890fbb556697fa6aae451d2a81ebbde19f39671d0c167	už staženo
+01-referencni-hodnoty	efsa-drv-med-2015.pdf	ok	833238	ad5b6659c15dd282a257c16c5c867755b9bff1645fa63e549e9cbdcf7538863b	už staženo
+01-referencni-hodnoty	efsa-drv-cholin-2016.pdf	ok	3632221	ffd39a269653580ef250584bd53dc86ad1c8cfc47f8992ef0d3ab7440704246e	už staženo
+01-referencni-hodnoty	efsa-ul-vitamin-d-2023.pdf	ok	23310959	a8eefe2cb5ae9bb9d9848273809aacdf7fd7ab9536e56306bae1c1994962f3a0	už staženo
 01-referencni-hodnoty	efsa-ul-b6-2023.pdf	ok	8605169	160f2d4822d606d3814082b214330b6b9f595fd1a5eafa5dc1589e2cc6f9f4c4	už staženo
 01-referencni-hodnoty	efsa-ul-selen-2023.pdf	ok	17913458	41e3fb1bf49a537c3c7b46652cf39736bde4727d6a0f350324083ced45890b91	už staženo
 01-referencni-hodnoty	efsa-ul-folat-2023.pdf	ok	12612803	8069b2daeedf8c951aeda0871bad63a333dfc5f918ac7911082d1d1f55d7e024	už staženo
 01-referencni-hodnoty	efsa-ul-vitamin-e-2024.pdf	ok	8821803	d025d27a9d54588a158692fedf01bc2b53b551a8f15fa6799d36c98b32473755	už staženo
-01-referencni-hodnoty	efsa-ul-vitamin-a-2024.pdf	CHYBA			HTTP 403
+01-referencni-hodnoty	efsa-ul-vitamin-a-2024.pdf	ok	9506085	7982fe5b687ef93e0c5dd98f3c099d46241cbde07ed4bc2f7d73e15ff9ce96c6	už staženo
 01-referencni-hodnoty	efsa-ul-zelezo-2024.pdf	ok	5671413	8d0e663ec408f2973baa35fe1c5e1639e2110726631a621a8b46016ee585307f	už staženo
-02-energie-a-vaha	hall-2011-energeticka-nerovnovaha.pdf	CHYBA			HTTP 500
-02-energie-a-vaha	thomas-2013-3500kcal.pdf	CHYBA			HTTP 403
+02-energie-a-vaha	hall-2011-energeticka-nerovnovaha.pdf	ok	1130288	513ee6e66821136dafea1aa17fa1d75059021caa5b0d0f5ac1e06b18c2fee418	už staženo
+02-energie-a-vaha	thomas-2013-3500kcal.pdf	ok	420755	edddf3ce1224660e1100d95572583e9e41a828f6e9c52a8ae218595f1e20e3cd	už staženo
 02-energie-a-vaha	mifflin-1990-bmr.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.1093/ajcn/51.2.241
 02-energie-a-vaha	issn-bilkoviny-sport-2017.pdf	ok	700944	610a9aae85f564cff35c965c54c873a33b9a7d0095a8d92a4fb4f3871b22ad74	už staženo
-03-zasoby-v-tele	levine-1996-vitamin-c-farmakokinetika.pdf	CHYBA			HTTP 403
+03-zasoby-v-tele	levine-1996-vitamin-c-farmakokinetika.pdf	ok	1364427	48f45a8339e2eb22b81ab9c99ee126454d4fb8c09d67be76d2894b38d906fe7e	už staženo
 03-zasoby-v-tele	jones-2008-vitamin-d-farmakokinetika.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.1093/ajcn/88.2.582S
 07-kvalita-nova	monteiro-2019-upf-jak-poznat.pdf	ok	113273	753bf7d79fb3b5ca2197b6f7fd9e56daa1d92c4ccbf8eca06379e79122625aac	už staženo
-07-kvalita-nova	lane-2024-bmj-upf-zdravi.pdf	CHYBA			HTTP 404
+07-kvalita-nova	lane-2024-bmj-upf-zdravi.pdf	ok	1425687	e132c1c05d045428cbb591c7c1634dcac082b85e5ccfafea23a45ffcfa243300	už staženo
 08-kvalita-aditiva	efsa-dusitany-2017.pdf	ok	16800298	43840f961301fd0e038fc1218ebe74ad8f3dbfc754c7da621b933540bb821d39	už staženo
 08-kvalita-aditiva	efsa-dusicnany-2017.pdf	ok	13098690	ec251aa706ba798f19fb1f44022c6c176c26e730d48760d7deb66d892f8a391a	už staženo
-09-kvalita-rizika	anderson-2023-alkohol-nizke-davky.pdf	CHYBA			HTTP 403
+09-kvalita-rizika	anderson-2023-alkohol-nizke-davky.pdf	ok	51735	ac1025ae19009c00e8deda55441e1dedd659686c4c60fad0c1e23ec9ea4b2096	už staženo
 09-kvalita-rizika	efsa-volne-cukry-2022.pdf	ok	72368691	efd0c012455d0054162c95c948a3088f52dbafe568a2b2132a495366c8f88a4f	už staženo
-09-kvalita-rizika	efsa-kofein-2015.pdf	CHYBA			není v Europe PMC – stáhnout ručně z https://doi.org/10.2903/j.efsa.2015.4102
+09-kvalita-rizika	efsa-kofein-2015.pdf	ok	1783901	eeb0ae4b54b420151789ac53a654f1ed8a7528240797cc0173e1240a2e135923	už staženo

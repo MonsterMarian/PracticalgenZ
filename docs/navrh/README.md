@@ -24,6 +24,7 @@ Značky:
 | [08-recepty.md](08-recepty.md) | recepty, párování na lednici, řazení, vaření, vlastní a AI recepty |
 | [09-data-a-synchronizace.md](09-data-a-synchronizace.md) | tabulky, přístupová práva, offline, konflikty, mazání |
 | [10-kvalita-potravin.md](10-kvalita-potravin.md) | hodnocení kvality 0–100, odůvodnění a účinky, stropy za zvláštní rizika (alkohol, uzeniny) |
+| [11-cisla-pro-vypocty.md](11-cisla-pro-vypocty.md) | čísla se zdroji: referenční hodnoty a horní meze živin, energie, τ zásob, krevní testy, limity, Nutri-Score |
 | [99-otevrene-otazky.md](99-otevrene-otazky.md) | otázky pro uživatele |
 
 ## Proč a pro koho

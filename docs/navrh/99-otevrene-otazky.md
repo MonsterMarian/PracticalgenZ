@@ -11,12 +11,16 @@
 
 5. **Týdenní bary „Hlídat“:** chceš mezi bary i týdenní součet **alkoholu, zpracovaného masa a ultrazpracovaných potravin** ([07](07-vyziva.md), [10](10-kvalita-potravin.md))? Navazuje to na hodnocení kvality: kvalita hodnotí jeden výrobek, tyhle bary ukazují, kolik toho za týden sníš.
 
+6. **Bary živin s dlouhou zásobou (železo, B12):** tělo je drží roky (B12 ~500–1000 dní, železo ~5–13 let, [11](11-cisla-pro-vypocty.md) kap. 3). Bar podle skutečnosti by se skoro nehýbal a vegan bez B12 by rok neviděl varování.
+   - Návrh: omezit τ na 60 dní, takže bar ukazuje, jak dobře živinu jíš za poslední ~2 měsíce.
+   - V detailu baru by byla věta, že tělo má zásobu na měsíce až roky.
+   - Souhlas, nebo chceš bar podle skutečné zásoby?
+
 ## Pro fázi 1 (rešerše, ne pro uživatele)
-Podklady jsou stažené v `zdroje/` ([katalog](../../zdroje/README.md)). Další krok: vytáhnout z nich čísla do tabulek pro výpočty.
-- Hodnocení kvality: aktuální verze algoritmu Nutri-Score, tabulka rizik přídatných látek (EFSA, IARC), zdroje pro ~40 důvodů, doporučení WHO/WCRF pro alkohol a zpracované maso, soudní spor Yuka vs. výrobci uzenin (co přesně bylo problém).
+Podklady jsou v `zdroje/` ([katalog](../../zdroje/README.md)). Čísla jsou vytažená v [11](11-cisla-pro-vypocty.md): Nutri-Score, referenční hodnoty, horní meze, τ, krevní testy, limity WHO a WCRF. Zbývá:
+- Tabulka rizik přídatných látek (EFSA, IARC), texty ~40 důvodů, soudní spor Yuka vs. výrobci uzenin (co přesně bylo problém).
+- Kontrola tabulek v [11](11-cisla-pro-vypocty.md) označených **[zkontrolovat]** proti PDF (sloupce se při převodu rozpadly).
 - Datové zdroje a licence: Open Food Facts (API, ODbL), USDA FDC, česká nutriční databáze, české recepty.
-- Referenční hodnoty živin: EFSA nebo DACH, hranice pro krevní testy.
-- Hodnoty τ a stropů pro model zásob (tabulka v [07](07-vyziva.md)).
 - Formáty váhových kódů 20–29 u českých řetězců.
 - Česká organizace pomoci při poruchách příjmu potravy (odkaz v Profilu).
 - Jde Health Connect přidat do appky bez nového APK?

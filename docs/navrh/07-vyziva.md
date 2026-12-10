@@ -40,7 +40,7 @@ Vitamín D v kapslích, multivitamín nebo hořčík zásadně mění bary, a be
 | Minerály | železo, vápník, hořčík, draslík | zinek, selen, jód, fosfor |
 
 **Referenční hodnoty:**
-- Zdroj: EFSA nebo DACH **[F1]**. Pro každou živinu podle věku, pohlaví, těhotenství a kojení:
+- Zdroj: **EFSA** (hodnoty v [11](11-cisla-pro-vypocty.md)). Pro každou živinu podle věku, pohlaví, těhotenství a kojení:
   - **doporučený příjem** (PRI, případně AI),
   - **průměrná potřeba** (AR), kde existuje,
   - **horní bezpečná mez** (UL), kde existuje.
@@ -55,7 +55,7 @@ Vitamín D v kapslích, multivitamín nebo hořčík zásadně mění bary, a be
 | **Zásoba** | vitamíny, minerály, vláknina, voda, bílkoviny | model zásoby v těle (níže) | 80 % doporučení až horní mez |
 | **Trefa** | energie | dnešní příjem vůči cíli + týdenní rozpočet | cíl ± 10 % |
 | **Nepřekroč** | sůl, cukry, nasycené tuky, alkohol | součet za dnešní den | do 80 % limitu; 80–100 % oranžová; nad limit červená |
-| **Hlídat za týden** **[?] otázka 5** | alkohol (standardní dávky), zpracované maso (g), ultrazpracované potraviny (% energie) | součet za posledních 7 dní | podle doporučení WHO/WCRF **[F1]**; souvisí s hodnocením kvality ([10](10-kvalita-potravin.md)) |
+| **Hlídat za týden** **[?] otázka 5** | alkohol (standardní dávky), zpracované maso (g), ultrazpracované potraviny (% energie) | součet za posledních 7 dní | podle WHO/WCRF, viz [11](11-cisla-pro-vypocty.md) kap. 5 (alkohol bez zeleného pásma); souvisí s hodnocením kvality ([10](10-kvalita-potravin.md)) |
 
 **Barvy u zásob:**
 - pod 50 % červená, 50–80 % oranžová;
@@ -83,7 +83,8 @@ bar  = Z / (D · τ)
 
 **Krátké τ** (pod 1 den) se chová jako denní počítadlo. **Dlouhé τ** se pohybuje pomalu a jedna dobrá porce vydrží týdny.
 
-**Výchozí τ a strop jsou jen zástupné hodnoty. Před stavbou je ověřit v literatuře [F1]:**
+**τ a stropy jsou ověřené proti posudkům EFSA, podrobně v [11](11-cisla-pro-vypocty.md) kap. 3.**
+- U železa a B12 je skutečné τ roky, takže appka ho omezuje na 60 dní. Bar pak ukazuje, jak dobře člověk živinu jí za poslední ~2 měsíce **[?] otázka 6**.
 
 | Živina | τ (dny) | strop (% z 100 %) |
 |---|---|---|
@@ -91,13 +92,13 @@ bar  = Z / (D · τ)
 | bílkoviny | 1 | 200 |
 | vláknina | 1 | 200 |
 | draslík | 2 | 150 |
-| vitamín C | 14 | 130 |
 | vápník | 7 | 150 |
+| vitamín D | 21 | 250 |
 | hořčík | 30 | 150 |
-| vitamín D | 30 | 250 |
+| vitamín C | 34 | 130 |
 | folát | 60 | 200 |
-| železo | 120 | 300 |
-| vitamín B12 | 365 | 400 |
+| železo | 60 | 300 |
+| vitamín B12 | 60 | 400 |
 
 ### Start nového uživatele **[A]**
 - Při startu od nuly by byly dlouhé bary (B12, železo) týdny červené, i když člověk jí normálně. To by byla lež.
@@ -133,7 +134,9 @@ Většinu vitamínu D tělo vyrobí ze slunce a appka slunce nevidí. U baru vit
 - **Nabrat svaly:** výdej + 10 %, bílkoviny 1,6 g/kg.
 - **Jen jíst zdravě:** energie je vidět, ale bez cíle. Důraz je na zásoby.
 
-**Bílkoviny:** 0,8 g/kg (standard), 1,2 g/kg (sport), 1,6 g/kg (svaly).
+**Bílkoviny:** 0,83 g/kg (standard, EFSA), 1,4 g/kg (sport, spodní hranice ISSN), 1,6 g/kg (svaly).
+
+**Bazální metabolismus** podle Mifflin-St Jeor, koeficienty z přílohy EFSA ([11](11-cisla-pro-vypocty.md) kap. 2). Úrovně aktivity 1,4 / 1,6 / 1,8 / 2,0 odpovídají PAL podle EFSA.
 
 **Krevní tlak** (pásma podle ESC 2024, zdroj v `zdroje/`):
 - **pod 120/70:** standard.
@@ -158,6 +161,7 @@ V první verzi tu byla hranice 130/80 z paměti. Opraveno podle ESC 2024.
 ## Učení z váhy (po MVP)
 - **Váha:** nepovinná, ideálně jednou týdně, ve stejnou denní dobu.
 - **Trend váhy:** vyhlazený průměr (exponenciální, α = 0,1 na den), aby výkyvy vody a cyklu nic nerozhodily.
+- **Start:** učení se zapne až po 3 týdnech dat. Prvních 14 dní po změně cíle se ignoruje, protože na začátku hubnutí jde hlavně voda a glykogen a výdej by vyšel přeceněný ([11](11-cisla-pro-vypocty.md) kap. 2, Hall 2011, Thomas 2013).
 - **Jednou týdně:** když je za posledních 14+ dní aspoň 80 % dnů kompletních:
   ```
   výdej_pozorovaný = průměrný příjem − (změna trendu v kg × 7700) / počet dní
@@ -168,7 +172,8 @@ V první verzi tu byla hranice 130/80 z paměti. Opraveno podle ESC 2024.
 
 ## Krevní testy (po MVP, nepovinné **[U]**)
 - **Podporované:** vitamín D (25(OH)D), B12, folát, feritin (železo). Zadává se hodnota, jednotka (appka převede) a datum.
-- **Porovnání:** appka porovná výsledek (nízký / v normě / vysoký podle běžných hranic **[F1]**) s průměrem modelu za 4 týdny před odběrem:
+- **Porovnání:** appka porovná výsledek (nízký / hraniční / v normě / vysoký podle hranic v [11](11-cisla-pro-vypocty.md) kap. 4) s průměrem modelu za 4 týdny před odběrem:
+  - u feritinu se nejdřív zeptá na nemoc v posledních 2 týdnech (zánět feritin zvedá, hranice je pak 70 µg/l místo 15);
   - test nízký, model ≥ 100 % → `k` té živiny −0,15;
   - test v normě nebo vysoký, model < 80 % → `k` +0,15;
   - `k` se drží v mezích 0,5–1,5.

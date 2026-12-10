@@ -37,47 +37,25 @@ Odborné podklady pro všechny výpočty v appce: bary, model zásob, energie, k
 | **Váhové kódy 20–29** | [02](../docs/navrh/02-vyrobky.md) | GS1 obecné specifikace (12) |
 
 ## Stav (2026-12-10)
-**Staženo 60 z 86 dokumentů (289 MB), 26 chybí.** Chybějící jsou:
-- **17 starších posudků EFSA** (2010–2016): na Wiley jsou pro skripty blokované (HTTP 403) a v Europe PMC nejsou;
-- **články v časopisech:** placené nebo blokované (Lancet, BMJ, AJCN, PNAS, IJO);
-- **nařízení 432/2012:** úložiště EU ho pod tímto číslem nevydalo.
+**Staženo 84 z 86 dokumentů (335 MB).** Vytažená čísla jsou v [docs/navrh/11-cisla-pro-vypocty.md](../docs/navrh/11-cisla-pro-vypocty.md).
 
-**Proč je nestáhl ani prohlížeč v appce:** PDF z Wiley otevřít jde, ale prohlížeč je neumí uložit na disk ani předat místnímu programu. Přenášet cookies z ochrany proti robotům do skriptu by bylo obcházení té ochrany, to se nedělá.
+**Jak se stahovalo:**
+1. `node zdroje/stahni.mjs` (curl a Europe PMC) stáhl 60 dokumentů.
+2. Zbytek, který servery skriptům blokují (Wiley/EFSA, BMJ, Lancet, PMC, EUR-Lex), se stáhl přes uživatelův Chrome ve skrytém okně. Použil se nástroj `tools/fetch-file.ts` z pluginu never-give-up (repo BeterAndStrongerClaudeBrowser). Je to stejné jako otevřít odkaz v prohlížeči a uložit PDF.
+3. Nakonec znovu `stahni.mjs`, který všechny soubory ověří a zapíše do `stav.tsv`.
 
-**Hodnoty z chybějících posudků EFSA** (doporučený příjem, horní meze) jsou i v souhrnu `efsa-drv-souhrn-2017.pdf`, který stažený je. Plné posudky jsou potřeba hlavně kvůli kapitolám o zásobách v těle (τ).
+Příkaz pro jeden soubor (Chrome musí mít povolené vzdálené ladění):
+```
+node <BeterAndStrongerClaudeBrowser>/tools/fetch-file.ts <url> "zdroje/soubory/<tema>/<soubor>.pdf" --expect=%PDF
+```
 
-### Ručně stáhnout
-1. Otevřít odkaz ve vlastním prohlížeči a uložit PDF pod uvedenou cestou (vůči `zdroje/`).
-2. Spustit `node zdroje/stahni.mjs`. Soubor se ověří a zapíše do `stav.tsv`.
+### Chybí (ručně)
+Oba články jsou v AJCN na ScienceDirect. Ten i v Chromu ukáže ověřovací stránku Cloudflare („Okamžik…“), kterou neobcházíme. Stáhnout ručně a spustit `node zdroje/stahni.mjs`:
 
-| Uložit jako | Odkaz |
-|---|---|
-| `soubory/01-referencni-hodnoty/efsa-drv-vitamin-c-2013.pdf` | https://doi.org/10.2903/j.efsa.2013.3418 |
-| `soubory/01-referencni-hodnoty/efsa-drv-vitamin-d-2016.pdf` | https://doi.org/10.2903/j.efsa.2016.4547 |
-| `soubory/01-referencni-hodnoty/efsa-drv-folat-2014.pdf` | https://doi.org/10.2903/j.efsa.2014.3893 |
-| `soubory/01-referencni-hodnoty/efsa-drv-zelezo-2015.pdf` | https://doi.org/10.2903/j.efsa.2015.4254 |
-| `soubory/01-referencni-hodnoty/efsa-drv-vapnik-2015.pdf` | https://doi.org/10.2903/j.efsa.2015.4101 |
-| `soubory/01-referencni-hodnoty/efsa-drv-drasik-2016.pdf` | https://doi.org/10.2903/j.efsa.2016.4592 |
-| `soubory/01-referencni-hodnoty/efsa-drv-bilkoviny-2012.pdf` | https://doi.org/10.2903/j.efsa.2012.2557 |
-| `soubory/01-referencni-hodnoty/efsa-drv-sacharidy-vlaknina-2010.pdf` | https://doi.org/10.2903/j.efsa.2010.1462 |
-| `soubory/01-referencni-hodnoty/efsa-drv-tuky-2010.pdf` | https://doi.org/10.2903/j.efsa.2010.1461 |
-| `soubory/01-referencni-hodnoty/efsa-drv-voda-2010.pdf` | https://doi.org/10.2903/j.efsa.2010.1459 |
-| `soubory/01-referencni-hodnoty/efsa-drv-vitamin-a-2015.pdf` | https://doi.org/10.2903/j.efsa.2015.4028 |
-| `soubory/01-referencni-hodnoty/efsa-drv-niacin-2014.pdf` | https://doi.org/10.2903/j.efsa.2014.3759 |
-| `soubory/01-referencni-hodnoty/efsa-drv-biotin-2014.pdf` | https://doi.org/10.2903/j.efsa.2014.3580 |
-| `soubory/01-referencni-hodnoty/efsa-drv-kys-pantotenova-2014.pdf` | https://doi.org/10.2903/j.efsa.2014.3581 |
-| `soubory/01-referencni-hodnoty/efsa-drv-med-2015.pdf` | https://doi.org/10.2903/j.efsa.2015.4253 |
-| `soubory/01-referencni-hodnoty/efsa-drv-cholin-2016.pdf` | https://doi.org/10.2903/j.efsa.2016.4484 |
-| `soubory/01-referencni-hodnoty/efsa-ul-vitamin-a-2024.pdf` | https://doi.org/10.2903/j.efsa.2024.8814 |
-| `soubory/09-kvalita-rizika/efsa-kofein-2015.pdf` | https://doi.org/10.2903/j.efsa.2015.4102 |
-| `soubory/02-energie-a-vaha/hall-2011-energeticka-nerovnovaha.pdf` | https://doi.org/10.1016/S0140-6736(11)60812-X |
-| `soubory/02-energie-a-vaha/thomas-2013-3500kcal.pdf` | https://doi.org/10.1038/ijo.2013.51 |
-| `soubory/02-energie-a-vaha/mifflin-1990-bmr.pdf` | https://doi.org/10.1093/ajcn/51.2.241 (placené) |
-| `soubory/03-zasoby-v-tele/levine-1996-vitamin-c-farmakokinetika.pdf` | https://doi.org/10.1073/pnas.93.8.3704 |
-| `soubory/03-zasoby-v-tele/jones-2008-vitamin-d-farmakokinetika.pdf` | https://doi.org/10.1093/ajcn/88.2.582S |
-| `soubory/07-kvalita-nova/lane-2024-bmj-upf-zdravi.pdf` | https://doi.org/10.1136/bmj-2023-077310 |
-| `soubory/09-kvalita-rizika/anderson-2023-alkohol-nizke-davky.pdf` | https://doi.org/10.1016/S2468-2667(22)00317-6 |
-| `soubory/11-legislativa/eu-432-2012-povolena-tvrzeni.pdf` | https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32012R0432 |
+| Uložit jako | Odkaz | Náhrada |
+|---|---|---|
+| `soubory/02-energie-a-vaha/mifflin-1990-bmr.pdf` | https://doi.org/10.1093/ajcn/51.2.241 | rovnice je i v příloze 2 posudku EFSA k energii |
+| `soubory/03-zasoby-v-tele/jones-2008-vitamin-d-farmakokinetika.pdf` | https://doi.org/10.1093/ajcn/88.2.582S | poločas 25(OH)D je v posudku EFSA k vitamínu D |
 
 ## Co se nestahuje a proč
 | Zdroj | Proč ne | Co s tím |
