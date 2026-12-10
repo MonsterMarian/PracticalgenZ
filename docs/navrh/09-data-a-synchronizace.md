@@ -8,7 +8,7 @@
 - **Bezplatné limity sdílí všechny appky** (500 MB databáze, 1 GB úložiště souborů, uspání po týdnu nečinnosti):
   - fotky se před nahráním zmenší na 800 px (WebP);
   - účtenky se po přečtení mažou;
-  - startovní sady (obecné potraviny, recepty) jsou **přibalené v appce**, ne v databázi **[A]**.
+  - startovní sady (obecné potraviny, recepty, tabulka přídatných látek, knihovna důvodů kvality) jsou **přibalené v appce**, ne v databázi **[A]**. Hodnocení kvality se počítá v telefonu a neukládá se.
 - **Schéma** bude v `supabase/schema.sql` tohoto repa a spustí se v SQL Editoru stejně jako u MW.
 
 ## Tři druhy dat
@@ -100,4 +100,5 @@ Automatické testy musí mít:
 - párování receptu na lednici a řazení;
 - čtení váhových kódů 20–29;
 - slučování seznamu;
+- hodnocení kvality: převod Nutri-Score, NOVA, odečty éček, stropy (pivo, nealko pivo, šunka, voda) a výběr důvodů;
 - přesun „Moje“ zásob při odchodu z domácnosti.

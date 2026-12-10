@@ -38,7 +38,8 @@ Dva spolubydlící si offline vezmou ze stejné šunky: jeden 0,5 a druhý 0,25.
 - **Mřížka dlaždic:** fotka, název, kolik zbývá (proužek na dlaždici + číslo: „½“, „3 ks“, „120 g“) a barevný štítek spotřeby (zítra / dnes / prošlé).
 - **Stejný výrobek víckrát** (2 mléka) = jedna dlaždice s „2×“. Ubírá se z balení, které dřív končí; rozkliknutím jde vybrat konkrétní.
 - **Záložky:** Vše / Lednice / Mrazák / Spíž. **Filtr:** Vše / Moje / Společné.
-- **Řazení:** nejdřív to, co brzy končí (výchozí), pak podle názvu nebo naposledy přidané.
+- **Řazení:** nejdřív to, co brzy končí (výchozí), pak podle názvu, naposledy přidané nebo kvality.
+- **Barevná tečka kvality** v rohu dlaždice ([10](10-kvalita-potravin.md)). Jde vypnout v nastavení.
 - **Hledání** nahoře.
 
 ## Ubrání ze zásoby (bez skenování)

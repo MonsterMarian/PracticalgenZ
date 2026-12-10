@@ -12,6 +12,8 @@ Seznam je **mřížka dlaždic s obrázkem**, ne text. Šunka se najde očima za
 | **Obecná potravina** | ikona | „šunka“ (koupím, jakou mají) |
 | **Volný text** | dlaždice s počátečním písmenem | „dárek pro mámu“ |
 
+U konkrétního výrobku je na dlaždici **barevná tečka kvality** ([10](10-kvalita-potravin.md)). Po MVP k ní přibude návrh **lepší alternativy**: stejná kategorie, lepší skóre, podobná nebo nižší cena.
+
 Ke každé položce jde dát: počet nebo množství (2×, 500 g), poznámku („v akci“), **Moje/Společné** (kam to po nákupu půjde). Na dlaždici je vidět, kdo ji přidal (barevná tečka člena).
 
 ## Přidávání

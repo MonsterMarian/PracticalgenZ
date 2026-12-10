@@ -25,6 +25,12 @@ Ovoce, zelenina a pečivo bez kódu se zadávají rovnou jako obecná potravina.
 | obecná potravina | vazba (viz výše) |
 | oddělení v obchodě | pro seskupení seznamu; výchozí z kategorie |
 | výchozí trvanlivost | zavřené / po otevření (dny); výchozí z kategorie, nepovinné |
+| složení (text) | z Open Food Facts nebo z fotky; podklad pro hodnocení kvality ([10](10-kvalita-potravin.md)) |
+| přídatné látky (seznam éček) | ze složení |
+| alergeny | 14 alergenů EU; podklad pro varování „Pro tebe“ |
+| skupina NOVA (1–4) | míra zpracování; z Open Food Facts, u obecných potravin ze startovní sady |
+| obsah alkoholu (% obj.) | jen u nápojů |
+| kategorie | z Open Food Facts; podle ní se poznají zvláštní rizika (zpracované maso, energetický nápoj) |
 
 **Sůl a sodík:** obal uvádí sůl, my počítáme i sodík (sodík = sůl ÷ 2,5).
 
@@ -42,7 +48,8 @@ Postup musí jít zvládnout do 60 s. Povinný je jen název, zbytek je nepovinn
 4. **Výživa z obalu:** formulář se 7 povinnými údaji z obalu (energie, tuky, nasycené, sacharidy, cukry, bílkoviny, sůl), všechny nepovinné.
    - Když je uživatel přeskočí, použijí se hodnoty z obecné potraviny a výrobek se označí jako „odhad“.
    - Po MVP: vyfotit tabulku a AI ji přečte.
-5. **Uložit** → výrobek jde do sdílené databáze. Zadané hodnoty mají přednost před obecnou potravinou.
+5. **Složení** (nepovinné): fotka složení. V MVP se jen uloží a zobrazí. Po MVP z ní AI přečte text a éčka. Bez složení je hodnocení kvality „neúplné“ ([10](10-kvalita-potravin.md)).
+6. **Uložit** → výrobek jde do sdílené databáze. Zadané hodnoty mají přednost před obecnou potravinou.
 
 **Bez internetu:** uloží se jen kód a uživatel vybere obecnou potravinu a množství. Výrobek se dohledá, až bude signál, a když se najde, údaje se doplní.
 

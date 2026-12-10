@@ -14,7 +14,7 @@ Tlačítko **Skenovat** je na hlavní obrazovce a v liště vždy. Otevře rovno
 ## Režim Kód — krok za krokem
 1. **Kamera čte kód** (nativní ML Kit, offline). Po přečtení telefon zavibruje.
 2. **Hledání výrobku:** telefon → sdílená databáze → Open Food Facts, viz [02](02-vyrobky.md). Když je výrobek v telefonu, nečeká se na síť.
-3. **Karta výrobku:** fotka, název, balení a otázka:
+3. **Karta výrobku:** fotka, název, balení, **odznak kvality s hlavním důvodem** a případné varování „Pro tebe“ (alergen, celiakie), viz [10](10-kvalita-potravin.md). Pak otázka:
    - **Do lednice**
    - **Sním teď**
    - **Část sním, zbytek do lednice**

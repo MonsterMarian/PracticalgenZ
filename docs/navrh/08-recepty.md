@@ -39,7 +39,9 @@ Uvnitř skupin podle skóre **[A]**:
 skóre = 3 × (podíl surovin z lednice, které brzy končí)
       + 2 × (o kolik porce posune nejslabší zásobu)
       + 1 × (levnost: nižší „dokoupit za“)
+      + 1 × (kvalita receptu, viz 10-kvalita-potravin.md)
 ```
+**Kvalita receptu:** Výživa podle živin porce (Nutri-Score) + podíl surovin NOVA 4 + stropy za zvláštní rizika (víno v omáčce, slanina). Detail receptu ukazuje odznak a důvody stejně jako u výrobku.
 
 ## Filtry
 - **Cena** **[U]:** *Dokoupit do X Kč* / *Porce do X Kč* (výpočet v [06](06-ceny.md)).

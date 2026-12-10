@@ -23,6 +23,7 @@ Značky:
 | [07-vyziva.md](07-vyziva.md) | živiny, bary, model zásob, profil, cíle, učení, bezpečnost |
 | [08-recepty.md](08-recepty.md) | recepty, párování na lednici, řazení, vaření, vlastní a AI recepty |
 | [09-data-a-synchronizace.md](09-data-a-synchronizace.md) | tabulky, přístupová práva, offline, konflikty, mazání |
+| [10-kvalita-potravin.md](10-kvalita-potravin.md) | hodnocení kvality 0–100, odůvodnění a účinky, stropy za zvláštní rizika (alkohol, uzeniny) |
 | [99-otevrene-otazky.md](99-otevrene-otazky.md) | otázky pro uživatele |
 
 ## Proč a pro koho
@@ -83,6 +84,7 @@ MVP uzavře celou smyčku bez placené AI.
 5. Ceny: ruční zadání, předvyplnění z posledního nákupu, historie a stáří ceny.
 6. Bary: energie, makra a 10 klíčových mikroživin s modelem zásob; profil a cíl (všechno nepovinné); doplňky stravy („beru denně“), voda a Moje jídla.
 6b. Novinky v domácnosti jen uvnitř appky (bez push).
+6c. Hodnocení kvality: skóre, tři dílčí proužky, ~40 důvodů s účinky a zdroji, varování „Pro tebe“. Lepší alternativy až po MVP.
 7. Recepty: databáze plus vlastní recepty domácnosti, řazení podle lednice, filtr ceny a vybavení, „uvařeno“.
 
 **Po MVP (v tomto pořadí):** účtenka (AI) → všechny živiny → učení z váhy → fotka jídla (AI) → AI recepty → krevní testy → hodinky.

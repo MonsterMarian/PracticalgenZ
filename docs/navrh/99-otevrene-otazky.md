@@ -9,7 +9,10 @@
 3. **Sdílená databáze výrobků:** může výrobek opravit **kdokoli** (jako Wikipedie, s historií a vrácením), nebo se opravy projeví jen v mojí domácnosti?
 4. **Upozornění mimo appku** (push: „někdo snědl tvůj jogurt“, „zbyly 2 porce“) potřebují službu Firebase Cloud Messaging, tedy další účet a nastavení. V MVP navrhuju jen **přehled novinek v appce** a push až po MVP. Souhlas?
 
+5. **Týdenní bary „Hlídat“:** chceš mezi bary i týdenní součet **alkoholu, zpracovaného masa a ultrazpracovaných potravin** ([07](07-vyziva.md), [10](10-kvalita-potravin.md))? Navazuje to na hodnocení kvality: kvalita hodnotí jeden výrobek, tyhle bary ukazují, kolik toho za týden sníš.
+
 ## Pro fázi 1 (rešerše, ne pro uživatele)
+- Hodnocení kvality: aktuální verze algoritmu Nutri-Score, tabulka rizik přídatných látek (EFSA, IARC), zdroje pro ~40 důvodů, doporučení WHO/WCRF pro alkohol a zpracované maso, soudní spor Yuka vs. výrobci uzenin (co přesně bylo problém).
 - Datové zdroje a licence: Open Food Facts (API, ODbL), USDA FDC, česká nutriční databáze, české recepty.
 - Referenční hodnoty živin: EFSA nebo DACH, hranice pro krevní testy.
 - Hodnoty τ a stropů pro model zásob (tabulka v [07](07-vyziva.md)).

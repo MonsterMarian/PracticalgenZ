@@ -55,6 +55,7 @@ Vitamín D v kapslích, multivitamín nebo hořčík zásadně mění bary, a be
 | **Zásoba** | vitamíny, minerály, vláknina, voda, bílkoviny | model zásoby v těle (níže) | 80 % doporučení až horní mez |
 | **Trefa** | energie | dnešní příjem vůči cíli + týdenní rozpočet | cíl ± 10 % |
 | **Nepřekroč** | sůl, cukry, nasycené tuky, alkohol | součet za dnešní den | do 80 % limitu; 80–100 % oranžová; nad limit červená |
+| **Hlídat za týden** **[?] otázka 5** | alkohol (standardní dávky), zpracované maso (g), ultrazpracované potraviny (% energie) | součet za posledních 7 dní | podle doporučení WHO/WCRF **[F1]**; souvisí s hodnocením kvality ([10](10-kvalita-potravin.md)) |
 
 **Barvy u zásob:**
 - pod 50 % červená, 50–80 % oranžová;
