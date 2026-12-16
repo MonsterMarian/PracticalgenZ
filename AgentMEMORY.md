@@ -14,15 +14,15 @@ MVP je naprogramované podle `docs/navrh/` (Next.js statický export + Capacitor
 Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`).
 **Hlavní dokument: `docs/navrh/`** (README = přehled + MVP + fáze). Seznam konkurence: `docs/podobne-aplikace.md`.
 
-**Sdílená databáze ještě nemá tabulky `genz_`.** Uživatel musí jednou spustit `supabase/schema.sql` v SQL Editoru. Do té doby appka drží data jen v telefonu a píše to v Profilu.
+**Schéma `genz_` je nasazené ve sdílené databázi od 2026-12-16.** Přihlášená synchronizace z appky proti ostré databázi ještě vyzkoušená není, jen proti místní kopii. Vzhled je od 2026-12-16 nový, pravidla jsou v `docs/navrh/12-vzhled.md`.
 
 ## Hotovo
 - Účet, skener (kód, vybalit nákup, bez kódu), lednice, jídelníček se zásobami v těle, recepty (30 vlastních + vlastní domácnosti), nákup, ceny, kvalita, domácnost, profil, export a smazání dat.
-- Ověřeno: 54 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
+- Ověřeno: 56 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
 - Neověřeno: kamera a haptika na skutečném telefonu, ostrá Supabase.
 
 ## Další kroky
-1. Uživatel: spustit `supabase/schema.sql`, nainstalovat APK, vyzkoušet skener.
+1. Uživatel: nainstalovat APK, vyzkoušet skener.
 2. Potvrdit nebo změnit prozatímní odpovědi na otázky 1–5 (níže).
 3. Vynecháno z návrhu: OTA, push a lokální notifikace, QR pozvánka, vlastní fotky, účtenky a fotky jídel přes AI, Health Connect, Realtime (místo něj dotaz po 10 s na otevřeném seznamu).
 ## Rozhodnutí a poznámky

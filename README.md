@@ -13,7 +13,7 @@ Před prvním sestavením APK v čerstvém klonu založ `android/local.propertie
 
 ## Databáze
 
-Sdílený projekt Supabase s MicroWins a BetterNotes, takže platí stejný účet. **Jednou je potřeba spustit [supabase/schema.sql](supabase/schema.sql) v Supabase → SQL Editor.** Zakládá jen tabulky a funkce s předponou `genz_`, na ostatní appky nesahá. Dokud neproběhne, appka jede jen z telefonu.
+Sdílený projekt Supabase s MicroWins a BetterNotes, takže platí stejný účet. Schéma [supabase/schema.sql](supabase/schema.sql) je nasazené od 2026-12-16. Zakládá jen tabulky a funkce s předponou `genz_`, na ostatní appky nesahá.
 
 - `genz_records` drží všechno jako `(rozsah, druh, klíč) → JSON`. Rozsah je domácnost (lednice, seznam, ceny), nebo jeden člověk (jídelníček, zdraví, nastavení). Zdravotní údaj v domácnosti databáze odmítne.
 - Zápis jde jen přes `genz_push_records`. Vyhrává novější změna, smazání je náhrobek.
