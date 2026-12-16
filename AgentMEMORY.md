@@ -1,6 +1,6 @@
 # AgentMEMORY — practic GenZ
 
-Aktualizováno: 2026-12-10 14:30
+Aktualizováno: 2026-12-16 19:30
 
 ## Cíl repa
 Android appka pro „broke“ studenty a lidi na začátku kariéry. Tři funkce:
@@ -10,22 +10,21 @@ Android appka pro „broke“ studenty a lidi na začátku kariéry. Tři funkce
 Společná smyčka: sken → lednice → sním celé/část (např. 0,5) → posun barů → zbytek pro recepty → co dojde, na seznam.
 
 ## Stav a jak spustit
-Fáze 0 (plánování). Žádný kód.
-Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`; autor commitů nastaven lokálně MonsterMarian, jako v MW).
-**Hlavní dokument: `docs/navrh/` (verze 2, rozdělená po funkcích, README = přehled + MVP + fáze).** Stará verze `docs/specs/...` smazána (je v historii).
-Seznam konkurence: `docs/podobne-aplikace.md`.
+MVP je naprogramované podle `docs/navrh/` (Next.js statický export + Capacitor). Příkazy a mapa kódu jsou v `README.md`.
+Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`).
+**Hlavní dokument: `docs/navrh/`** (README = přehled + MVP + fáze). Seznam konkurence: `docs/podobne-aplikace.md`.
+
+**Sdílená databáze ještě nemá tabulky `genz_`.** Uživatel musí jednou spustit `supabase/schema.sql` v SQL Editoru. Do té doby appka drží data jen v telefonu a píše to v Profilu.
 
 ## Hotovo
-- Dva kola otázek, specifikace v1, pak v2 do hloubky (postupy krok za krokem, okrajové případy, data, konflikty), protože uživatel řekl, že v1 „není domyšlená“ (např. měnící se ceny).
-
-## Rozpracováno
-- Uživatel má odpovědět na 5 otázek v `docs/navrh/99-otevrene-otazky.md` a schválit návrh.
+- Účet, skener (kód, vybalit nákup, bez kódu), lednice, jídelníček se zásobami v těle, recepty (30 vlastních + vlastní domácnosti), nákup, ceny, kvalita, domácnost, profil, export a smazání dat.
+- Ověřeno: 54 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
+- Neověřeno: kamera a haptika na skutečném telefonu, ostrá Supabase.
 
 ## Další kroky
-1. Zapracovat odpovědi na otázky 1–5 (historie lednice v domácnosti, sdílení cen mezi všemi, kdo opravuje výrobky, push notifikace, týdenní bary Hlídat).
-2. Uživatel: odpovědět na otázky 1–5 v 99 a schválit návrh. Člověk zkontrolovat tabulky [zkontrolovat] v 11 proti PDF. Pak tabulka rizik éček a ~40 textů důvodů (10).
-3. Fáze 1: rešerše konkurence a ověření zbylých značek **[F1]** v `docs/navrh/`.
-
+1. Uživatel: spustit `supabase/schema.sql`, nainstalovat APK, vyzkoušet skener.
+2. Potvrdit nebo změnit prozatímní odpovědi na otázky 1–5 (níže).
+3. Vynecháno z návrhu: OTA, push a lokální notifikace, QR pozvánka, vlastní fotky, účtenky a fotky jídel přes AI, Health Connect, Realtime (místo něj dotaz po 10 s na otevřeném seznamu).
 ## Rozhodnutí a poznámky
 - Osobní projekt, programují AI agenti (Claude + jiná AI). Jen **Android**, jen **CZ**. Provoz zdarma (AI službu řeší uživatel později).
 - Uživatel chce plán **detailní** — postupy krok za krokem, okrajové případy, jak se data mění v čase. Povrchní seznam funkcí nestačí.

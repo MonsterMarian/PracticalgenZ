@@ -1,3 +1,25 @@
 # Stažené dokumenty: velké a s cizími licencemi – do repa jen seznam a stav (zdroje/seznam.tsv, zdroje/stav.tsv)
 zdroje/soubory/
 *.part
+
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+.env
+.env.local
+*.log
+
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+*.apk
+*.keystore
+*.jks
+android/keystore.properties
