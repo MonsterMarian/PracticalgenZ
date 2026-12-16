@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Minus, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { useApp } from "@/components/app-context";
 import { AddFlow, Checkout, type Bought } from "@/components/add-flow";
 import { TakeSheet } from "@/components/fridge-screen";
-import { amountOf, ItemHeader, ItemPicker, ProductForm } from "@/components/item-parts";
-import { Picture } from "@/components/shelf";
+import { amountOf, bigSticker, ItemPicker, ItemTitle, ProductForm } from "@/components/item-parts";
+import { Bag } from "@/components/pile";
 import { Button, Field, IconButton, NumberField, Segments, Sheet, Toast } from "@/components/ui";
 import { readCode } from "@/lib/ean";
-import { tick } from "@/lib/feel";
+import { paint, tick, type Color } from "@/lib/feel";
 import { tilesOf } from "@/lib/fridge";
 import { change, productRef, type Ref } from "@/lib/model";
 import { lookup } from "@/lib/off";
@@ -26,8 +26,10 @@ type Step =
   | { kind: "create"; ean: string; offline: boolean }
   | { kind: "checkout" };
 
-export function ScanScreen({ onClose }: { onClose: () => void }) {
+/** `color` je barva místa, ze kterého se sem přišlo. */
+export function ScanScreen({ color, onClose }: { color: Color; onClose: () => void }) {
   const app = useApp();
+  useLayoutEffect(() => paint(color), [color]);
   const [mode, setMode] = useState<Mode>("code");
   const [step, setStep] = useState<Step>();
   const [message, setMessage] = useState("");
@@ -86,13 +88,14 @@ export function ScanScreen({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
+  const total = bag.reduce((s, b) => s + b.count, 0);
   const tile = step?.kind === "existing" ? tilesOf(app.mine).find((t) => t.ref === step.ref) : undefined;
   return (
     <>
-      <main className={`night fixed inset-0 z-10 mx-auto flex max-w-[40rem] flex-col ${camera ? "" : "bg-background"}`}>
-        <header className="relative z-1 flex items-center gap-3 px-5 pb-3 pt-[calc(1rem+var(--safe-top))]">
-          <h1 className="display flex-1 text-4xl leading-none">Skenovat</h1>
-          <IconButton label="Zavřít skener" onClick={onClose}><X size={22} strokeWidth={2.5} /></IconButton>
+      <main className="night fixed inset-0 z-10 mx-auto flex max-w-[34rem] flex-col" style={camera ? { background: "transparent" } : undefined}>
+        <header className="relative z-1 flex items-center gap-3 px-5 pb-3 pt-[calc(0.875rem+var(--safe-top))]">
+          <h1 className="wide flex-1 title">{mode === "code" ? "Co to je?" : total ? `V síťovce ${total}` : "Vybalit nákup"}</h1>
+          <IconButton label="Zavřít skener" onClick={onClose}><X size={24} strokeWidth={3} /></IconButton>
         </header>
         <div className="relative z-1 px-5">
           <Segments label="Režim" options={[["code", "Jedna věc"], ["unpack", "Vybalit nákup"]]} value={mode} onChange={setMode} />
@@ -100,8 +103,8 @@ export function ScanScreen({ onClose }: { onClose: () => void }) {
 
         <div className="relative grid min-h-48 flex-1 place-items-center overflow-hidden px-5 py-6">
           {camera ? (
-            <div className="relative aspect-[3/2] w-full max-w-80 rounded-[1.75rem] shadow-[0_0_0_100vmax_rgb(8_14_12/0.62),inset_0_0_0_4px_#ffd02b]">
-              <span aria-hidden className="absolute inset-x-5 top-[calc(50%-2.75rem)] h-0.5 animate-[beam_1.8s_ease-in-out_infinite] bg-[#ff4b36]" />
+            <div className="relative aspect-[3/2] w-full max-w-80 rounded-[2rem] shadow-[0_0_0_100vmax_rgb(12_6_22/0.66),inset_0_0_0_6px_#fff]">
+              <span aria-hidden className="absolute inset-x-6 top-[calc(50%-2.75rem)] h-1 animate-[beam_1.8s_ease-in-out_infinite] rounded-full bg-[#ff3b52]" />
             </div>
           ) : denied ? (
             <div className="flex max-w-80 flex-col items-center gap-4 text-center">
@@ -109,40 +112,32 @@ export function ScanScreen({ onClose }: { onClose: () => void }) {
               <Button onClick={() => void openCameraSettings()}>Povolit kameru</Button>
             </div>
           ) : (
-            <div className="w-full max-w-80"><CodeForm key={bag.reduce((s, b) => s + b.count, 0)} busy={busy} onFind={find} /></div>
+            <div className="w-full max-w-80"><CodeForm key={total} busy={busy} onFind={find} /></div>
           )}
         </div>
 
         <div className="relative z-1 flex flex-col gap-4 pb-[calc(1.25rem+var(--safe-bottom))]">
-          <p role="status" className="min-h-6 px-5 text-center font-medium">
+          <p role="status" className="min-h-6 px-5 text-center text-lg font-semibold">
             {busy ? "Hledám výrobek…" : message || (mode === "unpack" ? (bag.length ? "" : "Skenuj jednu věc za druhou.") : camera ? "Namiř na čárový kód." : "")}
           </p>
           {mode === "unpack" ? (
-            <div>
-              <ul className="flex h-30 items-end gap-3 overflow-x-auto px-5">
-                {bag.map((b) => {
+            <div className="px-5 pt-14">
+              <Bag
+                height={camera ? 190 : 150}
+                things={bag.flatMap((b) => {
                   const item = app.item(b.ref);
-                  return item ? (
-                    <li key={`${b.ref}|${b.g}|${b.count}`} className="shrink-0 animate-[drop-in_0.5s_var(--snap)]">
-                      <button
-                        type="button" aria-label={`Ubrat ${item.name}`} className="press relative flex flex-col items-center"
-                        onClick={() => setBag(bag.flatMap((x) => (x !== b ? [x] : x.count > 1 ? [{ ...x, count: x.count - 1 }] : [])))}
-                      >
-                        <span className="absolute -right-1 top-0 z-1 grid size-6 place-items-center rounded-full bg-white text-[#14201c]"><Minus size={15} strokeWidth={3.5} aria-hidden /></span>
-                        <Picture item={item} className="size-24 text-4xl" />
-                        {b.count > 1 || b.g ? <span className="display absolute -bottom-1 rounded-[0.25rem] bg-accent px-1.5 py-0.5 text-lg leading-none text-accent-foreground">{b.g ? amountOf(item, b.g * b.count) : `${b.count}×`}</span> : null}
-                      </button>
-                    </li>
-                  ) : null;
+                  return item ? [{
+                    id: `${b.ref}|${b.g}`, item, label: `Ubrat ${item.name}`, mark: b.g ? amountOf(item, b.g * b.count) : b.count > 1 ? `${b.count}×` : undefined,
+                    onClick: () => setBag(bag.flatMap((x) => (x !== b ? [x] : x.count > 1 ? [{ ...x, count: x.count - 1 }] : []))),
+                  }] : [];
                 })}
-              </ul>
-              <div className="belt h-9" />
+              />
             </div>
           ) : null}
-          <div className="flex gap-3 px-5">
-            <Button look="soft" className="flex-1 px-3" onClick={() => setStep({ kind: "pick" })}>Bez kódu</Button>
-            {camera || denied ? <Button look="soft" className="flex-1 px-3" onClick={() => setStep({ kind: "type" })}>Opsat kód</Button> : null}
-            {mode === "unpack" ? <Button className="flex-1 px-3" disabled={!bag.length} onClick={() => setStep({ kind: "checkout" })}>Vybaleno</Button> : null}
+          <div className="flex gap-3 px-5 [&>*]:flex-1 [&>*]:px-3">
+            <Button look="soft" onClick={() => setStep({ kind: "pick" })}>Bez kódu</Button>
+            {camera || denied ? <Button look="soft" onClick={() => setStep({ kind: "type" })}>Opsat kód</Button> : null}
+            {mode === "unpack" ? <Button disabled={!bag.length} onClick={() => setStep({ kind: "checkout" })}>Vybaleno</Button> : null}
           </div>
         </div>
         <Toast fresh />
@@ -200,8 +195,8 @@ function WeightSheet({ itemRef, onClose, onDone }: { itemRef: Ref; onClose: () =
   const [pieces, setPieces] = useState<number>();
   if (!item) return null;
   return (
-    <Sheet title={item.name} bare onClose={onClose} footer={<Button className="flex-1" disabled={!g} onClick={() => g && onDone(g)}>Přidat do nákupu</Button>}>
-      <ItemHeader item={item} note="Váhu najdeš na etiketě nebo účtence." />
+    <Sheet title={item.name} sticker={bigSticker(item)} onClose={onClose} footer={<Button className="flex-1" disabled={!g} onClick={() => g && onDone(g)}>Hodit do síťovky</Button>}>
+      <ItemTitle item={item} note="Váhu najdeš na etiketě nebo účtence." />
       <div className="flex gap-3">
         {item.unitG ? (
           <NumberField

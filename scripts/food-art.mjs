@@ -3,9 +3,11 @@
  * Každá potravina ve foods.json musí mít kresbu tady, hlídá to test.
  *
  * Pravidla kresby: plátno 100 × 100, věc stojí na čáře y = 95, světlo zleva shora, stín vpravo.
+ * Bílý okraj samolepky se dopočítá z obrysu. Rozměry kreseb jdou do src/lib/food-art.json pro hromadu.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 
 const OUT = path.join("public", "food");
 
@@ -340,10 +342,54 @@ const ART = {
   doplnky: solid("M30 38H70V88Q70 95 63 95H37Q30 95 30 88Z", "#F08A1C", "#B8620B", shape("M30 54H70V80H30Z", PAPER) + dusk("M62 54H70V80H62Z", 0.12), -7, 0) + solid(box(26, 22, 48, 17, 4), "#F8FBF9", "#CFDADD", line("M34 22V39M42 22V39M50 22V39M58 22V39M66 22V39", "#CFDADD", 2), -7, 0) + at(48, 67, solid(box(-12, -5, 24, 10, 5), "#E5382A", "#AE2319", shape("M0 -6H14V6H0Z", "#FFF3D6"), 0, -2), 1, -24),
 };
 
+// --- samolepka -----------------------------------------------------------------------------------
+
+/** Šířka bílého okraje a plátno, na které se i s ním vejde. */
+const RIM = 4;
+const VIEW = [-5, -5, 110, 110];
+
+/** Stejná kresba bílá a o okraj tlustší. Ořezané skupiny zastoupí jen jejich obrys. */
+function rim(body) {
+  const outlines = new Map([...body.matchAll(/<clipPath id="(\w+)"><path d="([^"]+)"\/><\/clipPath>/g)].map(([, id, d]) => [id, d]));
+  const tags = body.replace(/<clipPath.*?<\/clipPath>/g, "").match(/<[^>]+>/g) ?? [];
+  let out = "";
+  let hidden = 0;
+  for (const tag of tags) {
+    const clip = tag.match(/^<g clip-path="url\(#(\w+)\)">/)?.[1];
+    if (hidden) hidden += tag.startsWith("<g") ? 1 : tag === "</g>" ? -1 : 0;
+    else if (clip || tag.startsWith("<g opacity")) {
+      hidden = 1;
+      if (clip) out += `<path d="${outlines.get(clip)}"/>`;
+    } else if (!/ opacity="/.test(tag)) {
+      out += tag.replace(/ stroke="[^"]+" stroke-width="([\d.]+)"/, (_, w) => ` stroke-width="${Number(w) + 2 * RIM}"`).replace(/ fill="(#\w+)"/, "");
+    }
+  }
+  return `<g fill="#fff" stroke="#fff" stroke-width="${2 * RIM}" stroke-linejoin="round">${out}</g>`;
+}
+
+/** Kde na plátně kresba opravdu je: střed a rozměry v podílech plátna. */
+async function extent(svg) {
+  const { data, info } = await sharp(Buffer.from(svg)).resize(220).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let [left, top, right, bottom] = [info.width, info.height, 0, 0];
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < info.width; x++) {
+      if (data[(y * info.width + x) * info.channels + 3] < 128) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x + 1);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  return [(left + right) / 2, (top + bottom) / 2, right - left, bottom - top].map((v) => Math.round((v / info.width) * 1000) / 1000);
+}
+
+const extents = {};
 mkdirSync(OUT, { recursive: true });
 for (const [id, body] of Object.entries(ART)) {
   // Zápisy jako 69.500 jsou jen kvůli čitelnosti řádků, do souboru patří 69.5.
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`.replace(/(\.\d*?[1-9])0+(?=[^\d])/g, "$1");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW.join(" ")}">${rim(body)}${body}</svg>`.replace(/(\.\d*?[1-9])0+(?=[^\d])/g, "$1");
+  extents[id] = await extent(svg);
   writeFileSync(path.join(OUT, `${id}.svg`), svg);
 }
+writeFileSync(path.join("src", "lib", "food-art.json"), `{\n${Object.entries(extents).map(([id, e]) => `${JSON.stringify(id)}:${JSON.stringify(e)}`).join(",\n")}\n}\n`);
 console.log(`${Object.keys(ART).length} obrázků → ${OUT}`);

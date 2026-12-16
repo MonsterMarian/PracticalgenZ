@@ -1,13 +1,15 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { addDays, dayOf, mondayOf, startOf } from "@/lib/days";
+import { addDays, dayOf, formatDay, formatDiaryDay, mondayOf, startOf } from "@/lib/days";
 import { readCode } from "@/lib/ean";
 import { FOODS, foodById, guessFood, resolve, searchFoods, type Item } from "@/lib/foods";
-import { daysLeft, formatAmount, freshness, packsOf, take, tilesOf, usable, wasted } from "@/lib/fridge";
+import { daysLeft, formatAmount, freshness, packsOf, take, tilesOf, urgency, usable, wasted } from "@/lib/fridge";
+import { linesOf } from "@/lib/lines";
 import { foodRef, productRef, type Change, type Eat, type Health, type Kinds, type Move, type Price, type Product, type Stock } from "@/lib/model";
 import { bodyModel, eatRecord, lossBlocked, STOCK_NUTRIENTS, targetsFor, weekBudget, weekWatch, type Diary } from "@/lib/nutrition";
 import { labelProblem, parseProduct } from "@/lib/off";
-import { quote, suspicious } from "@/lib/prices";
+import { bag, bodyOf, floor, pan, poseOf, settle, step } from "@/lib/pile";
+import { portionOf, quote, suspicious } from "@/lib/prices";
 import { forYou, quality } from "@/lib/quality";
 import { RECIPE_BOOK } from "@/lib/recipe-book";
 import { byUsefulness, cook, dietConflict, matchRecipe, type Pantry } from "@/lib/recipes";
@@ -24,6 +26,16 @@ describe("dny", () => {
     expect(dayOf(startOf("2026-03-29"))).toBe("2026-03-29"); // změna času
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(mondayOf("2026-12-20")).toBe("2026-12-14");
+  });
+});
+
+describe("den slovy", () => {
+  const night = new Date(2026, 11, 17, 1, 0).getTime();
+  it("po půlnoci je v jídelníčku pořád dnes, trvanlivost už je o den dál", () => {
+    expect(formatDiaryDay(dayOf(night), night)).toBe("dnes");
+    expect(formatDiaryDay("2026-12-15", night)).toBe("včera");
+    expect(formatDay("2026-12-17", night)).toBe("dnes");
+    expect(formatDay("2026-12-16", night)).toBe("včera");
   });
 });
 
@@ -122,6 +134,43 @@ describe("lednice", () => {
     expect(formatAmount(110, food("vejce"))).toBe("2 ks");
     expect(formatAmount(60, food("banan"))).toBe("0,5 ks");
     expect(formatAmount(1500, food("mleko"))).toBe("1,5 l");
+  });
+});
+
+describe("naléhavost", () => {
+  it.each([
+    ["2026-12-14", 0], ["2026-12-16", 0], ["2026-12-17", 1], ["2026-12-19", 2], ["2026-12-23", 3], ["2026-12-24", 4], [undefined, 4],
+  ])("%s → %s", (expires, level) => expect(urgency(expires, NOW)).toBe(level));
+});
+
+describe("nápis", () => {
+  it.each([
+    ["Banán", 3, ["Banán"]],
+    ["Mléko polotučné", 2, ["Mléko", "polotučné"]],
+    ["Doma nic není", 3, ["Doma", "nic není"]],
+    ["Těstoviny s rajčaty", 3, ["Těstoviny", "s rajčaty"]],
+    ["Mléko polotučné", 1, ["Mléko polotučné"]],
+  ])("%s do %s řádků", (text, most, lines) => expect(linesOf(text, most)).toEqual(lines));
+});
+
+describe("hromada", () => {
+  const [W, H] = [350, 420];
+  it.each([["podlaha", floor(W, H)], ["síťovka", bag(W, H)], ["pánev", pan(W)]])("%s: všechno dopadne dovnitř, uklidí se a neprolíná se", (_, vessel) => {
+    const bodies = Array.from({ length: 9 }, (_, n) => bodyOf(50 + (n % 3) * 25, 95 - (n % 4) * 15, ...vessel.enter(n, 95), n * 0.7));
+    settle(bodies, vessel);
+    expect(step(bodies, vessel)).toBeLessThan(0.5);
+    for (const body of bodies) {
+      const { x, y } = poseOf(body);
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(W);
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(H);
+    }
+    for (const [i, one] of bodies.entries()) {
+      for (const two of bodies.slice(i + 1)) {
+        for (const a of one.ends) for (const b of two.ends) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan((one.r + two.r) * 0.85);
+      }
+    }
   });
 });
 
@@ -272,6 +321,16 @@ describe("kvalita", () => {
   });
 });
 
+describe("porce k nákupu", () => {
+  const last: Price[] = [{ ref: "f:vejce", shop: "Lidl", czk: 54, g: 550, at: "2026-12-10", by: "u" }];
+  it("počítá balení, jinak tolik co minule, a víc kusů ovoce jako kusy", () => {
+    expect(portionOf({ ref: "p:1", packG: 1000 }, 2, [])).toEqual({ g: 1000, count: 2 });
+    expect(portionOf({ ref: "f:vejce", unitG: 55 }, 1, last)).toEqual({ g: 550, count: 1 });
+    expect(portionOf({ ref: "f:vejce", unitG: 55 }, 6, last)).toEqual({ g: 330, count: 1 });
+    expect(portionOf({ ref: "f:ryze" }, 1, last)).toEqual({ g: undefined, count: 1 });
+  });
+});
+
 describe("recepty", () => {
   const pantry = (stock: Record<string, Stock>, prices: Record<string, Price> = {}): Pantry =>
     ({ packs: usable(packsOf(stock, {}, {}), "u"), staples: ["sul", "pepr", "olej"], prices, products: {} });
@@ -294,6 +353,11 @@ describe("recepty", () => {
     expect(matchRecipe("o", omelette, pantry({ a: s("vejce", 550), b: s("gouda", 100) })).group).toBe(0);
     const foreign = matchRecipe("o", omelette, pantry({ a: s("vejce", 100), b: s("gouda", 100, { owner: "petr" }) }));
     expect(foreign.missing.map((m) => [m.food, m.state])).toEqual([["vejce", "low"], ["eidam", "missing"]]);
+  });
+
+  it("mluví o potravině, která doma opravdu je", () => {
+    const m = matchRecipe("o", omelette, pantry({ a: s("vejce", 550), b: s("gouda", 100) }));
+    expect(m.needs.find((n) => n.food === "eidam")?.item.food?.id).toBe("gouda");
   });
 
   it("dokoupit za počítá jen chybějící množství a přizná neznámé ceny", () => {

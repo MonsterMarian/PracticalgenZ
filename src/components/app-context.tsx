@@ -6,7 +6,7 @@ import { today } from "@/lib/days";
 import { resolve, type Item } from "@/lib/foods";
 import { packsOf, usable, type Pack } from "@/lib/fridge";
 import { change, DEFAULT_HOUSE, newKey, type Change, type House, type Price, type Ref, type Settings, type Shop } from "@/lib/model";
-import { bodyModel, dayTotals, eatRecord, targetsFor, type Diary, type Model, type Targets } from "@/lib/nutrition";
+import { bodyModel, eatRecord, targetsFor, type Diary, type Model, type Targets } from "@/lib/nutrition";
 import { lookup } from "@/lib/off";
 import type { Pantry } from "@/lib/recipes";
 import { commit, type State } from "@/lib/store";
@@ -139,5 +139,3 @@ export function afterTaking(app: AppData, item: Item, text: string, undo: () => 
     { label: "Nenabízet", run: () => void saveHouse(app, { never: [...app.house.never, item.ref] }) },
   ] : []);
 }
-
-export const kcalToday = (app: AppData, day: string): number => dayTotals(app.diary, day).kcal ?? 0;

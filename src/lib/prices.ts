@@ -1,4 +1,5 @@
 import { addDays, daysBetween, today } from "@/lib/days";
+import type { Item } from "@/lib/foods";
 import type { Price, Shop } from "@/lib/model";
 
 const FRESH = 30;
@@ -55,6 +56,13 @@ export function byShop(prices: Price[]): Price[] {
   return [...shops]
     .map((shop) => newest(prices.filter((p) => p.shop === shop && !p.sale)) as Price)
     .sort((a, b) => perGram(a) - perGram(b));
+}
+
+/** Kolik gramů v kolika kusech se kupuje: známé balení, jinak tolik, co minule. Několik kusů ovoce nebo pečiva jsou opravdu kusy. */
+export function portionOf(item: Pick<Item, "ref" | "packG" | "unitG">, qty: number, prices: Price[]): { g?: number; count: number } {
+  const last = item.unitG && qty > 1 ? undefined : newest(prices.filter((p) => p.ref === item.ref))?.g;
+  const pack = item.packG ?? last;
+  return pack ? { g: pack, count: qty } : { g: item.unitG && item.unitG * qty, count: 1 };
 }
 
 /** Obvyklá cena stejného množství, když nová vybočuje o víc než 50 %. Chytí překlep i cenu za kilo. */

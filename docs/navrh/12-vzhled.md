@@ -1,41 +1,56 @@
 # 12 Vzhled a pohyb
 
-Směr: **regál s cenovkami.** Appka si bere řeč českého supermarketu, kterou každý umí číst: police, cenovka, žlutá sleva, účtenka, nálepka na ovoci, čárový kód. Nic jiného se k tomu nepřidává.
+Směr: **samolepky, které mají váhu.** Jídlo je v appce věc, ne řádek: dá se nakousnout, hodit do síťovky a spadne na hromadu. Obrazovky jsou plné barvy, velkého písma a jídla, nic dalšího se nepřidává.
+
+Předchozí vzhled („regál s cenovkami“) je v gitu pod tagem `vzhled-1`.
+
+## Cesta jídla
+
+Čtyři místa leží vedle sebe ve stejném pořadí, jakým jídlo prochází domácností. Přejíždí se prstem nebo lištou dole.
+
+| Místo | Barva | Co je největší | Proč |
+|---|---|---|---|
+| **Koupit** | zelená | seznam, pod ním síťovka | Ťuknutí na řádek věc hodí do síťovky. Zaplacením se přesune domů. |
+| **Doma** (start) | modrá | jediná věc, která končí první | Velikost = naléhavost. Co počká, je malé a čtyři vedle sebe. |
+| **Uvařit** | oranžová | jeden recept na obrazovku | Listuje se nahoru. Na pánvi leží, co se použije, co chybí, je jen obrys. |
+| **Dnes** | růžová | číslo, kolik zbývá | Pod ním hromada dnešního jídla. Plocha kousku = jeho energie, voda stoupá za ním, čárkovaná linka je plán. |
+
+Profil je fialový. Skener je mimo cestu, má vlastní tlačítko dostupné odevšad.
 
 ## Nosné prvky
 
 | Prvek | Kde | Význam |
 |---|---|---|
-| **Police** (`Shelf`) | Lednice, Nákup, Dnes | Věci stojí na polici, pod nimi je lišta s cenovkami. |
-| **Cenovka** (`tag`) | pod každou věcí, u cen | Bílá = v klidu. Žlutá = všimni si (končí do 3 dnů, akce). Červená = hned (dnes, prošlé). |
-| **Čárový kód** (`Barcode`) | dnešní energie, logo | Postup: snědená část je plná, zbytek bledý. |
-| **Účtenka** (`receipt`) | jídelníček dne, shrnutí nákupu | Řádky, součet dole, zubatý okraj. |
-| **Nálepka** (`Sticker`) | kvalita | Oválek jako na jablku s číslem 0–100. |
-
-Na obrazovce je **jedno obří číslo** a **jedno žluté tlačítko**.
+| **Samolepka** (`Picture`, `Cutout`) | všude | Potravina s bílým obrysem. Snědená část je vykousnutá, chybějící věc je jen obrys. |
+| **Nápis od kraje ke kraji** (`Lettering`) | nadpisy | Každý řádek si vezme takovou šířku písma, aby zaplnil celou obrazovku. |
+| **Hromada** (`Pile`, výpočet v `src/lib/pile.ts`) | síťovka, pánev, Dnes, přihlášení | Skutečné pády a opírání. Dnes reaguje na náklon telefonu. |
+| **Ukousnutí** (`Bite`) | ubrání ze zásob | Množství se nastaví tažením po samolepce. |
 
 ## Barvy
 
-Jsou v `src/app/globals.css`. Žlutá patří jen cenovkám a hlavnímu tlačítku, text na ní je vždy tmavý. Zelená, oranžová a červená znamenají stav, nikdy ozdobu. Ostatní barvu nesou obrázky jídla.
+Jsou v `src/app/globals.css`. Jedno místo = jedna barva přes celou obrazovku, list je její světlá verze. Text je skoro černá fialová, v tmavém režimu se barvy ztmaví a text je světlý. Samolepky jsou ve dne i v noci stejné. Oranžový a červený štítek (`flag`) znamená stav, nikdy ozdobu.
+
+`paint()` barví kořen stránky a prohlížeč při tom přepočítá styl úplně všeho. Volá se jen při otevření obrazovky, ne při skrolu.
 
 ## Písmo
 
-- `Sofia Sans` na text.
-- `Sofia Sans Extra Condensed` (třída `display`) na nadpisy, čísla a cenovky.
-- Cena se píše jako na cenovce: velké koruny, malé haléře nahoře (`Price`).
+- `Anybody` (třídy `display`, `wide`, `fit`) na nápisy a čísla. Má proměnnou šířku 50–150 %.
+- `Archivo` na text.
 
 ## Obrázky jídla
 
-Vlastní, v `public/food/<id potraviny>.svg`. Kreslí je `scripts/food-art.mjs`, ručně se nemění. Světlo jde zleva shora, stín je vpravo, všechno stojí na stejné čáře, aby to sedělo na polici. Emoji se nepoužívají. Když má výrobek fotku, přednost má fotka.
+Vlastní, v `public/food/<id potraviny>.svg`. Kreslí je `scripts/food-art.mjs` (`npm run food:art`), ručně se nemění. Skript zároveň zapíše skutečné rozměry kreseb do `src/lib/food-art.json`, podle nich se věci opírají. Emoji se nepoužívají. Fotka výrobku se ukáže, jen když kresba chybí.
+
+Ikonu appky a barvu úvodní obrazovky vygeneruje z `src/app/icon.svg` příkaz `npm run android:assets`.
 
 ## Pohyb
 
-- Pružiny jsou v proměnných `--spring` a `--snap`, běžná reakce do 300 ms.
-- Čím častější akce, tím míň pohybu: přepnutí záložky se skoro nehýbe, uložení potravin má nálepku nebo razítko.
-- Co změní místo, tam doklouže (`useGlide`), nezmizí a neobjeví se.
+- Pružiny jsou v proměnných `--spring` a `--snap`.
+- Na co se ťukne, to samo přeletí do otevřeného listu (`lift`), nezmizí a neobjeví se znovu.
+- Co změní místo, tam doklouže (`useGlide`).
 - List jde zavřít stažením dolů. Nevratné věci se potvrzují podržením (`HoldButton`).
-- Při zapnutém omezení pohybu v systému se nic z toho nehýbe.
+- Při zapnutém omezení pohybu v systému se nic z toho nehýbe a hromada rovnou leží.
 
 ## Nedělat
 
-Tečky mezi údaji (`a · b`), verzálky v popiscích, šipky na tlačítkách, stejné šedé karty pod sebou, záře, přechody barev, emoji, barevné levé okraje.
+Karty v kartách, stíny, přechody barev, tečky mezi údaji (`a · b`), verzálky v popiscích, šipky na tlačítkách, emoji, druhé obří číslo na stejné obrazovce.

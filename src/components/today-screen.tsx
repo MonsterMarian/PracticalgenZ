@@ -1,121 +1,137 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { AddFlow, MealForm, WhenField } from "@/components/add-flow";
 import { eatChange, useApp } from "@/components/app-context";
-import { Rest, TakeSheet, TileButton } from "@/components/fridge-screen";
-import { amountOf, ItemPicker, NutritionTable } from "@/components/item-parts";
-import { Barcode, Picture } from "@/components/shelf";
-import { Bar, Button, notify, NumberField, Section, Sheet, TONES } from "@/components/ui";
-import { getUser } from "@/lib/account";
-import { addDays, dayOf, formatDay } from "@/lib/days";
-import { tick } from "@/lib/feel";
-import { freshness, tilesOf, type Tile } from "@/lib/fridge";
+import { TakeSheet } from "@/components/fridge-screen";
+import { amountOf, FoodGrid, NutritionTable, PictureGrid, SearchBox } from "@/components/item-parts";
+import { Pile } from "@/components/pile";
+import type { Wish } from "@/components/recipes-screen";
+import { Lettering, Picture } from "@/components/sticker";
+import { Bar, Button, IconButton, notify, NumberField, Pairs, Section, Sheet } from "@/components/ui";
+import { addDays, dayOf, formatDiaryDay } from "@/lib/days";
+import { lift, tick } from "@/lib/feel";
+import { formatGrams, tilesOf, type Tile } from "@/lib/fridge";
 import { change, foodRef, type Eat, type Ref } from "@/lib/model";
 import {
   dayTotals, limitTone, NUTRIENT_NAMES, scale, STOCK_NUTRIENTS, STOCKS, stockTone, takenOn, weakest, weekBudget, weekWatch,
-  type Level, type Limit, type StockNutrient,
+  type Level, type Limit, type StockNutrient, type Tone,
 } from "@/lib/nutrition";
+import { floor } from "@/lib/pile";
 import { commit } from "@/lib/store";
 
 const percent = (x: number) => `${Math.round(x * 100)} %`;
 const whole = (x: number) => Math.round(x).toLocaleString("cs-CZ");
-const litres = (ml: number) => (ml / 1000).toLocaleString("cs-CZ", { maximumFractionDigits: 1 });
+const litres = (ml: number) => (ml / 1000).toLocaleString("cs-CZ", { maximumFractionDigits: 2 });
 const LIMITS: Limit[] = ["salt", "sugar", "satfat"];
-const WEEKDAY = new Intl.DateTimeFormat("cs-CZ", { weekday: "long", day: "numeric", month: "long" });
+const TIME = new Intl.DateTimeFormat("cs-CZ", { hour: "numeric", minute: "2-digit" });
+const WATER = foodRef("voda");
 
-/** Čárový kód se tiskne jen při otevření appky, ne při každém návratu na Dnes. */
-let printed = false;
+/** Pan úplný den je od dna po čáru: co má víc energie, zabere úměrně víc místa. */
+const LINE = 0.72;
+/** Kolik místa z hromady zaberou samy věci, zbytek jsou mezery. */
+const PACKING = 0.86;
+const TINY = 0.009;
+const REFERENCE_KCAL = 2000;
 
-export function TodayScreen({ onProfile, onFill, onFridge }: { onProfile: () => void; onFill: (n: StockNutrient) => void; onFridge: () => void }) {
+const iconOf = (app: ReturnType<typeof useApp>, e: Eat) => (e.ref && app.item(e.ref)?.icon) || e.icon || "jidlo";
+
+type Adding = "pick" | "meal" | { ref: Ref };
+
+export function TodayScreen({ onCook }: { onCook: (wish: Wish) => void }) {
   const app = useApp();
-  const { model, targets, diary, settings, now } = app;
+  const { diary, targets, model, settings, now } = app;
+  const [back, setBack] = useState(0);
+  const [open, setOpen] = useState<string>();
   const [detail, setDetail] = useState<StockNutrient>();
-  const [adding, setAdding] = useState<"pick" | "meal" | Ref>();
+  const [adding, setAdding] = useState<Adding>();
   const [taking, setTaking] = useState<Tile>();
-  useEffect(() => {
-    printed = true;
-  }, []);
-  const current = dayOf(now);
-  const totals = dayTotals(diary, current);
-  const weak = weakest(model, 1)[0];
-  const ending = tilesOf(app.mine).filter((t) => freshness(t.expires, now));
-  const me = app.state.members.find((m) => m.id === app.uid);
+  const day = addDays(dayOf(now), -back);
+  const current = back === 0;
+  const totals = dayTotals(diary, day);
+
+  // Kdo má kalorie skryté, vidí na jejich místě bílkoviny.
+  const unit = settings.hideKcal ? "protein" : "kcal";
+  const goal = settings.hideKcal ? targets.daily.protein : current ? weekBudget(diary, targets, model.incomplete, now)?.today : targets.kcal;
+  const eaten = totals[unit] ?? 0;
+  const left = current && goal !== undefined ? goal - eaten : undefined;
+
+  const eats = Object.entries(app.state.eat).filter(([, e]) => dayOf(e.at) === day).sort(([, a], [, b]) => a.at.localeCompare(b.at));
+  const food = eats.filter(([, e]) => e.ref !== WATER);
+  const record = open ? app.state.eat[open] : undefined;
+  const shares = food.map(([, e]) => (e.n[unit] ?? 0) / (goal ?? REFERENCE_KCAL));
+  // Přejedený den se zmenší, aby se vešel celý.
+  const fit = Math.min(1, 1.3 / Math.max(1, shares.reduce((a, b) => a + b, 0)));
+  const drink = (g: number) => {
+    const water = app.item(WATER);
+    if (!water) return;
+    tick();
+    notify(`Voda ${g} ml.`, commit([eatChange(water, g, new Date().toISOString())]));
+  };
 
   return (
-    <main className="page flex flex-col gap-8">
-      <div className="flex flex-col gap-5">
-        <header className="flex items-center justify-between gap-3">
-          <div>
-            <h1 className="display text-5xl leading-none">Dnes</h1>
-            <p className="mt-1 text-[0.9375rem] text-muted first-letter:uppercase">{WEEKDAY.format(now)}</p>
-          </div>
-          <button
-            type="button" onClick={onProfile} aria-label="Profil a nastavení"
-            className="press display grid size-12 place-items-center rounded-2xl bg-foreground text-2xl leading-none text-background"
-            style={me?.color ? { background: me.color, color: "#fff" } : undefined}
-          >
-            {(me?.nick || getUser()?.email || "?").slice(0, 1).toUpperCase()}
-          </button>
+    <main className="page flex flex-col gap-14">
+      <div className="flex min-h-[calc(100dvh-var(--nav)-2.75rem-var(--safe-top)-var(--safe-bottom))] flex-col">
+        <header className="flex min-h-12 items-center gap-2">
+          <h1 className="wide flex-1 title first-letter:uppercase">{formatDiaryDay(day, now)}</h1>
+          <IconButton label="Předchozí den" onClick={() => setBack(back + 1)}><ChevronLeft size={24} strokeWidth={3} /></IconButton>
+          <IconButton label="Další den" disabled={current} className="bg-control disabled:opacity-35" onClick={() => setBack(back - 1)}><ChevronRight size={24} strokeWidth={3} /></IconButton>
         </header>
-        <EnergyTag totals={totals} />
-        <section className="card flex flex-col gap-5 p-5">
-          {settings.hideKcal ? null : (
-            <Bar
-              name="Bílkoviny" value={`${whole(totals.protein ?? 0)} z ${whole(targets.daily.protein)} g`} tone="good"
-              share={(totals.protein ?? 0) / targets.daily.protein} onClick={() => setDetail("protein")}
-            />
-          )}
-          <Water total={totals.water ?? 0} goal={targets.daily.water} onDetail={() => setDetail("water")} />
-        </section>
+        <p className="mb-2.5 mt-4 text-lg font-bold">{left === undefined ? "Snědeno" : left >= 0 ? "Ještě zbývá" : "Nad plán"}</p>
+        <Lettering as="p" text={whole(Math.abs(left ?? eaten))} tall={0.4} />
+        <div className="mt-3 flex items-center justify-between gap-3 text-[min(1.125rem,4.7vw)] font-bold">
+          <p>{unit === "kcal" ? "kcal" : "g bílkovin"}{goal ? ` z ${whole(goal)}` : ""}</p>
+          <button type="button" onClick={() => setDetail("water")} className="press -my-2 min-h-12 text-right">voda {litres(totals.water ?? 0)} z {litres(targets.daily.water)} l</button>
+        </div>
+
+        <div className="relative -mx-5 mt-6 min-h-40 flex-1">
+          <Water share={(totals.water ?? 0) / targets.daily.water} />
+          {goal ? (
+            <p className="absolute inset-x-0 flex items-end border-t-3 border-dashed border-ink" style={{ bottom: `${LINE * 100}%` }}>
+              {eaten > goal ? null : <span className="absolute bottom-1 right-5 text-[0.9375rem] font-bold">plán</span>}
+            </p>
+          ) : null}
+          {food.length ? null : <p className="absolute inset-x-5 bottom-[28%] text-balance text-center text-lg font-semibold">{current ? "Zatím prázdno. Co sníš a zapíšeš, spadne sem." : "Nic zapsaného."}</p>}
+          <Pile
+            key={day} tilts vessel={floor} className="absolute inset-0"
+            things={food.map(([id, e], i) => ({
+              id, item: { name: e.name, icon: iconOf(app, e) }, area: Math.max(TINY, shares[i] * fit * LINE * PACKING),
+              label: `${e.name}, ${unit === "kcal" ? `${whole(e.n.kcal ?? 0)} kcal` : `${whole(e.g)} g`}`, onClick: (from) => lift(from, () => setOpen(id)),
+            }))}
+          />
+        </div>
+        {current ? (
+          <div className="mt-4 flex gap-2 [&>*]:px-2.5 [&>*]:text-[min(1.125rem,5vw)]">
+            <Button className="flex-[3_0_auto]" onClick={() => setAdding("pick")}>Zapsat jídlo</Button>
+            <Button look="water" className="flex-[1_0_auto]" aria-label="Přidat sklenici vody, 250 ml" onClick={() => drink(250)}>+¼ l</Button>
+            <Button look="water" className="flex-[1_0_auto]" aria-label="Přidat půl litru vody" onClick={() => drink(500)}>+½ l</Button>
+          </div>
+        ) : <Button look="soft" className="mt-4" onClick={() => setBack(0)}>Zpátky na dnešek</Button>}
       </div>
 
-      {ending.length ? (
-        <section>
-          <div className="flex items-end justify-between gap-3">
-            <h2 className="display text-3xl leading-none">Sněz první</h2>
-            {ending.length > 3 ? <button type="button" onClick={onFridge} className="-my-3 min-h-11 font-semibold underline decoration-2 underline-offset-4">Všech {ending.length}</button> : null}
-          </div>
-          <ul className="shelf">{ending.slice(0, 3).map((t) => <li key={t.packs[0].key}><TileButton tile={t} onClick={() => setTaking(t)} /></li>)}<Rest count={Math.min(3, ending.length)} /></ul>
-        </section>
-      ) : null}
-
-      <section>
-        <h2 className="display text-3xl leading-none">Zásoby v těle</h2>
-        <Tubes onOpen={setDetail} />
-        {weak ? (
-          <div className="mt-5 flex items-center gap-4 rounded-2xl bg-card p-4">
-            <p className="flex-1 leading-snug">Nejvíc ti chybí <strong>{STOCKS[weak].name.toLowerCase()}</strong>, jsi na {percent(model.levels[weak].share)}.</p>
-            <button type="button" onClick={() => onFill(weak)} className="press min-h-11 rounded-xl bg-foreground px-4 font-bold text-background">Co uvařit</button>
-          </div>
-        ) : model.loggedDays < 14 ? (
-          <p className="mt-4 text-[0.9375rem] text-muted">Šrafované je zatím odhad. Zpřesní se, jak budeš zapisovat jídlo.</p>
-        ) : null}
-      </section>
-
-      <Diary onAdd={() => setAdding("pick")} onMeal={() => setAdding("meal")} />
-      <Supplements />
+      {eats.length ? <Diary day={day} eats={eats} onOpen={setOpen} /> : null}
+      <Body onOpen={setDetail} onCook={onCook} />
+      {current ? <Supplements /> : null}
       <Watch />
 
+      {open && record ? <EatSheet key={open} id={open} record={record} onClose={() => setOpen(undefined)} /> : null}
       {detail ? (
         <StockDetail
           nutrient={detail} onClose={() => setDetail(undefined)}
           onRecipes={() => {
-            onFill(detail);
+            onCook({ nutrient: detail });
             setDetail(undefined);
           }}
         />
       ) : null}
-      {adding === "pick" ? (
-        <ItemPicker title="Co to bylo?" onClose={() => setAdding(undefined)} onPick={setAdding} onText={() => setAdding("meal")} />
-      ) : adding === "meal" ? (
-        <MealForm onClose={() => setAdding(undefined)} />
-      ) : adding ? (
+      {adding === "pick" ? <EatPicker onClose={() => setAdding(undefined)} onAdd={setAdding} onTake={setTaking} /> : null}
+      {adding === "meal" ? <MealForm onClose={() => setAdding(undefined)} /> : null}
+      {typeof adding === "object" ? (
         <AddFlow
-          itemRef={adding} start="eat" onClose={() => setAdding(undefined)}
+          itemRef={adding.ref} start="eat" onClose={() => setAdding(undefined)}
           onEatExisting={() => {
-            setTaking(tilesOf(app.mine).find((t) => t.ref === adding));
+            setTaking(tilesOf(app.mine).find((t) => t.ref === adding.ref));
             setAdding(undefined);
           }}
         />
@@ -125,200 +141,160 @@ export function TodayScreen({ onProfile, onFill, onFridge }: { onProfile: () => 
   );
 }
 
-/** Jediné obří číslo obrazovky. Kdo má kalorie skryté, vidí na jejich místě bílkoviny. */
-function EnergyTag({ totals }: { totals: ReturnType<typeof dayTotals> }) {
-  const { diary, targets, model, settings, now } = useApp();
-  const week = weekBudget(diary, targets, model.incomplete, now);
-  const [eaten, goal, unit] = settings.hideKcal
-    ? [totals.protein ?? 0, targets.daily.protein, "g bílkovin"]
-    : [totals.kcal ?? 0, week?.today, "kcal"];
-  const left = goal === undefined ? undefined : goal - eaten;
+/** Hladina stoupá ke stejné čáře jako jídlo. */
+function Water({ share }: { share: number }) {
   return (
-    <section className="rounded-[1.25rem] bg-accent px-5 pb-4 pt-4 text-accent-foreground">
-      <p className="font-semibold">{left === undefined ? "Dnes snědeno" : left >= 0 ? "Na dnešek zbývá" : "Dnes nad plán"}</p>
-      <p className="display mt-1 flex items-start gap-1.5 font-black leading-[0.78]">
-        <span className="text-[clamp(5.5rem,31vw,9rem)] tracking-[-0.015em]">{whole(Math.abs(left ?? eaten))}</span>
-        <span className="pt-[0.15em] text-3xl leading-none">{unit}</span>
-      </p>
-      {goal ? (
-        <>
-          <Barcode intro={!printed} share={eaten / goal} label={`Snědeno ${percent(eaten / goal)} dnešního plánu`} className="mt-5 h-12" />
-          <p className="mt-2 flex justify-between gap-3 text-[0.9375rem] font-semibold tabular-nums"><span>Snědeno {whole(eaten)}</span><span>Plán {whole(goal)}</span></p>
-        </>
+    <div aria-hidden className="absolute inset-x-0 bottom-0 overflow-x-clip transition-[height] duration-700 ease-spring" style={{ height: `${Math.min(1.2, share) * LINE * 100}%` }}>
+      {share ? (
+        <svg viewBox="0 0 800 20" preserveAspectRatio="none" className="wave absolute bottom-[calc(100%-1px)] left-0 h-3 w-[200%] fill-water">
+          <path d={`M0 20V10${"q50 -14 100 0t100 0".repeat(4)}V20Z`} />
+        </svg>
       ) : null}
-    </section>
-  );
-}
-
-const GLASS = 250;
-const WATER = foodRef("voda");
-
-/** Řada sklenic: ťuknutí kamkoli naleje další. */
-function Water({ total, goal, onDetail }: { total: number; goal: number; onDetail: () => void }) {
-  const app = useApp();
-  const glasses = Math.max(Math.round(goal / GLASS), Math.min(12, Math.ceil(total / GLASS)));
-  const drink = (g: number) => {
-    const water = app.item(WATER);
-    if (!water) return;
-    tick();
-    notify(`Voda ${g} ml.`, commit([eatChange(water, g, new Date().toISOString())]));
-  };
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <button type="button" onClick={onDetail} className="-my-2.5 min-h-11 font-semibold">Voda</button>
-        <span className="text-[0.9375rem] tabular-nums text-muted">{litres(total)} z {litres(goal)} l</span>
-      </div>
-      <div className="mt-2 flex items-stretch gap-3">
-        <button type="button" aria-label="Přidat sklenici vody, 250 ml" onClick={() => drink(GLASS)} className="press flex min-h-12 flex-1 items-end gap-1">
-          {Array.from({ length: glasses }, (_, i) => {
-            const fill = Math.min(1, Math.max(0, total / GLASS - i));
-            return (
-              <svg key={i} viewBox="0 0 24 34" aria-hidden className="min-w-0 max-w-8 flex-1">
-                <clipPath id={`glass${i}`}><path d="M1.500 1h21l-2.200 29a3 3 0 0 1-3 3H6.700a3 3 0 0 1-3-3Z" /></clipPath>
-                <g clipPath={`url(#glass${i})`}>
-                  <rect width="24" height="34" fill="var(--rail)" />
-                  <rect width="24" height="34" fill="var(--water)" style={{ transform: `translateY(${(1 - fill * 0.86) * 34}px)`, transition: "transform 0.6s var(--spring)" }} />
-                </g>
-              </svg>
-            );
-          })}
-        </button>
-        <button type="button" aria-label="Přidat půl litru vody" onClick={() => drink(500)} className="press min-h-12 rounded-xl bg-control px-3.5 font-bold tabular-nums">+0,5 l</button>
-      </div>
+      <span className="absolute inset-0 bg-water" />
     </div>
   );
 }
 
-const SHORT: Partial<Record<StockNutrient, string>> = { vitC: "Vit. C", vitD: "Vit. D", b12: "B12" };
-const TUBES = STOCK_NUTRIENTS.filter((n) => n !== "water" && n !== "protein");
-/** Trubice ukáže i trochu přes plnou zásobu, 100 % je čárkou. */
-const TUBE_TOP = 1.2;
-
-function Tubes({ onOpen }: { onOpen: (n: StockNutrient) => void }) {
-  const { model } = useApp();
-  const order = (l: Level) => (l.estimate ? 1 : 0) + l.share / 10;
+/** Nejčastěji člověk jí to, co má doma, proto je to první. */
+function EatPicker({ onClose, onAdd, onTake }: { onClose: () => void; onAdd: (a: Adding) => void; onTake: (tile: Tile) => void }) {
+  const app = useApp();
+  const [query, setQuery] = useState("");
+  const tiles = tilesOf(app.mine);
+  const home = [...new Map(tiles.map((t) => [t.ref, t.item])).values()].slice(0, 12);
+  const meals = Object.entries(app.state.meal);
+  const eatMeal = (id: string) => {
+    const meal = app.state.meal[id];
+    const at = new Date().toISOString();
+    const changes = meal.parts.flatMap((p) => {
+      const item = app.item(p.ref);
+      return item ? [eatChange(item, p.g, at)] : [];
+    });
+    tick();
+    notify(changes.length ? `${meal.name}: zapsáno.` : "Složky tohohle jídla už neznám.", changes.length ? commit(changes) : undefined);
+    onClose();
+  };
   return (
-    <ul className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
-      {[...TUBES].sort((a, b) => order(model.levels[a]) - order(model.levels[b])).map((n) => {
-        const level = model.levels[n];
-        return (
-          <li key={n} className="w-14 shrink-0 grow">
-            <button
-              type="button" onClick={() => onOpen(n)} className="press flex w-full flex-col items-center gap-1.5"
-              aria-label={`${STOCKS[n].name}: ${level.over ? "nad bezpečnou mezí" : percent(level.share)}${level.estimate ? ", zatím odhad" : ""}`}
-            >
-              <span className="relative block h-32 w-full overflow-hidden rounded-t-[0.3125rem] rounded-b-3xl bg-rail">
-                <span
-                  className={`absolute inset-x-0 bottom-0 transition-[height] duration-700 ease-spring ${TONES[stockTone(level)]}`}
-                  style={{ height: `${(Math.min(level.share, TUBE_TOP) / TUBE_TOP) * 100}%` }}
-                />
-                <span className="absolute inset-x-0 border-t-2 border-foreground/55" style={{ bottom: `${100 / TUBE_TOP}%` }} />
-              </span>
-              <span aria-hidden className="display whitespace-nowrap text-[1.0625rem] leading-none">{SHORT[n] ?? STOCKS[n].name}</span>
-              <span aria-hidden className="text-[0.8125rem] leading-none tabular-nums text-muted">{percent(level.share)}</span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+    <Sheet title="Co to bylo?" onClose={onClose}>
+      <SearchBox value={query} onChange={setQuery} placeholder="Třeba banán nebo rohlík" />
+      {query ? null : (
+        <>
+          {home.length ? (
+            <section>
+              <h3 className="wide mb-3 text-xl">Z domova</h3>
+              <PictureGrid
+                items={home}
+                onPick={(ref) => {
+                  const tile = tiles.find((t) => t.ref === ref);
+                  if (!tile) return;
+                  onClose();
+                  onTake(tile);
+                }}
+              />
+            </section>
+          ) : null}
+          <section>
+            <h3 className="wide mb-3 text-xl">Moje jídla</h3>
+            <ul className="flex flex-wrap gap-2">
+              {meals.map(([id, meal]) => (
+                <li key={id} className="flex items-center rounded-full bg-control">
+                  <button type="button" className="min-h-12 pl-5 pr-1 font-bold" onClick={() => eatMeal(id)}>{meal.name}</button>
+                  <button type="button" aria-label={`Smazat ${meal.name}`} onClick={() => notify("Smazáno.", commit([change("meal", id, null)]))} className="grid size-12 place-items-center"><X size={18} strokeWidth={3} /></button>
+                </li>
+              ))}
+              <li><button type="button" className="press min-h-12 rounded-full bg-ink px-5 font-bold text-surface" onClick={() => onAdd("meal")}>Složit nové</button></li>
+            </ul>
+          </section>
+        </>
+      )}
+      <FoodGrid query={query} onPick={(ref) => onAdd({ ref })} />
+      {query.trim() ? <Button look="soft" onClick={() => onAdd("meal")}>Složit to z více věcí</Button> : null}
+    </Sheet>
   );
 }
 
-function Diary({ onAdd, onMeal }: { onAdd: () => void; onMeal: () => void }) {
+function Diary({ day, eats, onOpen }: { day: string; eats: [string, Eat][]; onOpen: (id: string) => void }) {
   const app = useApp();
-  const current = dayOf(app.now);
-  const [day, setDay] = useState(current);
-  const [open, setOpen] = useState<string>();
-  const all = Object.entries(app.state.eat).filter(([, e]) => dayOf(e.at) === day).sort(([, a], [, b]) => a.at.localeCompare(b.at));
-  // Sklenice vody jsou na účtence jeden řádek, ťuknutí otevře tu poslední.
-  const list = all.filter(([, e]) => e.ref !== WATER);
-  const glasses = all.filter(([, e]) => e.ref === WATER);
-  const lastGlass = glasses.at(-1)?.[0];
-  const complete = Boolean(app.state.day[day]?.complete);
-  const record = open ? app.state.eat[open] : undefined;
   const kcal = !app.settings.hideKcal;
-  const meals = Object.entries(app.state.meal);
+  // Sklenice vody jsou jeden řádek, ťuknutí otevře tu poslední.
+  const glasses = eats.filter(([, e]) => e.ref === WATER);
+  const lastGlass = glasses.at(-1);
+  const row = (id: string, e: Eat, value: string) => {
+    const item = e.ref && app.item(e.ref);
+    return (
+      <li key={id}>
+        <button type="button" onClick={(e) => lift(e.currentTarget, () => onOpen(id))} className="press flex w-full items-center gap-3 py-1 text-left">
+          <Picture item={{ name: e.name, icon: iconOf(app, e) }} className="-ml-1 size-15" />
+          <span className="min-w-0 flex-1 leading-tight"><span className="block text-lg font-bold">{e.name}</span><span className="text-muted">{TIME.format(new Date(e.at))}, {item ? amountOf(item, e.g) : formatGrams(e.g)}</span></span>
+          <span className="display shrink-0 text-2xl">{value}</span>
+        </button>
+      </li>
+    );
+  };
   return (
     <section>
-      <div className="receipt relative">
-        <div className="flex items-center justify-between">
-          <button type="button" aria-label="Předchozí den" onClick={() => setDay(addDays(day, -1))} className="press -ml-2 grid size-11 place-items-center"><ChevronLeft size={24} strokeWidth={2.5} /></button>
-          <h2 className="display text-3xl leading-none">Snědeno {formatDay(day, app.now)}</h2>
-          <button type="button" aria-label="Další den" disabled={day >= current} onClick={() => setDay(addDays(day, 1))} className="press -mr-2 grid size-11 place-items-center disabled:opacity-25"><ChevronRight size={24} strokeWidth={2.5} /></button>
-        </div>
-        {all.length ? (
-          <ul className="mt-2">
-            {list.map(([id, e]) => (
-              <Line
-                key={id} name={e.name} icon={(e.ref && app.item(e.ref)?.icon) || "jidlo"}
-                value={kcal ? whole(e.n.kcal ?? 0) : `${whole(e.g)} g`} onClick={() => setOpen(id)}
-              />
-            ))}
-            {lastGlass ? <Line name="Voda" icon="voda" value={`${litres(glasses.reduce((s, [, e]) => s + e.g, 0))} l`} onClick={() => setOpen(lastGlass)} /> : null}
-          </ul>
-        ) : <p className="py-5 text-center text-muted">{day === current ? "Zatím nic. Co jsi dneska měl nebo měla?" : "Nic zapsaného."}</p>}
-        {list.length && kcal ? (
-          <p className="mt-2 flex items-end justify-between border-t-3 border-dashed border-edge pt-3.5">
-            <span className="font-bold">Celkem</span>
-            <span className="display text-5xl leading-[0.8]">{whole(dayTotals(app.diary, day).kcal ?? 0)} <span className="text-2xl">kcal</span></span>
-          </p>
-        ) : null}
-        {day === current ? (
-          <div className="mt-5 flex gap-3">
-            <Button look="soft" className="flex-1 px-3" onClick={onAdd}>Zapsat jídlo</Button>
-            <Button look="soft" className="flex-1 px-3" onClick={onMeal}>Složit jídlo</Button>
-          </div>
-        ) : null}
-        {meals.length && day === current ? (
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {meals.map(([id, meal]) => (
-              <li key={id} className="flex items-center rounded-xl bg-control">
-                <button
-                  type="button" className="min-h-11 pl-4 pr-1 text-[0.9375rem] font-semibold"
-                  onClick={() => {
-                    const at = new Date().toISOString();
-                    const changes = meal.parts.flatMap((p) => {
-                      const item = app.item(p.ref);
-                      return item ? [eatChange(item, p.g, at)] : [];
-                    });
-                    tick();
-                    notify(changes.length ? `${meal.name}: zapsáno.` : "Složky tohohle jídla už neznám.", changes.length ? commit(changes) : undefined);
-                  }}
-                >
-                  {meal.name}
-                </button>
-                <button type="button" aria-label={`Smazat ${meal.name}`} onClick={() => notify("Smazáno.", commit([change("meal", id, null)]))} className="grid size-11 place-items-center text-muted"><X size={17} strokeWidth={2.5} /></button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {all.length ? (
-          <label className="mt-4 flex min-h-11 items-center gap-3 font-medium">
-            <input type="checkbox" className="tick" checked={complete} onChange={(e) => commit([change("day", day, { ...app.state.day[day], complete: e.target.checked })])} />
-            Mám zapsáno všechno
-          </label>
-        ) : null}
-        {app.model.incomplete.has(day) ? <p className="mt-2 text-[0.9375rem] text-muted">Den vypadá nedopsaný, pro zásoby v těle ho doplňuju tvým průměrem.</p> : null}
-        {complete ? (
-          <span key={day} aria-hidden className="stamp display pointer-events-none absolute bottom-6 right-5 -rotate-12 rounded-md border-3 border-good px-2.5 py-1 text-2xl leading-none text-good [animation-delay:0s]">Zapsáno</span>
-        ) : null}
-      </div>
-      {open && record ? <EatSheet id={open} record={record} onClose={() => setOpen(undefined)} /> : null}
+      <div className="flex items-baseline justify-between gap-3"><h2 className="wide text-[1.75rem]">Co to bylo</h2>{kcal ? <span className="text-muted">kcal</span> : null}</div>
+      <ul className="mt-3 divide-y">
+        {eats.filter(([, e]) => e.ref !== WATER).map(([id, e]) => row(id, e, kcal ? whole(e.n.kcal ?? 0) : `${whole(e.g)} g`))}
+        {lastGlass ? row(lastGlass[0], { ...lastGlass[1], g: glasses.reduce((s, [, e]) => s + e.g, 0) }, "") : null}
+      </ul>
+      <label className="mt-3 flex min-h-14 items-center gap-4 text-lg font-bold">
+        <input
+          type="checkbox" className="tick" checked={Boolean(app.state.day[day]?.complete)}
+          onChange={(e) => {
+            tick();
+            commit([change("day", day, { ...app.state.day[day], complete: e.target.checked })]);
+          }}
+        />
+        Mám zapsáno všechno
+      </label>
+      {app.model.incomplete.has(day) ? <p className="mt-1 text-muted">Den vypadá nedopsaný, pro zásoby v těle ho doplňuju tvým průměrem.</p> : null}
     </section>
   );
 }
 
-function Line({ name, icon, value, onClick }: { name: string; icon: string; value: string; onClick: () => void }) {
+const FILLS: Record<Tone, string> = {
+  danger: "bg-danger-fill text-white", warn: "bg-warn-fill text-paper-ink", good: "bg-ink text-field", over: "bg-over-fill text-white", muted: "bg-control",
+};
+
+/** Řádky od kraje ke kraji. Plná šířka obrazovky je plná zásoba. */
+function Body({ onOpen, onCook }: { onOpen: (n: StockNutrient) => void; onCook: (wish: Wish) => void }) {
+  const { model } = useApp();
+  const weak = weakest(model, 1)[0];
+  const order = (l: Level) => (l.estimate ? 10 : 0) + l.share;
+  const rows = STOCK_NUTRIENTS.filter((n) => n !== "water").sort((a, b) => order(model.levels[a]) - order(model.levels[b]));
   return (
-    <li>
-      <button type="button" onClick={onClick} className="press flex min-h-13 w-full items-center gap-2.5 text-left">
-        <Picture item={{ name, icon }} className="size-9 text-base" />
-        <span className="min-w-0 font-medium leading-tight">{name}</span>
-        <span aria-hidden className="leader mb-[1.1em]" />
-        <span className="shrink-0 font-bold tabular-nums">{value}</span>
-      </button>
-    </li>
+    <section>
+      <h2 className="wide text-[1.75rem]">Zásoby v těle</h2>
+      {weak ? (
+        <div className="mt-3 flex items-center gap-4">
+          <p className="flex-1 text-lg leading-snug">Nejvíc ti chybí <strong>{STOCKS[weak].name.toLowerCase()}</strong>.</p>
+          <Button small onClick={() => onCook({ nutrient: weak })}>Co uvařit</Button>
+        </div>
+      ) : model.loggedDays < 14 ? <p className="mt-3 leading-snug">Světlé je zatím odhad. Zpřesní se, jak budeš zapisovat jídlo.</p> : null}
+      <ul className="-mx-5 mt-5 flex flex-col gap-1">
+        {rows.map((n) => {
+          const level = model.levels[n];
+          const line = <span className="flex h-full items-center justify-between gap-3 px-5 text-xl"><span>{STOCKS[n].name}</span><span className="tabular-nums">{level.estimate ? "~" : ""}{percent(level.share)}</span></span>;
+          return (
+            <li key={n}>
+              <button
+                type="button" onClick={() => onOpen(n)} className="display relative block h-13 w-full text-left"
+                aria-label={`${STOCKS[n].name}: ${level.over ? "nad bezpečnou mezí" : percent(level.share)}${level.estimate ? ", zatím odhad" : ""}`}
+              >
+                <span className="absolute inset-0 bg-ink/8" />
+                <span className="relative block h-full">{line}</span>
+                <span
+                  aria-hidden className={`absolute inset-0 transition-[clip-path] duration-700 ease-snap ${FILLS[stockTone(level)]}`}
+                  style={{ clipPath: `inset(0 ${(1 - Math.min(1, Math.max(0, level.share))) * 100}% 0 0)` }}
+                >
+                  {line}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -330,16 +306,19 @@ function Supplements() {
   if (!daily.length) return null;
   return (
     <section>
-      <h2 className="display text-3xl leading-none">Dnešní doplňky</h2>
-      <ul className="mt-2">
+      <h2 className="wide text-[1.75rem]">Doplňky</h2>
+      <ul className="mt-3">
         {daily.map(([id, s]) => (
           <li key={id}>
-            <label className="flex min-h-14 items-center gap-3 font-semibold">
-              <Picture item={{ name: s.name, icon: "doplnky" }} className="size-10" />
+            <label className="flex min-h-16 items-center gap-3 text-lg font-bold">
+              <Picture item={{ name: s.name, icon: "doplnky" }} blank={skipped.includes(id)} className="-ml-1 size-15" />
               <span className="flex-1">{s.name}</span>
               <input
                 type="checkbox" checked={!skipped.includes(id)} className="tick"
-                onChange={(e) => commit([change("day", current, { ...app.state.day[current], skipped: e.target.checked ? skipped.filter((x) => x !== id) : [...skipped, id] })])}
+                onChange={(e) => {
+                  tick();
+                  commit([change("day", current, { ...app.state.day[current], skipped: e.target.checked ? skipped.filter((x) => x !== id) : [...skipped, id] })]);
+                }}
               />
             </label>
           </li>
@@ -355,21 +334,23 @@ function Watch() {
   const week = weekWatch(diary.eats, now);
   const over = LIMITS.filter((k) => (totals[k] ?? 0) > targets.limits[k]).map((k) => NUTRIENT_NAMES[k][0].toLowerCase());
   return (
-    <div className="border-b">
+    <div className="border-b-2">
       <Section title="Na co si dát pozor" note={over.length ? `Dnes přes: ${over.join(", ")}` : "Sůl, cukry a nasycené tuky jsou v pohodě"}>
         {LIMITS.map((k) => {
           const share = (totals[k] ?? 0) / targets.limits[k];
           return <Bar key={k} name={`${NUTRIENT_NAMES[k][0]} dnes`} value={`${(Math.round((totals[k] ?? 0) * 10) / 10).toLocaleString("cs-CZ")} z ${Math.round(targets.limits[k])} g`} share={share} tone={limitTone(share)} />;
         })}
-        <dl>
-          <dt className="mb-1 font-bold">Posledních 7 dní</dt>
-          {([
-            ["Alkohol, dávky po 10 g", week.drinks.toLocaleString("cs-CZ", { maximumFractionDigits: 1 })],
-            ["Uzeniny", `${Math.round(week.processedMeat)} g`],
-            ["Energie z ultrazpracovaného", percent(week.upfShare)],
-          ]).map(([name, value]) => <dd key={name} className="flex py-1">{name}<span aria-hidden className="leader mx-2" /><span className="font-semibold tabular-nums">{value}</span></dd>)}
-        </dl>
-        {week.drinks ? <p className="text-[0.9375rem] text-muted">Bezpečné množství alkoholu neexistuje.</p> : null}
+        <div>
+          <p className="mb-1 font-bold">Posledních 7 dní</p>
+          <Pairs
+            rows={[
+              ["Alkohol, dávky po 10 g", week.drinks.toLocaleString("cs-CZ", { maximumFractionDigits: 1 })],
+              ["Uzeniny", `${Math.round(week.processedMeat)} g`],
+              ["Energie z ultrazpracovaného", percent(week.upfShare)],
+            ]}
+          />
+        </div>
+        {week.drinks ? <p className="text-muted">Bezpečné množství alkoholu neexistuje.</p> : null}
       </Section>
     </div>
   );
@@ -391,13 +372,13 @@ function EatSheet({ id, record, onClose }: { id: string; record: Eat; onClose: (
   };
   return (
     <Sheet
-      title={record.name} onClose={onClose}
+      title={record.name} onClose={onClose} sticker={<Picture item={{ name: record.name, icon: iconOf(app, record) }} className="size-56" />}
       footer={
         <>
           <Button
             look="danger" className="flex-1"
             onClick={() => {
-              notify("Záznam je smazaný. V lednici se nic nezměnilo.", commit([change("eat", id, null)]));
+              notify("Záznam je smazaný. Doma se nic nezměnilo.", commit([change("eat", id, null)]));
               onClose();
             }}
           >
@@ -407,9 +388,10 @@ function EatSheet({ id, record, onClose }: { id: string; record: Eat; onClose: (
         </>
       }
     >
-      <NumberField label="Kolik" unit="g" value={g} onChange={setG} hint={item && g ? amountOf(item, g) : undefined} />
+      <Lettering text={record.name} tall={0.22} most={2} />
+      <NumberField label="Kolik" unit="g" value={g} onChange={setG} hint={item && g && amountOf(item, g) !== formatGrams(g) ? amountOf(item, g) : undefined} />
       <WhenField value={at} onChange={(v) => setAt(v ?? record.at)} />
-      <div className="border-b"><Section title="Živiny"><NutritionTable n={record.n} est={record.est} /></Section></div>
+      <div className="border-b-2"><Section title="Živiny"><NutritionTable n={record.n} est={record.est} /></Section></div>
     </Sheet>
   );
 }
@@ -433,33 +415,31 @@ function StockDetail({ nutrient: n, onClose, onRecipes }: { nutrient: StockNutri
   const points = level.history.map((v, i) => [(i / Math.max(1, days - 1)) * 300, 92 - Math.min(v, 1.6) * 55]);
   const path = points.map(([x, y]) => `${x},${y}`).join(" ");
   return (
-    <Sheet title={info.name} onClose={onClose} footer={n === "water" ? undefined : <Button className="flex-1" onClick={onRecipes}>Najít jídlo, které to doplní</Button>}>
+    <Sheet title={info.name} onClose={onClose} footer={n === "water" ? undefined : <Button className="flex-1" onClick={onRecipes}>Co uvařit, aby přibyla</Button>}>
       <div>
-        <p className="display flex items-start gap-1 font-black leading-[0.78]"><span className="text-[6.5rem]">{Math.round(level.share * 100)}</span><span className="pt-[0.1em] text-4xl leading-none">%</span></p>
-        <p className="mt-3 text-muted">{level.estimate ? "Zatím odhad. Potřebuju víc zapsaných dní." : "Zásoba v těle. 100 % má ten, kdo jí každý den přesně doporučené množství."}</p>
+        <Lettering as="p" text={percent(level.share)} tall={0.4} />
+        <p className="mt-4">{level.estimate ? "Zatím odhad. Potřebuju víc zapsaných dní." : "Zásoba v těle. 100 % má ten, kdo jí každý den přesně doporučené množství."}</p>
       </div>
       {days > 1 ? (
-        <figure>
-          <svg viewBox="0 0 300 96" className="w-full overflow-visible" role="img" aria-label={`Vývoj za ${days} dní, teď ${percent(level.share)}`}>
-            <polygon points={`0,96 ${path} 300,96`} fill="var(--rail)" />
-            <line x1="0" x2="300" y1="37" y2="37" stroke="var(--edge)" strokeWidth="1.5" strokeDasharray="2 5" strokeLinecap="round" />
-            <polyline points={path} fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-            <circle cx="300" cy={points.at(-1)?.[1]} r="5" fill="var(--accent)" stroke="currentColor" strokeWidth="2.5" />
+        <figure className="-mx-5">
+          <svg viewBox="0 0 300 96" className="block w-full" role="img" aria-label={`Vývoj za ${days} dní, teď ${percent(level.share)}`}>
+            <polygon points={`0,96 ${path} 300,96`} fill="currentColor" />
+            <line x1="0" x2="300" y1="37" y2="37" stroke="var(--field)" strokeWidth="1.5" strokeDasharray="5 4" />
           </svg>
-          <figcaption className="mt-2 text-sm text-muted">Posledních {days} dní. Tečkovaně je 100 %.</figcaption>
+          <figcaption className="mt-2 px-5 text-muted">Posledních {days} dní. Čárkovaně je 100 %.</figcaption>
         </figure>
       ) : null}
       <p>Dnes máš <strong>{amount(level.today)}</strong> z doporučených {amount(app.targets.daily[n])}.</p>
       {level.over ? <p className="font-semibold text-over">Dnes je to nad horní bezpečnou mezí {info.upper} {info.unit}. Víc není lepší.</p> : null}
-      {info.note ? <p className="text-[0.9375rem] text-muted">{info.note}</p> : null}
+      {info.note ? <p className="text-muted">{info.note}</p> : null}
       {top.length ? (
         <section>
-          <h3 className="display mb-1 text-2xl leading-none">Z čeho to máš</h3>
-          <ul>{top.map(([name, x]) => <li key={name} className="flex py-1"><span>{name}</span><span aria-hidden className="leader mx-2" /><span className="font-semibold tabular-nums">{amount(x)}</span></li>)}</ul>
-          {guessed / total >= 0.005 ? <p className="mt-1 text-sm text-muted">{percent(guessed / total)} je odhad podle podobných potravin, na obalu to nebylo.</p> : null}
+          <h3 className="wide mb-2 text-xl">Z čeho to máš</h3>
+          <Pairs rows={top.map(([name, x]) => [name, amount(x)])} />
+          {guessed / total >= 0.005 ? <p className="mt-2 text-muted">{percent(guessed / total)} je odhad podle podobných potravin, na obalu to nebylo.</p> : null}
         </section>
       ) : null}
-      <p className="text-sm text-muted">Je to odhad z toho, co si zapíšeš, ne zdravotní vyšetření.</p>
+      <p className="text-muted">Je to odhad z toho, co si zapíšeš, ne zdravotní vyšetření.</p>
     </Sheet>
   );
 }

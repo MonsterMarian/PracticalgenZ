@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { Capacitor } from "@capacitor/core";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 
@@ -11,7 +12,21 @@ export const thud = (): void => {
   if (Capacitor.isNativePlatform()) void Haptics.notification({ type: NotificationType.Success });
 };
 
-const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Barvy míst z globals.css v pořadí, jak jdou za sebou na cestě. `me` je mimo ni. */
+export const COLORS = ["buy", "home", "cook", "day"] as const;
+export type Color = (typeof COLORS)[number] | "me";
+
+/** Obarví celou obrazovku. Prohlížeč při tom přepočítá úplně všechno, do skrolu to nepatří. */
+export const paint = (color: Color): void => document.documentElement.style.setProperty("--field", `var(--${color})`);
+
+/** Barva v půli cesty mezi dvěma místy. */
+export function colorAt(at: number): string {
+  const left = Math.floor(at);
+  const share = Math.round((at - left) * 100);
+  return share ? `color-mix(in oklab, var(--${COLORS[left]}), var(--${COLORS[left + 1]}) ${share}%)` : `var(--${COLORS[left]})`;
+}
 
 /** Rozpohybuje prvek z daného stavu do jeho skutečného. Křivka je `--spring` z globals.css. */
 export function springFrom(el: Element, from: Keyframe, duration = 480): void {
@@ -20,12 +35,31 @@ export function springFrom(el: Element, from: Keyframe, duration = 480): void {
   el.animate([{ ...from, offset: 0 }], { duration, easing });
 }
 
+/** Otevře list tak, že samolepka, na kterou se ťuklo, do něj sama přeletí. */
+export function lift(from: Element, open: () => void): void {
+  const sticker = from.querySelector<HTMLElement>("[data-sticker]");
+  if (!sticker || still() || !("startViewTransition" in document)) return open();
+  const flying = "sticker";
+  let landed: HTMLElement | null = null;
+  sticker.style.viewTransitionName = flying;
+  const flight = document.startViewTransition(() => {
+    sticker.style.viewTransitionName = "";
+    flushSync(open);
+    landed = document.querySelector<HTMLElement>("dialog[open] [data-landing] [data-sticker]");
+    if (landed) landed.style.viewTransitionName = flying;
+  });
+  void flight.finished.finally(() => {
+    if (landed) landed.style.viewTransitionName = "";
+  });
+}
+
 const LEAVE_MS = 220;
 
-/** React list odstraní hned, dolů proto odjede jeho kopie ve stejné vrstvě. */
+/** React list odstraní hned, dolů proto odjede jeho kopie. Zůstává ve svém místě, aby měla jeho barvu. */
 export function slideAway(sheet: HTMLDialogElement): void {
+  const place = sheet.closest(".place");
   const copy = sheet.cloneNode(true) as HTMLDialogElement;
-  const { scrollTop } = sheet;
+  const scrollTop = sheet.querySelector(".panel")?.scrollTop ?? 0;
   queueMicrotask(() => {
     if (sheet.isConnected || still() || !("showPopover" in copy)) return;
     for (const inner of copy.querySelectorAll("dialog")) inner.remove();
@@ -33,9 +67,9 @@ export function slideAway(sheet: HTMLDialogElement): void {
     copy.popover = "manual";
     copy.inert = true;
     copy.classList.add("leaving");
-    document.body.append(copy);
+    (place?.isConnected ? place : document.body).append(copy);
     copy.showPopover();
-    copy.scrollTop = scrollTop;
+    copy.querySelector(".panel")?.scrollTo(0, scrollTop);
     copy.animate([{ transform: "translateY(100%)" }], { duration: LEAVE_MS, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", fill: "forwards" })
       .finished.finally(() => copy.remove());
   });

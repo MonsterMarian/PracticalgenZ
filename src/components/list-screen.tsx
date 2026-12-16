@@ -1,21 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, MoreHorizontal, Plus } from "lucide-react";
+import { useRef, useState } from "react";
+import { MoreVertical } from "lucide-react";
 import { Checkout, type Bought } from "@/components/add-flow";
 import { addToList, saveHouse, useApp, type AppData } from "@/components/app-context";
-import { Rest } from "@/components/fridge-screen";
-import { amountOf, FoodGrid, ItemDetail, ItemHeader, PictureGrid, SearchBox } from "@/components/item-parts";
-import { Picture, Price, Sticker } from "@/components/shelf";
+import { amountOf, bigSticker, FoodGrid, ItemDetail, ItemTitle, PictureGrid, SearchBox } from "@/components/item-parts";
+import { Bag } from "@/components/pile";
+import { Lettering, Picture, Price } from "@/components/sticker";
 import { Button, Choice, Field, IconButton, notify, NumberField, Sheet, Stepper } from "@/components/ui";
-import { tick, useGlide } from "@/lib/feel";
-import { pricesOf, searchFoods, type Item } from "@/lib/foods";
+import { lift, tick, useGlide } from "@/lib/feel";
+import { pricesOf, type Item } from "@/lib/foods";
 import { change, DEPTS, foodRef, productRef, type Ref, type ShopItem } from "@/lib/model";
-import { quote } from "@/lib/prices";
-import { quality } from "@/lib/quality";
-import { commit, watchClosely } from "@/lib/store";
+import { portionOf, quote } from "@/lib/prices";
+import { commit } from "@/lib/store";
 
-/** Stejná věc od víc lidí je jedna věc na polici. */
+/** Stejná věc od víc lidí je jeden řádek. */
 interface Entry {
   ref: Ref;
   item: Item;
@@ -28,6 +27,7 @@ interface Entry {
 }
 
 const HALF_DAY = 12 * 3_600_000;
+const BAG_PX = 224;
 
 function entriesOf(app: AppData): Entry[] {
   const groups = new Map<Ref, [string, ShopItem][]>();
@@ -38,24 +38,28 @@ function entriesOf(app: AppData): Entry[] {
     const grams = rows.flatMap(([, r]) => r.g ?? []);
     const qty = rows.reduce((s, [, r]) => s + r.qty, 0);
     const g = grams.length ? grams.reduce((a, b) => a + b, 0) : undefined;
-    const price = quote(pricesOf(ref, app.state.price, app.state.product), app.settings.shop, app.now);
-    const weight = g ?? (item.packG ?? item.unitG ?? 0) * qty;
+    const prices = pricesOf(ref, app.state.price, app.state.product);
+    const price = quote(prices, app.settings.shop, app.now);
+    const usual = portionOf(item, qty, prices);
+    const weight = g ?? (usual.g ?? 0) * usual.count;
     return [{ ref, item, rows, qty, g, bought: rows.every(([, r]) => r.bought), cost: price && weight ? price.perG * weight : undefined, sale: Boolean(price?.sale) }];
   });
 }
 
 const amountText = (e: Entry) => (e.g ? amountOf(e.item, e.g) : e.qty > 1 ? `${e.qty}×` : "");
+const things = (n: number) => `${n} ${n === 1 ? "věc" : n < 5 ? "věci" : "věcí"}`;
 
+/** Nahoře co ještě chybí, dole síťovka. Ťuknutí na řádek věc opravdu hodí dovnitř. */
 export function ListScreen() {
   const app = useApp();
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<Ref>();
   const [checkout, setCheckout] = useState<Bought[]>();
+  const launches = useRef(new Map<string, DOMRect>());
   const glide = useGlide<HTMLDivElement>();
-  useEffect(watchClosely, []);
 
   const entries = entriesOf(app);
-  const todo = DEPTS.flatMap((dept) => entries.filter((e) => !e.bought && e.item.dept === dept));
+  const todo = entries.filter((e) => !e.bought);
   const bought = entries.filter((e) => e.bought);
   const toggle = (e: Entry) => {
     const at = e.bought ? undefined : new Date().toISOString();
@@ -64,65 +68,59 @@ export function ListScreen() {
   };
 
   const sum = (list: Entry[]) => list.reduce((s, e) => s + (e.cost ?? 0), 0);
-  const unpriced = entries.filter((e) => e.cost === undefined).length;
   const forgotten = bought.some((e) => e.rows.some(([, r]) => r.bought && app.now - Date.parse(r.bought) > HALF_DAY));
   const finish = () => setCheckout(bought.map((e) => ({ ref: e.ref, count: e.qty, g: e.g, mine: e.rows.length === 1 ? e.rows[0][1].mine : undefined })));
   const current = entries.find((e) => e.ref === open);
-  const goods = (e: Entry) => <Goods entry={e} onToggle={() => toggle(e)} onOpen={() => setOpen(e.ref)} />;
 
   return (
-    <main className="page flex flex-col gap-6">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="display text-5xl leading-none">Nákup</h1>
-          {entries.length ? (
-            <p className="mt-2 flex items-end gap-2 text-[0.9375rem] text-muted">
-              {unpriced === entries.length ? "Ceny zatím neznám" : <><Price value={sum(entries)} className="text-3xl text-foreground" /> {unpriced ? `a ${unpriced} bez ceny` : "odhadem"}</>}
-            </p>
-          ) : null}
-        </div>
-        <button type="button" onClick={() => setAdding(true)} className="press flex h-12 items-center gap-1.5 rounded-2xl bg-foreground pl-3.5 pr-4.5 font-bold text-background"><Plus size={22} strokeWidth={2.75} /> Přidat</button>
+    <main className="page flex flex-col">
+      <header className="flex min-h-12 items-center justify-between gap-3">
+        <h1 className="wide title">{todo.length ? `Ještě ${things(todo.length)}` : "Koupit"}</h1>
+        {entries.length ? <Button small onClick={() => setAdding(true)}>Přidat</Button> : null}
       </header>
 
-      {forgotten ? (
-        <div className="card flex flex-wrap items-center gap-3 p-4">
-          <p className="min-w-40 flex-1 font-medium leading-snug">V košíku máš věci z dřívějška. Jsou už doma?</p>
-          <Button look="soft" onClick={finish}>Dát je domů</Button>
+      {todo.length ? (
+        <div ref={glide} className="relative mt-6 flex flex-col gap-8">
+          {DEPTS.map((dept) => {
+            const inDept = todo.filter((e) => e.item.dept === dept);
+            return inDept.length ? (
+              <section key={dept}>
+                <h2 className="font-semibold">{dept}</h2>
+                <ul>
+                  {inDept.map((e) => (
+                    <Line
+                      key={e.ref} entry={e} onOpen={() => setOpen(e.ref)}
+                      onToss={(from) => {
+                        launches.current.set(e.ref, from);
+                        toggle(e);
+                      }}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ) : null;
+          })}
+          {sum(todo) ? <p className="flex items-end justify-between gap-3 border-t-3 border-ink pt-4 text-lg font-bold">Vyjde asi na <Price value={Math.round(sum(todo))} className="text-5xl font-black" /></p> : null}
         </div>
-      ) : null}
-
-      <div ref={glide} className="relative flex flex-col gap-7">
-        {todo.length ? (
-          <ul className="shelf aisles">
-            {todo.map((e, i) => (
-              <li key={e.ref}>{e.item.dept === todo[i - 1]?.item.dept ? null : <span className="aisle display">{e.item.dept}</span>}{goods(e)}</li>
-            ))}
-            <Rest count={todo.length} />
-          </ul>
-        ) : null}
-        {bought.length ? (
-          <section>
-            <h2 className="display text-3xl leading-none">V košíku</h2>
-            <ul className="shelf">{bought.map((e) => <li key={e.ref}>{goods(e)}</li>)}<Rest count={bought.length} /></ul>
-          </section>
-        ) : null}
-      </div>
-
-      {entries.length ? null : (
-        <div className="flex flex-col gap-6">
-          <ul aria-hidden className="shelf">{[0, 1, 2].map((i) => <li key={i}><span className="shelf-item"><span className="shelf-wall" /><span className="tag min-h-16 opacity-60" /></span></li>)}</ul>
-          <div className="flex flex-col gap-2">
-            <h2 className="display text-4xl leading-none">Regály jsou prázdné</h2>
-            <p className="text-muted">Přidej, co dochází. V obchodě to najdeš podle obrázku a podle oddělení.</p>
-          </div>
-          <Button onClick={() => setAdding(true)}>Přidat první věc</Button>
+      ) : (
+        <div className="flex flex-col items-start pt-8">
+          <Lettering text={bought.length ? "Máš všechno" : "Co dochází?"} tall={0.36} />
+          <p className="mt-5 text-lg leading-snug">{bought.length ? "Až zaplatíš, uložím nákup rovnou domů." : "Přidej, co koupit. V obchodě na to jen ťukneš a spadne to do síťovky."}</p>
+          {bought.length ? null : <Button className="mt-6" onClick={() => setAdding(true)}>Přidat první věc</Button>}
         </div>
       )}
 
+      <div className="min-h-24 flex-1" />
+      <Bag
+        height={BAG_PX} launches={launches}
+        things={bought.map((e) => ({ id: e.ref, item: e.item, label: `Vrátit na seznam: ${e.item.name}`, mark: e.qty > 1 && !e.g ? `${e.qty}×` : undefined, onClick: () => toggle(e) }))}
+      />
       {bought.length ? (
-        <div className="dock flex animate-[rise_0.4s_var(--spring)] items-center gap-3 rounded-[1.25rem] bg-foreground p-2 pl-5 text-background shadow-[0_10px_24px_rgb(10_30_24/0.3)]">
-          <span className="flex-1 leading-tight">{sum(bought) ? <Price value={sum(bought)} className="text-4xl" /> : <span className="display text-3xl leading-none">{bought.length} ks</span>}</span>
-          <Button onClick={finish}>Hotovo s nákupem</Button>
+        <div className="sticky bottom-[calc(var(--nav)+1.25rem+var(--safe-bottom))] z-10 mt-4 flex justify-center">
+          <div className="pop flex max-w-full items-center gap-4 rounded-full bg-paper p-1.5 pl-6 text-paper-ink shadow-[0_0_0_3px_var(--paper-ink)]">
+            <span className="display text-[min(1.875rem,8vw)] leading-none">{sum(bought) ? <Price value={Math.round(sum(bought))} /> : things(bought.length)}</span>
+            <button type="button" onClick={finish} className="press min-h-12 rounded-full bg-paper-ink px-[min(1.5rem,5vw)] text-lg font-bold text-white">{forgotten ? "Už je to doma" : "Zaplaceno"}</button>
+          </div>
         </div>
       ) : null}
 
@@ -133,37 +131,32 @@ export function ListScreen() {
   );
 }
 
-/** Ťuknutí na věc ji dá do košíku, tři tečky otevřou podrobnosti. */
-function Goods({ entry: e, onToggle, onOpen }: { entry: Entry; onToggle: () => void; onOpen: () => void }) {
+function Line({ entry: e, onToss, onOpen }: { entry: Entry; onToss: (from: DOMRect) => void; onOpen: () => void }) {
   const app = useApp();
+  const row = useRef<HTMLLIElement>(null);
+  const sticker = useRef<HTMLSpanElement>(null);
   const home = app.mine.filter((p) => p.item.ref === e.ref).reduce((s, p) => s + p.left, 0);
-  const q = e.item.product && !app.settings.hideQuality ? quality(e.item) : undefined;
   const notes = [amountText(e), home ? `doma ${amountOf(e.item, home)}` : "", e.rows.find(([, r]) => r.note)?.[1].note].filter(Boolean);
   return (
-    <div data-glide={e.ref} className="relative flex w-full">
-      <button type="button" aria-pressed={e.bought} onClick={onToggle} className="shelf-item">
-        <span className="shelf-wall">
-          <Picture item={e.item} className={`size-23 text-4xl ${e.bought ? "opacity-45" : ""}`} />
-          {q && !e.bought ? <span className="absolute bottom-[4.25rem] left-1.5"><Sticker quality={q} className="text-base" /></span> : null}
-          {e.bought ? <span className="stamp absolute bottom-6 grid size-12 -rotate-6 place-items-center rounded-full bg-[#178048] text-white [animation-delay:0s]"><Check size={28} strokeWidth={3.5} aria-hidden /></span> : null}
-        </span>
-        <span className="tag" data-tone={e.sale && !e.bought ? "warn" : undefined}>
-          <span className={`display line-clamp-2 min-h-[2em] text-lg leading-none ${e.bought ? "opacity-60" : ""}`}>{e.item.name}</span>
-          {notes.length ? <span className="tag-note line-clamp-2">{notes.join(", ")}</span> : null}
-          <span className="mt-auto flex items-end justify-between gap-1 pt-0.5">
-            {e.cost ? <Price value={e.cost} className="text-[1.625rem]" /> : <span />}
-            {app.shared ? (
-              <span className="flex gap-0.5">
-                {e.rows.map(([key, r]) => (
-                  <span key={key} role="img" aria-label={app.nick(r.by)} className="size-3 rounded-[0.2rem]" style={{ background: app.state.members.find((m) => m.id === r.by)?.color }} />
-                ))}
-              </span>
-            ) : null}
-          </span>
-        </span>
-      </button>
-      <IconButton label={`Upravit ${e.item.name}`} onClick={onOpen} className="absolute right-0 top-[calc(var(--wall,6.5rem)-6.5rem)] text-muted"><MoreHorizontal size={22} strokeWidth={2.5} /></IconButton>
-    </div>
+    <li ref={row} data-glide={e.ref} className="flex items-center">
+      <button type="button" aria-label={`Do síťovky: ${e.item.name}`} onClick={() => sticker.current && onToss(sticker.current.getBoundingClientRect())} className="press flex min-w-0 flex-1 items-center gap-3 py-1 text-left">
+        <span ref={sticker} className="-ml-2 shrink-0"><Picture item={e.item} className="size-[min(6rem,26vw)]" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="display block text-[min(1.75rem,8vw)]">{e.item.name}</span>
+          {e.cost || notes.length ? (
+            <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 leading-tight text-muted">
+              {e.cost ? <span className={e.sale ? "flag -ml-1" : "text-ink"} data-tone="warn"><Price value={e.cost} className="text-xl" /></span> : null}
+              {notes.join(", ")}
+            </span>
+          ) : null}
+          {app.shared ? (
+            <span className="mt-1.5 flex gap-1">
+              {e.rows.map(([key, r]) => <span key={key} role="img" aria-label={app.nick(r.by)} className="size-3.5 rounded-full bg-ink" style={{ background: app.state.members.find((m) => m.id === r.by)?.color }} />)}
+            </span>
+          ) : null}
+        </span>      </button>
+      <IconButton label={`Upravit ${e.item.name}`} onClick={() => row.current && lift(row.current, onOpen)} className="-mr-4"><MoreVertical size={24} strokeWidth={3} /></IconButton>
+    </li>
   );
 }
 
@@ -184,7 +177,7 @@ function EntrySheet({ entry, onClose }: { entry: Entry; onClose: () => void }) {
   };
   return (
     <Sheet
-      title={entry.item.name} bare onClose={onClose}
+      title={entry.item.name} sticker={bigSticker(entry.item)} onClose={onClose}
       footer={
         <>
           <Button
@@ -200,7 +193,7 @@ function EntrySheet({ entry, onClose }: { entry: Entry; onClose: () => void }) {
         </>
       }
     >
-      <ItemHeader item={entry.item} price={entry.cost} onDetail={text ? undefined : () => setDetail(true)} />
+      <ItemTitle item={entry.item} price={entry.cost} onDetail={text ? undefined : () => setDetail(true)} />
       <Stepper label={entry.rows.length > 1 ? "Kolik chci já" : "Počet"} value={qty} onChange={setQty} />
       {text ? null : <NumberField label="Nebo množství" unit={entry.item.flags.has("d") ? "ml" : "g"} value={g} onChange={setG} />}
       <Field label="Poznámka"><input className="field" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Třeba jen v akci" /></Field>
@@ -235,7 +228,6 @@ function oftenBought(app: AppData): Item[] {
 function AddSheet({ onClose }: { onClose: () => void }) {
   const app = useApp();
   const [query, setQuery] = useState("");
-  const known = query ? Object.entries(app.state.product).filter(([, p]) => !p.dish).map(([k]) => productRef(k)) : [];
   const often = query ? [] : oftenBought(app);
   const add = (ref: Ref) => {
     tick();
@@ -248,8 +240,8 @@ function AddSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Co dochází?" onClose={onClose} footer={<Button className="flex-1" onClick={onClose}>Hotovo</Button>}>
       <SearchBox value={query} onChange={setQuery} placeholder="Třeba mléko nebo prací gel" />
-      {often.length ? <section><h3 className="display mb-3 text-2xl leading-none">Často kupuješ</h3><PictureGrid items={often} onPick={add} badge={badge} /></section> : null}
-      <FoodGrid query={query} refs={[...known, ...searchFoods(query).map((f) => foodRef(f.id))]} onPick={add} badge={badge} />
+      {often.length ? <section><h3 className="wide mb-3 text-xl">Často kupuješ</h3><PictureGrid items={often} onPick={add} badge={badge} /></section> : null}
+      <FoodGrid query={query} onPick={add} badge={badge} />
       {query.trim() ? (
         <Button
           look="soft"

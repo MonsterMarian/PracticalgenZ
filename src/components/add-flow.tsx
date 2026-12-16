@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { eatChange, newsChange, priceChange, useApp, type AppData } from "@/components/app-context";
-import { amountOf, EatPreview, ItemDetail, ItemHeader, ItemPicker, ShopSelect } from "@/components/item-parts";
-import { Picture, Price } from "@/components/shelf";
-import { AmountPicker, AmountRow, Button, Choice, Field, notify, NumberField, Section, Segments, Sheet, Stepper, Switch } from "@/components/ui";
-import { formatDay } from "@/lib/days";
+import { amountOf, bigSticker, EatPreview, ItemDetail, ItemPicker, ItemTitle, ShopSelect } from "@/components/item-parts";
+import { Picture, Price } from "@/components/sticker";
+import { AmountPicker, AmountRow, Bite, Button, Choice, Field, notify, NumberField, Section, Segments, Sheet, Stepper, Switch } from "@/components/ui";
+import { formatDay, today } from "@/lib/days";
 import { thud } from "@/lib/feel";
 import { pricesOf, type Item } from "@/lib/foods";
 import { defaultExpiry } from "@/lib/fridge";
 import { change, newKey, PLACES, type Change, type Place, type Ref, type Shop } from "@/lib/model";
 import { scale } from "@/lib/nutrition";
-import { czk, quote, suspicious } from "@/lib/prices";
+import { czk, portionOf, quote, suspicious } from "@/lib/prices";
 import { commit } from "@/lib/store";
 
 const PLACE_OPTIONS = Object.entries(PLACES) as [Place, string][];
@@ -89,9 +89,9 @@ export function AddFlow({ itemRef, grams, start, onClose, onEatExisting }: {
 
   if (!newPiece) {
     return (
-      <Sheet title="Tohle už doma máš" onClose={onClose}>
-        <ItemHeader item={item} />
-        <p className="text-center">Je to nový kus, nebo jíš z toho, co tam je?</p>
+      <Sheet title={item.name} sticker={bigSticker(item)} onClose={onClose}>
+        <ItemTitle item={item} note="Tohle už doma máš." />
+        <p className="text-lg">Je to nový kus, nebo jíš z toho, co tam je?</p>
         <div className="flex flex-col gap-3">
           <Button onClick={() => setNewPiece(true)}>Nový kus</Button>
           <Button look="soft" onClick={onEatExisting}>Jím z toho, co tam je</Button>
@@ -125,31 +125,33 @@ export function AddFlow({ itemRef, grams, start, onClose, onEatExisting }: {
     PLACES[place], expires ? `do ${formatDay(expires, app.now)}` : undefined, price ? `${czk(price)}${shop ? `, ${shop}` : ""}` : "bez ceny",
   ].filter(Boolean).join(", ");
 
+  // Z celku se dá ukousnout přímo na obrázku.
+  const whole = action === "part" ? pack : action === "eat" ? item.packG : undefined;
   return (
     <Sheet
-      title={item.name} bare onClose={onClose}
+      title={item.name} onClose={onClose} sticker={whole ? <Bite item={item} whole={whole} value={eaten} onChange={setEaten} /> : bigSticker(item)}
       footer={<Button className="flex-1" disabled={!ready} onClick={save}>{usual ? `Ano, stálo to ${czk(price ?? 0)}. Uložit` : SAVE[action]}</Button>}
     >
-      <ItemHeader item={item} portion={bite ?? item.packG} price={price} onDetail={() => setDetail(true)} />
+      <ItemTitle item={item} portion={bite ?? item.packG} price={price} onDetail={() => setDetail(true)} />
       <Segments label="Co s tím" options={[["fridge", "Domů"], ["eat", "Sním teď"], ["part", "Část sním"]]} value={action} onChange={setAction} />
 
       {stores && loose ? (
         <div className="flex flex-col gap-2">
-          {eats ? <p className="text-center font-semibold">Kolik toho je celkem</p> : null}
+          {eats ? <p className="text-center text-lg font-bold">Kolik toho je celkem</p> : null}
           <AmountPicker item={item} value={pack} onChange={setPack} />
         </div>
       ) : null}
       {stores && !loose ? <Stepper label="Počet balení" value={count} onChange={setCount} /> : null}
       {eats ? (
         <div className="flex flex-col gap-2">
-          {stores ? <p className="text-center font-semibold">Kolik z toho sním</p> : null}
-          <AmountPicker item={item} whole={action === "part" ? pack : item.packG} value={eaten} onChange={setEaten} strict={action === "part"} />
+          {stores ? <p className="text-center text-lg font-bold">Kolik z toho sním</p> : null}
+          <AmountPicker item={item} whole={whole} value={eaten} onChange={setEaten} strict={action === "part"} />
         </div>
       ) : null}
       {bite ? <EatPreview n={scale(item.n, bite)} /> : null}
       {usual ? <p role="alert" className="font-semibold text-warn">Opravdu {czk(price ?? 0)}? Obvykle {czk(usual)}.</p> : null}
 
-      <div className="border-b">
+      <div className="border-b-2">
         {stores ? (
           <Section title="Místo, spotřeba a cena" note={summary}>
             <Segments
@@ -169,10 +171,10 @@ export function AddFlow({ itemRef, grams, start, onClose, onEatExisting }: {
             </div>
           </Section>
         ) : null}
-        {eats ? <Section title="Kdy" note={at ? formatDay(at.slice(0, 10), app.now) : "Teď"}><WhenField value={at} onChange={setAt} /></Section> : null}
+        {eats ? <Section title="Kdy" note={at ? formatDay(today(Date.parse(at)), app.now) : "Teď"}><WhenField value={at} onChange={setAt} /></Section> : null}
         {item.product && !item.product.dish ? (
           <Section title="Za co to počítám" note={item.food?.name ?? "Nevím, co to je"}>
-            <p className="text-muted">Podle toho doplňuju živiny a poznám, do kterých receptů se to hodí.</p>
+            <p>Podle toho doplňuju živiny a poznám, do kterých receptů se to hodí.</p>
             <Button look="soft" onClick={() => setPicker(true)}>Vybrat něco jiného</Button>
           </Section>
         ) : null}
@@ -218,9 +220,9 @@ export function Checkout({ bought, onClose, onSaved }: { bought: Bought[]; onClo
   const [total, setTotal] = useState<number>();
   const lineOf = (b: Bought, inShop: Shop | undefined): Line => {
     const item = app.item(b.ref);
-    const g = b.g ?? item?.packG ?? (item?.unitG ? item.unitG * b.count : undefined);
+    const { g, count } = b.g || !item ? { g: b.g, count: 1 } : portionOf(item, b.count, pricesOf(b.ref, app.state.price, app.state.product));
     return {
-      ...b, id: newKey(), open: !g && !b.ref.startsWith("t:"), g, count: item?.packG ? b.count : 1,
+      ...b, id: newKey(), open: !g && !b.ref.startsWith("t:"), g, count,
       place: item?.place ?? "spiz", mine: b.mine ?? (app.shared && app.house.own === "mine"),
       price: item && g ? knownPrice(app, item, g, inShop) : undefined,
     };
@@ -259,23 +261,23 @@ export function Checkout({ bought, onClose, onSaved }: { bought: Bought[]; onClo
       title="Nákup domů" onClose={onClose}
       footer={<Button className="flex-1" disabled={incomplete || !lines.length} onClick={save}>{incomplete ? "Doplň chybějící množství" : "Uložit všechno domů"}</Button>}
     >
-      <ul className="-my-1">
+      <ul className="-my-1 divide-y">
         {lines.map((l, i) => {
           const item = app.item(l.ref);
           if (!item) return null;
           const usual = l.price && l.g ? suspicious({ czk: l.price, g: l.g }, pricesOf(l.ref, app.state.price, app.state.product), app.now) : undefined;
           return (
-            <li key={l.id} className="border-b last:border-0">
+            <li key={l.id}>
               <details open={l.open} className="group">
-                <summary className="flex cursor-pointer list-none items-center gap-3 py-3">
-                  <Picture item={item} className="size-14 text-2xl" />
+                <summary className="flex cursor-pointer list-none items-center gap-3 py-2">
+                  <Picture item={item} className="-ml-1 size-17" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-bold leading-tight">{item.name}</span>
-                    <span className={`block text-[0.9375rem] ${usual || (!isText(l) && !l.g) ? "font-semibold text-warn" : "text-muted"}`}>
+                    <span className="block text-lg font-bold leading-tight">{item.name}</span>
+                    <span className={`block leading-snug ${usual || (!isText(l) && !l.g) ? "font-semibold text-warn" : "text-muted"}`}>
                       {isText(l) ? "Jen ze seznamu, domů se neuloží" : !l.g ? "Doplň množství" : usual ? `Obvykle ${czk(usual)}, sedí to?` : `${l.count > 1 ? `${l.count}× ` : ""}${amountOf(item, l.g)}, ${PLACES[l.place].toLowerCase()}`}
                     </span>
                   </span>
-                  {isText(l) ? null : l.price ? <Price value={l.price * l.count} className="text-3xl" /> : <span className="text-[0.9375rem] font-semibold underline underline-offset-4">Cena?</span>}
+                  {isText(l) ? null : l.price ? <Price value={l.price * l.count} className="text-3xl" /> : <span className="font-bold underline decoration-2 underline-offset-4">Cena?</span>}
                 </summary>
                 <div className="flex flex-col gap-4 pb-5">
                   {isText(l) ? null : (
@@ -295,9 +297,9 @@ export function Checkout({ bought, onClose, onSaved }: { bought: Bought[]; onClo
           );
         })}
       </ul>
-      <div className="flex items-end justify-between gap-3 border-t-3 border-dashed border-edge pt-4">
-        <span className="font-bold">Celkem{unpriced ? <span className="block text-sm font-normal text-muted">bez ceny: {unpriced}</span> : null}</span>
-        <Price value={sum} className="text-6xl" />
+      <div className="flex items-end justify-between gap-3 border-t-3 border-ink pt-4">
+        <span className="text-lg font-bold">Celkem{unpriced ? <span className="block text-base font-normal text-muted">bez ceny: {unpriced}</span> : null}</span>
+        <Price value={sum} className="text-6xl font-black" />
       </div>
       <div className="flex gap-3">
         <ShopSelect

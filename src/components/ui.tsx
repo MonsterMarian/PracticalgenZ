@@ -2,19 +2,20 @@
 
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronDown, Minus, Plus, X } from "lucide-react";
-import { Picture } from "@/components/shelf";
+import { extentOf, Picture } from "@/components/sticker";
 import { slideAway, springFrom, tick } from "@/lib/feel";
 import type { Item } from "@/lib/foods";
 import { formatAmount, formatGrams } from "@/lib/fridge";
 import type { Tone } from "@/lib/nutrition";
 
 const CLOSE_AFTER_PX = 110;
-/** px za milisekundu */
+/** Švihnutí dolů: px za milisekundu a nejmenší dráha, ať list nezavře pouhé cuknutí. */
 const FLING = 0.55;
+const FLING_PX = 36;
 
-/** `bare` schová nadpis, když ho nese až obsah (třeba karta výrobku). */
-export function Sheet({ title, bare, onClose, children, footer }: {
-  title: string; bare?: boolean; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode;
+/** `sticker` čouhá přes horní hranu listu a nese jeho jméno místo nadpisu. */
+export function Sheet({ title, sticker, onClose, children, footer }: {
+  title: string; sticker?: React.ReactNode; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ from: number; y: number; at: number; speed: number } | null>(null);
@@ -31,10 +32,27 @@ export function Sheet({ title, bare, onClose, children, footer }: {
     const { from, y, speed } = drag.current ?? { from: 0, y: 0, speed: 0 };
     drag.current = null;
     if (!sheet || y === from) return;
-    if (speed > FLING || y - from > CLOSE_AFTER_PX) return onClose();
+    if (y - from > CLOSE_AFTER_PX || (speed > FLING && y - from > FLING_PX)) return onClose();
     const { transform } = sheet.style;
     sheet.style.transform = "";
     springFrom(sheet, { transform });
+  };
+  // Nahoru list normálně odjíždí, dolů se za samolepku nebo záhlaví stáhne pryč.
+  const grip = {
+    onPointerDown: (e: React.PointerEvent) => {
+      if ((e.target as Element).closest("button, input")) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drag.current = { from: e.clientY, y: e.clientY, at: e.timeStamp, speed: 0 };
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const d = drag.current;
+      if (!d || !ref.current) return;
+      drag.current = { from: d.from, y: e.clientY, at: e.timeStamp, speed: (e.clientY - d.y) / Math.max(1, e.timeStamp - d.at) };
+      const moved = e.clientY - d.from;
+      ref.current.style.transform = `translateY(${moved > 0 ? moved : moved / 10}px)`;
+    },
+    onPointerUp: release,
+    onPointerCancel: release,
   };
 
   return (
@@ -47,36 +65,25 @@ export function Sheet({ title, bare, onClose, children, footer }: {
         onClose();
       }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose();
+        if (e.target === ref.current || (e.target as Element).hasAttribute("data-outside")) onClose();
       }}
     >
-      <div
-        className={`sticky top-0 z-10 flex touch-none items-center gap-3 px-5 pb-2 pt-5 ${bare ? "-mb-15" : "bg-card"} before:absolute before:left-1/2 before:top-2 before:h-1 before:w-10 before:-translate-x-1/2 before:rounded-full before:bg-border`}
-        onPointerDown={(e) => {
-          if ((e.target as Element).closest("button")) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = { from: e.clientY, y: e.clientY, at: e.timeStamp, speed: 0 };
-        }}
-        onPointerMove={(e) => {
-          const d = drag.current;
-          if (!d || !ref.current) return;
-          drag.current = { from: d.from, y: e.clientY, at: e.timeStamp, speed: (e.clientY - d.y) / Math.max(1, e.timeStamp - d.at) };
-          const moved = e.clientY - d.from;
-          ref.current.style.transform = `translateY(${moved > 0 ? moved : moved / 10}px)`;
-        }}
-        onPointerUp={release}
-        onPointerCancel={release}
-      >
-        <h2 className={bare ? "sr-only" : "display min-w-0 flex-1 text-3xl leading-none"}>{title}</h2>
-        <button type="button" onClick={onClose} aria-label="Zavřít" className="press -mr-1.5 ml-auto grid size-11 place-items-center rounded-xl bg-control">
-          <X size={20} strokeWidth={2.5} />
-        </button>
-      </div>
-      <div className="flex flex-col gap-6 px-5 pb-[calc(1.5rem+var(--safe-bottom))] pt-2">
-        {children}
-        {footer ? (
-          <div className="sticky bottom-0 z-10 -mx-5 -mb-[calc(1.5rem+var(--safe-bottom))] flex gap-3 bg-card px-5 pb-[calc(1rem+var(--safe-bottom))] pt-3">{footer}</div>
-        ) : null}
+      <div className="panel" data-outside>
+        {sticker ? <div className="h-24" data-outside /> : null}
+        <div className="leaf">
+          <div className={`sticky top-0 z-10 flex min-h-21 items-center gap-3 px-5 pb-3 pt-6 ${sticker ? "lid pointer-events-none -mb-20" : "bg-surface [touch-action:pan-down] before:absolute before:left-1/2 before:top-2.5 before:h-1.5 before:w-12 before:-translate-x-1/2 before:rounded-full before:bg-ink/25"}`} {...(sticker ? {} : grip)}>
+            <h2 className="display min-w-0 flex-1 text-[2rem]">{title}</h2>
+            <button type="button" onClick={onClose} aria-label="Zavřít" className="press pointer-events-auto -mr-1 grid size-12 shrink-0 place-items-center rounded-full bg-ink text-surface">
+              <X size={22} strokeWidth={3} />
+            </button>
+          </div>
+          <div className="flex flex-col gap-6 px-5 pb-[calc(1.75rem+var(--safe-bottom))] pt-1">
+            {sticker ? <div data-landing className="relative -mx-5 -mb-3 -mt-24 flex justify-center [touch-action:pan-down]" {...grip}>{sticker}</div> : null}            {children}
+            {footer ? (
+              <div className="sticky bottom-0 z-10 -mx-5 -mb-[calc(1.75rem+var(--safe-bottom))] flex gap-2 bg-surface px-5 pb-[calc(1.125rem+var(--safe-bottom))] pt-3">{footer}</div>
+            ) : null}
+          </div>
+        </div>
       </div>
       <Toast fresh />
     </dialog>
@@ -84,21 +91,22 @@ export function Sheet({ title, bare, onClose, children, footer }: {
 }
 
 const BUTTONS = {
-  primary: "bg-accent text-accent-foreground shadow-[inset_0_-3px_0_rgb(20_32_28/0.2)]",
+  primary: "bg-ink text-surface",
   soft: "bg-control",
   danger: "bg-control text-danger",
+  water: "bg-water",
 };
 
 /** `busy` drží šířku, zamkne tlačítko a místo popisku točí kolečko. */
-export function Button({ look = "primary", busy, className = "", children, disabled, ...props }: React.ComponentProps<"button"> & {
-  look?: keyof typeof BUTTONS; busy?: boolean;
+export function Button({ look = "primary", small, busy, className = "", children, disabled, ...props }: React.ComponentProps<"button"> & {
+  look?: keyof typeof BUTTONS; small?: boolean; busy?: boolean;
 }) {
   return (
     <button
       type="button"
       {...props}
       disabled={disabled || busy}
-      className={`press relative flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 text-center font-bold leading-tight ${busy ? "" : "disabled:opacity-40"} ${BUTTONS[look]} ${className}`}
+      className={`press relative flex items-center justify-center gap-2 rounded-full text-center font-bold leading-tight ${small ? "min-h-12 px-5 text-base" : "min-h-15 px-6 text-lg"} ${busy ? "" : "disabled:opacity-40"} ${BUTTONS[look]} ${className}`}
     >
       <span className={busy ? "invisible" : "contents"}>{children}</span>
       {busy ? <span role="status" aria-label="Pracuju" className="absolute size-5 animate-spin rounded-full border-3 border-current border-r-transparent" /> : null}
@@ -119,7 +127,7 @@ export function HoldButton({ children, onConfirm, busy, className = "" }: { chil
   return (
     <button
       type="button" disabled={busy}
-      className={`press relative flex min-h-14 select-none items-center justify-center overflow-hidden rounded-2xl bg-control px-5 font-bold text-danger disabled:opacity-40 ${className}`}
+      className={`press relative flex min-h-15 select-none items-center justify-center overflow-hidden rounded-full bg-control px-6 text-lg font-bold text-danger disabled:opacity-40 ${className}`}
       onPointerDown={() => {
         tick();
         setHolding(true);
@@ -141,7 +149,7 @@ export function HoldButton({ children, onConfirm, busy, className = "" }: { chil
 }
 
 export function IconButton({ label, className = "bg-control", ...props }: React.ComponentProps<"button"> & { label: string }) {
-  return <button type="button" aria-label={label} title={label} {...props} className={`press grid size-11 shrink-0 place-items-center rounded-xl ${className}`} />;
+  return <button type="button" aria-label={label} title={label} {...props} className={`press grid size-12 shrink-0 place-items-center rounded-full ${className}`} />;
 }
 
 /** Přepínač mezi pár stejně důležitými pohledy. Jezdec ukazuje, odkud se přešlo. */
@@ -150,9 +158,9 @@ export function Segments<T extends string>({ label, options, value, onChange }: 
 }) {
   const at = options.findIndex(([v]) => v === value);
   return (
-    <div role="group" aria-label={label} className="relative grid rounded-2xl bg-control p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div role="group" aria-label={label} className="relative grid rounded-full bg-control p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       <span
-        aria-hidden className="absolute inset-y-1 left-1 rounded-xl bg-foreground transition-transform duration-400 ease-spring"
+        aria-hidden className="absolute inset-y-1 left-1 rounded-full bg-ink transition-transform duration-400 ease-spring"
         style={{ width: `calc((100% - 0.5rem) / ${options.length})`, transform: `translateX(${at * 100}%)` }}
       />
       {options.map(([v, name]) => (
@@ -162,7 +170,7 @@ export function Segments<T extends string>({ label, options, value, onChange }: 
             tick();
             onChange(v);
           }}
-          className={`relative min-h-11 px-1 text-[0.9375rem] font-bold leading-tight transition-colors ${v === value ? "text-background" : ""}`}
+          className={`relative min-h-12 px-1 text-[min(1rem,5vw)] font-bold leading-tight transition-colors ${v === value ? "text-surface" : ""}`}
         >
           {name}
         </button>
@@ -171,8 +179,8 @@ export function Segments<T extends string>({ label, options, value, onChange }: 
   );
 }
 
-const CHIP = "press min-h-11 rounded-xl px-4 py-2 text-left text-[0.9375rem] font-semibold leading-tight transition-colors";
-const chip = (on: boolean) => `${CHIP} ${on ? "bg-foreground text-background" : "bg-control"}`;
+const CHIP = "press min-h-12 rounded-full px-4.5 py-2 text-base font-semibold leading-tight transition-colors";
+export const chip = (on: boolean) => `${CHIP} ${on ? "bg-ink text-surface" : "bg-control"}`;
 
 export function Choice<T extends string | number>({ label, options, value, onChange }: {
   label: string; options: readonly (readonly [T, string])[]; value: T | undefined; onChange: (v: T) => void;
@@ -203,18 +211,18 @@ export function Toggles<T extends string>({ label, options, value, onChange }: {
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[0.9375rem] font-semibold">
+    <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-base font-semibold">
       {label}
       {children}
-      {hint ? <span className="text-sm font-normal text-muted">{hint}</span> : null}
+      {hint ? <span className="text-[0.9375rem] font-normal leading-snug text-muted">{hint}</span> : null}
     </label>
   );
 }
 
 export function Switch({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex min-h-12 items-center gap-4">
-      <span className="flex-1"><span className="block font-semibold">{label}</span>{hint ? <span className="block text-sm text-muted">{hint}</span> : null}</span>
+    <label className="flex min-h-14 items-center gap-4">
+      <span className="flex-1"><span className="block text-lg font-bold leading-tight">{label}</span>{hint ? <span className="mt-0.5 block text-[0.9375rem] font-normal leading-snug text-muted">{hint}</span> : null}</span>
       <input
         type="checkbox" role="switch" checked={checked} className="switch"
         onChange={(e) => {
@@ -257,32 +265,49 @@ export function AmountRow({ item, name = item.name, hint, value, onChange, onRem
   item: Item; name?: string; hint?: string; value: number | undefined; onChange: (g: number | undefined) => void; onRemove?: () => void;
 }) {
   return (
-    <li className="flex items-center gap-2 border-b py-2 last:border-0">
+    <li className="flex items-center gap-2 py-1.5">
       <label className="flex min-w-0 flex-1 items-center gap-3">
-        <Picture item={item} className="size-12 text-xl" />
-        <span className="min-w-0 flex-1 font-semibold leading-tight">{name}{hint ? <span className="mt-0.5 block text-sm font-normal text-muted">{hint}</span> : null}</span>
+        <Picture item={item} blank={!value} className="-ml-1 size-15" />
+        <span className="min-w-0 flex-1 font-bold leading-tight">{name}{hint ? <span className="mt-0.5 block text-[0.9375rem] font-normal text-muted">{hint}</span> : null}</span>
         <input className="field w-21 text-right tabular-nums" {...useNumberText(value, onChange)} />
-        <span className="w-5 text-muted">{item.flags.has("d") ? "ml" : "g"}</span>
+        <span className="w-5">{item.flags.has("d") ? "ml" : "g"}</span>
       </label>
-      {onRemove ? <IconButton label={`Odebrat ${name}`} onClick={onRemove} className="-mr-2 text-muted"><X size={19} strokeWidth={2.5} /></IconButton> : null}
+      {onRemove ? <IconButton label={`Odebrat ${name}`} onClick={onRemove} className="-mr-2"><X size={20} strokeWidth={3} /></IconButton> : null}
     </li>
   );
 }
 
 export function Section({ title, note, children, open = false }: { title: React.ReactNode; note?: React.ReactNode; children: React.ReactNode; open?: boolean }) {
   return (
-    <details open={open} className="group border-t">
-      <summary className="flex min-h-15 cursor-pointer list-none items-center gap-3 py-3 font-bold">
-        <span className="flex-1">{title}{note ? <span className="block text-sm font-normal text-muted group-open:hidden">{note}</span> : null}</span>
-        <ChevronDown size={22} className="shrink-0 text-muted transition-transform duration-300 ease-spring group-open:rotate-180" />
+    <details open={open} className="group border-t-2">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3 text-lg font-bold leading-tight">
+        <span className="flex-1">{title}{note ? <span className="mt-0.5 block text-[0.9375rem] font-normal text-muted group-open:hidden">{note}</span> : null}</span>
+        <ChevronDown size={24} strokeWidth={3} className="shrink-0 transition-transform duration-300 ease-spring group-open:rotate-180" />
       </summary>
-      <div className="flex flex-col gap-5 pb-5">{children}</div>
+      <div className="flex flex-col gap-5 pb-6">{children}</div>
     </details>
   );
 }
 
+export function Avatar({ name, color, className = "size-12 text-2xl" }: { name: string; color?: string; className?: string }) {
+  return (
+    <span aria-hidden className={`display grid shrink-0 place-items-center rounded-full bg-ink text-surface ${className}`} style={color ? { background: color, color: "#fff" } : undefined}>
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
+/** Jméno vlevo, hodnota vpravo. */
+export function Pairs({ rows }: { rows: [name: React.ReactNode, value: React.ReactNode][] }) {
+  return (
+    <dl className="divide-y">
+      {rows.map(([name, value], i) => <div key={i} className="flex justify-between gap-4 py-2"><dt className="min-w-0">{name}</dt><dd className="shrink-0 text-right font-bold tabular-nums">{value}</dd></div>)}
+    </dl>
+  );
+}
+
 export const TONES: Record<Tone | "energy", string> = {
-  danger: "bg-danger-fill", warn: "bg-warn-fill", good: "bg-good-fill", over: "bg-over", muted: "bg-good-fill hatched", energy: "bg-foreground",
+  danger: "bg-danger-fill", warn: "bg-warn-fill", good: "bg-good-fill", over: "bg-over-fill", muted: "bg-good-fill/60", energy: "bg-ink",
 };
 
 /** `share` 1 = 100 %. Náhled posunu je průhledné prodloužení. */
@@ -293,19 +318,36 @@ export function Bar({ name, value, share, next, tone, onClick }: {
   const body = (
     <>
       <span className="flex items-baseline justify-between gap-3">
-        <span className="font-semibold">{name}</span>
-        <span className="text-[0.9375rem] tabular-nums text-muted">{value}</span>
+        <span className="font-bold">{name}</span>
+        <span className="tabular-nums">{value}</span>
       </span>
-      <span className="relative mt-1.5 block h-3 overflow-hidden rounded-[0.25rem] bg-rail">
-        {next !== undefined ? <span className={`absolute inset-y-0 left-0 opacity-45 transition-[width] duration-500 ease-spring ${TONES[tone]}`} style={{ width: width(next) }} /> : null}
-        <span className={`absolute inset-y-0 left-0 transition-[width] duration-500 ease-spring ${TONES[tone]}`} style={{ width: width(share) }} />
+      <span className="relative mt-1.5 block h-4 overflow-hidden rounded-full bg-ink/15">
+        {next !== undefined ? <span className={`absolute inset-y-0 left-0 rounded-full opacity-45 transition-[width] duration-500 ease-spring ${TONES[tone]}`} style={{ width: width(next) }} /> : null}
+        <span className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-spring ${TONES[tone]}`} style={{ width: width(share) }} />
       </span>
     </>
   );
-  return onClick ? <button type="button" onClick={onClick} className="press block min-h-11 w-full text-left">{body}</button> : <div>{body}</div>;
+  return onClick ? <button type="button" onClick={onClick} className="press block min-h-12 w-full text-left">{body}</button> : <div>{body}</div>;
 }
 
-/** Kolik: velké číslo k přepsání, rychlá tlačítka a posuvník. `whole` je celé balení nebo zbytek. */
+/** Samolepka, ze které se tažením ukousne. `value` je, kolik je pryč z `whole`. */
+export function Bite({ item, whole, value, onChange }: { item: Item; whole: number; value: number | undefined; onChange: (g: number) => void }) {
+  const [cx, cy, width] = extentOf(item);
+  const g = Math.min(value ?? 0, whole);
+  const side = (x: number) => `calc(${x * 100}% - 1.25rem)`;
+  return (
+    <div data-sticker className="relative size-56">
+      <Picture item={item} left={1 - g / whole} className="size-full" />
+      <input
+        type="range" aria-label="Kolik z toho" aria-valuetext={formatAmount(g, item)} min={0} max={whole} step={whole / 100} value={g} className="bite"
+        style={{ left: side(cx - width / 2), width: `calc(${width * 100}% + 2.5rem)`, top: `${(cy - 0.5) * 100}%` }}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </div>
+  );
+}
+
+/** Kolik: velké číslo k přepsání a rychlá tlačítka. `whole` je celé balení nebo zbytek, táhlo k němu je `Bite`. */
 export function AmountPicker({ item, whole, value, onChange, strict }: {
   item: Item; whole?: number; value: number | undefined; onChange: (g: number | undefined) => void;
   /** Víc než celek nejde: ubírá se z lednice. */
@@ -323,28 +365,21 @@ export function AmountPicker({ item, whole, value, onChange, strict }: {
   const input = useNumberText(value === undefined ? undefined : Math.round(value * 10) / 10, onChange);
   return (
     <div className="flex flex-col gap-3">
-      <label className="display flex items-baseline justify-center gap-1.5 leading-none">
+      <label className="display flex items-baseline justify-center gap-2">
         <span className="sr-only">Množství v {liquid ? "mililitrech" : "gramech"}</span>
         <input
-          {...input} placeholder="0" style={{ width: `${Math.max(1, input.value.length) * 0.46 + 0.2}em` }}
-          className="min-w-[0.7em] max-w-[4em] border-b-3 border-edge bg-transparent text-center text-[4.5rem] leading-[0.95] outline-none placeholder:text-muted focus:border-foreground"
+          {...input} placeholder="0" style={{ width: `${Math.max(1, input.value.length) * 0.52 + 0.12}em` }}
+          className="min-w-[0.8em] max-w-[4em] border-b-4 border-ink/30 bg-transparent text-center text-[5rem] font-black leading-[0.95] outline-none placeholder:text-ink/35 focus:border-ink"
         />
-        <span className="text-3xl text-muted">{liquid ? "ml" : "g"}</span>
+        <span className="text-4xl">{liquid ? "ml" : "g"}</span>
       </label>
-      <p className={`-mt-1 min-h-5 text-center text-[0.9375rem] ${over ? "font-semibold text-warn" : "text-muted"}`}>
+      <p className={`-mt-1 min-h-6 text-center ${over ? "font-semibold text-warn" : "text-muted"}`}>
         {over ? `Zbývá jen ${formatGrams(whole, liquid)}, zapíše se všechno.` : value && item.unitG ? formatAmount(value, item) : ""}
       </p>
-      {whole ? (
-        <input
-          type="range" aria-label="Množství" min={0} max={whole} step={whole / 100} value={Math.min(g, whole)} className="slider"
-          style={{ "--at": `${Math.min(100, (g / whole) * 100)}%` } as React.CSSProperties}
-          onChange={(e) => onChange(Number(e.target.value))}
-        />
-      ) : null}
       <div className="flex flex-wrap justify-center gap-2">
-        {quick.map(([label, amount]) => (
+        {quick.filter(([, amount], i) => !quick.slice(i + 1).some(([, other]) => Math.abs(amount - other) < 0.5)).map(([label, amount]) => (
           <button
-            key={label} type="button" aria-pressed={Math.abs(amount - g) < 0.5} className={`${chip(Math.abs(amount - g) < 0.5)} min-w-14 text-center`}
+            key={label} type="button" aria-pressed={Math.abs(amount - g) < 0.5} className={`${chip(Math.abs(amount - g) < 0.5)} min-w-16`}
             onClick={() => {
               tick();
               onChange(amount);
@@ -365,11 +400,11 @@ export function Stepper({ label, value, onChange, min = 1 }: { label: string; va
   };
   return (
     <div role="group" aria-label={label} className="flex items-center justify-between gap-3">
-      <span className="font-semibold">{label}</span>
+      <span className="text-lg font-bold leading-tight">{label}</span>
       <span className="flex items-center gap-1">
-        <IconButton label="Méně" disabled={value <= min} onClick={step(-1)} className="size-12 bg-control disabled:opacity-35"><Minus size={22} strokeWidth={2.75} /></IconButton>
-        <output className="display w-14 text-center text-4xl leading-none tabular-nums">{value}</output>
-        <IconButton label="Více" onClick={step(1)} className="size-12 bg-control"><Plus size={22} strokeWidth={2.75} /></IconButton>
+        <IconButton label="Méně" disabled={value <= min} onClick={step(-1)} className="size-14 bg-control disabled:opacity-35"><Minus size={24} strokeWidth={3.25} /></IconButton>
+        <output className="display w-16 text-center text-5xl font-black tabular-nums">{value}</output>
+        <IconButton label="Více" onClick={step(1)} className="size-14 bg-control"><Plus size={24} strokeWidth={3.25} /></IconButton>
       </span>
     </div>
   );
@@ -414,13 +449,13 @@ export function Toast({ fresh }: { fresh?: boolean }) {
   );
   const current = latest === before ? null : latest;
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav)+1.75rem+var(--dock,0rem)+var(--safe-bottom))] z-20 mx-auto max-w-xl px-4">
+    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav)+0.75rem+var(--safe-bottom))] z-20 mx-auto max-w-[34rem] px-4">
       {current ? (
         <div
           key={current.text}
-          className="pointer-events-auto flex animate-[rise_0.4s_var(--spring)] flex-wrap items-center gap-x-1 rounded-2xl bg-foreground py-1.5 pl-4 pr-2 text-background shadow-[0_8px_24px_rgb(10_30_24/0.28)]"
+          className="pointer-events-auto flex animate-[rise_0.45s_var(--spring)] flex-wrap items-center gap-x-1 rounded-[1.875rem] bg-paper py-1.5 pl-5 pr-2 text-paper-ink shadow-[0_0_0_3px_var(--paper-ink)]"
         >
-          <span className="min-w-32 flex-1 py-2 text-[0.9375rem] font-medium leading-snug">{current.text}</span>
+          <span className="min-w-32 flex-1 py-2 font-semibold leading-snug">{current.text}</span>
           {current.actions.map((a) => (
             <button
               key={a.label}
@@ -429,7 +464,7 @@ export function Toast({ fresh }: { fresh?: boolean }) {
                 setNote(null);
                 a.run();
               }}
-              className="min-h-11 rounded-xl px-3 text-[0.9375rem] font-bold text-(--undo)"
+              className="min-h-12 rounded-full bg-paper-ink px-4 font-bold text-white"
             >
               {a.label}
             </button>

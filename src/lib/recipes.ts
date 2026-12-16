@@ -9,6 +9,7 @@ import { quote } from "@/lib/prices";
 import { mixQuality, type Quality } from "@/lib/quality";
 
 export interface Need {
+  /** Co se opravdu použije: když doma není přesně tahle surovina, její náhrada, která tam je. */
   item: Item;
   food: string;
   g: number;
@@ -96,10 +97,11 @@ function costOf(parts: { item: Item; g: number; packs?: Pack[] }[], pantry: Pant
 export function matchRecipe(id: string, recipe: Recipe, pantry: Pantry, servings = recipe.servings, weak?: StockNutrient, targets?: Targets): Matched {
   const factor = servings / recipe.servings;
   const needs = recipe.ingredients.flatMap((ing): Need[] => {
-    const item = resolve(foodRef(ing.food), pantry.products);
+    const packs = pantry.packs.filter((p) => matchesFood(p.item, ing.food));
+    const exact = !packs.length || packs.some((p) => p.item.food?.id === ing.food);
+    const item = resolve(foodRef((exact ? undefined : packs[0].item.food?.id) ?? ing.food), pantry.products);
     if (!item) return [];
     const g = ing.g * factor;
-    const packs = pantry.packs.filter((p) => matchesFood(p.item, ing.food));
     const have = packs.reduce((s, p) => s + p.left, 0);
     const staple = pantry.staples.includes(ing.food);
     // 5 % rozdíl je pod přesností kuchyně.

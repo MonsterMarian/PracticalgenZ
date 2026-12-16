@@ -37,8 +37,14 @@ export function mondayOf(day: string): string {
 /** Kalendářní datum (trvanlivost a ceny začínají o půlnoci, ne ve čtyři). */
 export const today = (now = Date.now()): string => dateKey(new Date(now));
 
-export function formatDay(day: string, now = Date.now()): string {
-  const diff = daysBetween(today(now), day);
+/** Kalendářní datum slovy: trvanlivost, ceny, novinky. */
+export const formatDay = (day: string, now = Date.now()): string => inWords(day, today(now), now);
+
+/** Den jídelníčku slovy: v jednu ráno je „dnes“ pořád ještě ten, který začal včera ve čtyři. */
+export const formatDiaryDay = (day: string, now = Date.now()): string => inWords(day, dayOf(now), now);
+
+function inWords(day: string, base: string, now: number): string {
+  const diff = daysBetween(base, day);
   if (diff === 0) return "dnes";
   if (diff === 1) return "zítra";
   if (diff === -1) return "včera";

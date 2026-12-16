@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import { Capacitor } from "@capacitor/core";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { saveHouse, saveSettings, useApp } from "@/components/app-context";
 import { Household } from "@/components/household";
 import { ShopSelect } from "@/components/item-parts";
-import { Picture } from "@/components/shelf";
-import { Button, Choice, Field, HoldButton, IconButton, notify, NumberField, Segments, Sheet, Switch, Toggles } from "@/components/ui";
+import { Lettering, Picture } from "@/components/sticker";
+import { Avatar, Button, Choice, Field, HoldButton, IconButton, notify, NumberField, Segments, Sheet, Switch, Toggles } from "@/components/ui";
 import { getUser } from "@/lib/account";
-import { addDays, dayOf, formatDay, today } from "@/lib/days";
+import { addDays, dayOf, formatDiaryDay, today } from "@/lib/days";
+import { paint } from "@/lib/feel";
 import { FOODS } from "@/lib/foods";
 import {
   ALLERGENS, change, EQUIPMENT, newKey, type Allergen, type Equipment, type Goal, type Health, type Nutrients, type State as BodyState,
@@ -44,38 +45,35 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
   const me = state.members.find((m) => m.id === app.uid);
   const email = getUser()?.email ?? "";
   const close = () => setPanel(undefined);
+  useLayoutEffect(() => paint("me"), []);
   const supplements = Object.values(state.supplement).filter((s) => !s.to || s.to >= dayOf(app.now)).length;
 
   return (
-    <main className="page flex flex-col gap-6">
-      <header className="flex items-center gap-2">
-        <IconButton label="Zpět" onClick={onBack}><ArrowLeft size={22} strokeWidth={2.5} /></IconButton>
-        <h1 className="display text-5xl leading-none">Profil</h1>
+    <main className="page flex flex-col gap-7 pb-[calc(2.5rem+var(--safe-bottom))]">
+      <header className="flex min-h-12 items-center justify-between">
+        <h1 className="wide title">Profil</h1>
+        <IconButton label="Zavřít profil" className="bg-ink text-surface" onClick={onBack}><X size={24} strokeWidth={3} /></IconButton>
       </header>
-      <div className="flex items-center gap-4">
-        <span aria-hidden className="display grid size-18 shrink-0 place-items-center rounded-[1.375rem] bg-foreground text-5xl leading-none text-background" style={me?.color ? { background: me.color, color: "#fff" } : undefined}>
-          {(me?.nick || email || "?").slice(0, 1).toUpperCase()}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-bold">{me?.nick || email}</p>
-          {me?.nick ? <p className="truncate text-[0.9375rem] text-muted">{email}</p> : null}
-          <p className="text-[0.9375rem] text-muted">{SYNC[state.status]}</p>
-        </div>
+      <div>
+        <Avatar name={me?.nick || email || "?"} color={me?.color} className="size-28 text-[4.5rem] shadow-[0_0_0_5px_#fff]" />
+        <div className="mt-6"><Lettering as="p" text={me?.nick || email.split("@")[0]} tall={0.3} most={2} /></div>
+        <p className="mt-3 truncate font-semibold">{email}</p>
+        <p className="leading-snug">{SYNC[state.status]}</p>
       </div>
       {state.full ? <p role="alert" className="font-semibold text-danger">Telefon nemá místo, poslední změny se neuložily. Uvolni ho nebo si data vyexportuj.</p> : null}
       {state.status === "ok" ? null : <Button look="soft" onClick={() => void syncNow().catch(() => undefined)}>Zkusit synchronizaci hned</Button>}
 
-      <ul className="card divide-y px-5">
+      <ul className="divide-y-2 border-y-2">
         <Row title="Domácnost" note={app.shared ? state.members.map((m) => m.nick).join(", ") : "Jedeš sólo, pozvi spolubydlící"} onClick={() => setPanel("home")} />
         <Row title="Tělo a cíl" note={state.health.profile ? GOALS.find(([g]) => g === app.targets.goal)?.[1] : "Nevyplněno, počítám s průměrem"} onClick={() => setPanel("body")} />
         <Row title="Doplňky stravy" note={supplements ? `Bereš ${supplements}` : "Žádné"} onClick={() => setPanel("supplements")} />
         <Row title="Kuchyň a obchod" note={settings.shop ? `Nakupuješ hlavně: ${settings.shop}` : "Vybavení, základní zásoby, obchod"} onClick={() => setPanel("kitchen")} />
       </ul>
-      <div className="card flex flex-col gap-3 px-5 py-4">
+      <div className="flex flex-col gap-5">
         <Switch label="Skrýt kalorie" hint="Zůstanou bílkoviny a zásoby živin." checked={Boolean(settings.hideKcal)} onChange={(hideKcal) => void saveSettings(app, { hideKcal })} />
         <Switch label="Skrýt hodnocení kvality" hint="Varování na alergeny zůstanou." checked={Boolean(settings.hideQuality)} onChange={(hideQuality) => void saveSettings(app, { hideQuality })} />
       </div>
-      <ul className="card divide-y px-5">
+      <ul className="divide-y-2 border-y-2">
         <Row title="Když je jídlo starost" note="Kde ti pomůžou zdarma a anonymně" onClick={() => setPanel("help")} />
         <Row title="O datech" note="Odkud jsou výrobky, živiny a dávky" onClick={() => setPanel("about")} />
         <Row title="Stáhnout moje data" onClick={() => void exportFile().catch(() => notify("Export se nepovedl."))} />
@@ -133,18 +131,19 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-const LINK = "press flex min-h-14 items-center justify-center rounded-2xl bg-control px-5 text-center font-bold";
+const LINK = "press flex min-h-15 items-center justify-center rounded-full bg-control px-6 text-center font-bold leading-tight";
 
 function Row({ title, note, danger, onClick }: { title: string; note?: string; danger?: boolean; onClick: () => void }) {
   return (
     <li>
-      <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center gap-3 py-2.5 text-left">
-        <span className="min-w-0 flex-1"><span className={`block font-bold leading-snug ${danger ? "text-danger" : ""}`}>{title}</span>{note ? <span className="block truncate text-[0.9375rem] text-muted">{note}</span> : null}</span>
-        <ChevronRight size={20} strokeWidth={2.5} aria-hidden className="shrink-0 text-muted" />
+      <button type="button" onClick={onClick} className="press flex min-h-18 w-full items-center gap-3 py-3 text-left">
+        <span className="min-w-0 flex-1"><span className={`block text-xl font-bold leading-snug ${danger ? "text-danger" : ""}`}>{title}</span>{note ? <span className="block truncate text-muted">{note}</span> : null}</span>
+        <ChevronRight size={24} strokeWidth={3} aria-hidden className="shrink-0" />
       </button>
     </li>
   );
 }
+
 async function exportFile(): Promise<void> {
   const name = `practic-genz-${today()}.json`;
   const data = exportAll();
@@ -196,10 +195,10 @@ function Body() {
       <div className="flex flex-col gap-2">
         <p className="font-semibold">Cíl</p>
         <Choice label="Cíl" options={blocked ? GOALS.filter(([g]) => g !== "hubnout") : GOALS} value={targets.goal} onChange={(goal) => save({ goal })} />
-        {blocked ? <p className="text-[0.9375rem] text-muted">Hubnout: {blocked}</p> : null}
+        {blocked ? <p className="text-muted">Hubnout: {blocked}</p> : null}
         {targets.goal === "hubnout" ? <Choice label="Tempo" options={[[0.25, "Pomalu"], [0.5, "Nejvýš půl kila týdně"]]} value={h.pace ?? 0.5} onChange={(pace) => save({ pace: pace as Health["pace"] })} /> : null}
         {app.settings.hideKcal ? null : (
-          <p className="text-[0.9375rem] text-muted">{targets.kcal ? `Vychází to na ${Math.round(targets.kcal)} kcal` : "Energie bez cíle"} a {Math.round(targets.daily.protein)} g bílkovin denně.</p>
+          <p className="text-muted">{targets.kcal ? `Vychází to na ${Math.round(targets.kcal)} kcal` : "Energie bez cíle"} a {Math.round(targets.daily.protein)} g bílkovin denně.</p>
         )}
       </div>
       <div><p className="mb-2 font-semibold">Co o tobě platí</p><Toggles label="Co o tobě platí" options={STATES} value={h.states ?? []} onChange={(states) => save({ states })} /></div>
@@ -232,8 +231,8 @@ function Supplements() {
   return (
     <>
       {active.map(([id, s]) => (
-        <div key={id} className="flex min-h-14 items-center gap-3 font-semibold"><Picture item={{ name: s.name, icon: "doplnky" }} className="size-10" />
-          <span className="flex-1">{s.name} <span className="block text-[0.9375rem] font-normal text-muted">{s.to ? "jen dnes" : `denně od ${formatDay(s.from, app.now)}`}</span></span>
+        <div key={id} className="flex min-h-14 items-center gap-3 font-semibold"><Picture item={{ name: s.name, icon: "doplnky" }} className="-ml-1 size-15" />
+          <span className="flex-1">{s.name} <span className="block text-[0.9375rem] font-normal text-muted">{s.to ? "jen dnes" : `denně od ${formatDiaryDay(s.from, app.now)}`}</span></span>
           {/* Co už se započítalo, zůstává v historii, jen se přestane opakovat. */}
           <button type="button" className="min-h-11 px-2 font-semibold underline underline-offset-4" onClick={() => notify(`${s.name}: už se nepočítá.`, commit([change("supplement", id, s.from === current ? null : { ...s, to: addDays(current, -1) })]))}>Už neberu</button>
         </div>
@@ -250,7 +249,7 @@ function Supplements() {
           }
         >
           <Field label="Název"><input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Třeba vitamín D" /></Field>
-          <p className="text-[0.9375rem] text-muted">Opiš z obalu, kolik je v jedné denní dávce. 1 µg vitamínu D je 40 IU.</p>
+          <p className="text-muted">Opiš z obalu, kolik je v jedné denní dávce. 1 µg vitamínu D je 40 IU.</p>
           <div className="grid grid-cols-2 gap-3">
             {STOCK_NUTRIENTS.filter((k) => k !== "water").map((k) => (
               <NumberField key={k} label={STOCKS[k].name} unit={STOCKS[k].unit} value={n[k]} onChange={(v) => setN({ ...n, [k]: v })} />

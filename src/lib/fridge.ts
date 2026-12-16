@@ -107,6 +107,13 @@ export function freshness(expires: string | undefined, now = Date.now()): Freshn
   return days > 3 ? undefined : { label: daysLeft(expires, now), tone: days < 1 ? "danger" : "warn" };
 }
 
+/** Jak moc to spěchá: 0 dnes nebo prošlé, 1 zítra, 2 do tří dnů, 3 do týdne, 4 počká. */
+export function urgency(expires: string | undefined, now = Date.now()): 0 | 1 | 2 | 3 | 4 {
+  if (!expires) return 4;
+  const days = daysBetween(today(now), expires);
+  return days < 1 ? 0 : days < 2 ? 1 : days < 4 ? 2 : days < 8 ? 3 : 4;
+}
+
 /** Na 500 g vloček se počítá na gramy, na vejce po kusech, na načaté balení zlomkem. */
 export function formatAmount(g: number, item: Pick<Item, "unitG" | "packG" | "flags" | "product">): string {
   if (item.product?.dish && item.unitG) return `${(Math.round((g / item.unitG) * 2) / 2).toLocaleString("cs-CZ")} porce`;

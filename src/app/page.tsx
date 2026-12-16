@@ -1,106 +1,118 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/app-context";
 import { BACK_EVENT } from "@/components/app-gate";
 import { FridgeScreen } from "@/components/fridge-screen";
 import { Onboarding } from "@/components/household";
 import { ListScreen } from "@/components/list-screen";
 import { ProfileScreen } from "@/components/profile-screen";
-import { RecipesScreen } from "@/components/recipes-screen";
+import { RecipesScreen, type Wish } from "@/components/recipes-screen";
 import { ScanScreen } from "@/components/scan-screen";
 import { TodayScreen } from "@/components/today-screen";
 import { Toast } from "@/components/ui";
-import { tick } from "@/lib/feel";
-import type { StockNutrient } from "@/lib/nutrition";
+import { colorAt, COLORS, paint, still, tick } from "@/lib/feel";
+import { watchClosely } from "@/lib/store";
 
-/** Obrys a vnitřní čáry ikony. U vybrané záložky se obrys vyplní. */
-const TABS = [
-  ["today", "Dnes", "M4 4.500 6.200 3l2 1.500L10.100 3 12 4.500 13.900 3l1.900 1.500L17.800 3 20 4.500v15L17.800 21l-2-1.500L13.900 21 12 19.500 10.100 21l-1.900-1.500L6.200 21 4 19.500Z", "M8 9.500h8M8 14h5"],
-  ["fridge", "Lednice", "M8 2.500h8A2.500 2.500 0 0 1 18.500 5v14a2.500 2.500 0 0 1-2.500 2.500H8A2.500 2.500 0 0 1 5.500 19V5A2.500 2.500 0 0 1 8 2.500Z", "M5.500 10h13M9 5.500v1.800M9 13v3.500"],
-  ["scan", "Skenovat", "", "M4 5v14M8 5v14M11.500 5v14M16 5v14M20 5v14"],
-  ["list", "Nákup", "M3 9.500h18l-1.800 9.200a2.500 2.500 0 0 1-2.400 1.800H7.200a2.500 2.500 0 0 1-2.400-1.800ZM7.500 9.500 10.500 3.500M16.500 9.500l-3-6", "M9.500 13.500v3.500M14.500 13.500v3.500"],
-  ["recipes", "Recepty", "M4.500 10h15v7a3.500 3.500 0 0 1-3.500 3.500H8A3.500 3.500 0 0 1 4.500 17ZM2.500 13h2M19.500 13h2M8.500 6.500c-1-1.200 1-1.800 0-3M12 6.500c-1-1.200 1-1.800 0-3M15.500 6.500c-1-1.200 1-1.800 0-3", ""],
-] as const;
-type Tab = (typeof TABS)[number][0] | "profile";
+type Over = "scan" | "profile";
+
+/** Cesta jídla zleva doprava. Pořadí odpovídá barvám v lib/feel.ts. */
+const STOPS = ["Koupit", "Doma", "Uvařit", "Dnes"];
+const BUY = 0;
+const HOME = 1;
+const COOK = 2;
+
+const go = (path: HTMLElement | null, stop: number) => path?.scrollTo({ left: stop * path.clientWidth, behavior: still() ? "instant" : "smooth" });
+
+/** Tlačítko Zpět v Androidu. Bez `back` appku opustí. */
+function useBack(back: (() => void) | undefined): void {
+  useEffect(() => {
+    if (!back) return;
+    const listen = (e: Event) => {
+      e.preventDefault();
+      back();
+    };
+    window.addEventListener(BACK_EVENT, listen);
+    return () => window.removeEventListener(BACK_EVENT, listen);
+  }, [back]);
+}
 
 export default function Home() {
   const { state, settings } = useApp();
-  const [tab, setTab] = useState<Tab>("today");
-  const [from, setFrom] = useState<Tab>("today");
-  const [fill, setFill] = useState<StockNutrient>();
-
-  useEffect(() => {
-    if (tab === "today") return;
-    const back = (e: Event) => {
-      e.preventDefault();
-      setTab("today");
-    };
-    window.addEventListener(BACK_EVENT, back);
-    return () => window.removeEventListener(BACK_EVENT, back);
-  }, [tab]);
-
-  const go = (next: Tab) => {
-    if (next !== tab) setFrom(tab);
-    setTab(next);
-    if (next !== "recipes") setFill(undefined);
-    window.scrollTo(0, 0);
-  };
+  const [at, setAt] = useState(HOME);
+  const [over, setOver] = useState<Over>();
+  const close = () => setOver(undefined);
+  useBack(over ? close : undefined);
 
   if (!settings.onboarded) {
     // Na novém telefonu se nejdřív počká, jestli odpověď nepřijde ze serveru.
-    return state.status === "syncing" ? <p className="grid min-h-dvh place-items-center"><img src="/icon.svg" alt="Načítám…" className="size-24" /></p> : <Onboarding />;
+    return state.status === "syncing" ? <p className="grid min-h-dvh place-items-center"><img src="/icon.svg" alt="Načítám…" className="size-28" /></p> : <Onboarding />;
   }
-  if (tab === "scan") return <ScanScreen onClose={() => go(from)} />;
+  if (over === "scan") return <ScanScreen color={COLORS[at]} onClose={close} />;
+  if (over === "profile") return <ProfileScreen onBack={close} />;
+  return <Path at={at} onStop={setAt} onOpen={setOver} />;
+}
 
-  const at = TABS.findIndex(([id]) => id === tab);
+function Path({ at, onStop, onOpen }: { at: number; onStop: (stop: number) => void; onOpen: (over: Over) => void }) {
+  const [wish, setWish] = useState<Wish>();
+  const [start] = useState(at);
+  const path = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  useBack(at === HOME ? undefined : () => go(path.current, HOME));
+
+  useLayoutEffect(() => {
+    paint(COLORS[start]);
+    if (path.current) path.current.scrollLeft = start * path.current.clientWidth;
+  }, [start]);
+  useEffect(() => (at === BUY ? watchClosely() : undefined), [at]);
+
+  // Přejezd mění jen lištu dole, obsah míst na něm nezávisí.
+  const places = useMemo(() => {
+    const cook = (next: Wish) => {
+      setWish(next);
+      go(path.current, COOK);
+    };
+    return [
+      <ListScreen key="buy" />,
+      <FridgeScreen key="home" onScan={() => onOpen("scan")} onProfile={() => onOpen("profile")} onCook={cook} />,
+      <RecipesScreen key="cook" wish={wish} onWish={setWish} />,
+      <TodayScreen key="day" onCook={cook} />,
+    ];
+  }, [wish, onOpen]);
   return (
     <>
-      {tab === "today" ? (
-        <TodayScreen
-          onProfile={() => go("profile")} onFridge={() => go("fridge")}
-          onFill={(n) => {
-            go("recipes");
-            setFill(n);
-          }}
-        />
-      ) : null}
-      {tab === "fridge" ? <FridgeScreen onScan={() => go("scan")} /> : null}
-      {tab === "list" ? <ListScreen /> : null}
-      {tab === "recipes" ? <RecipesScreen fill={fill} onFill={setFill} /> : null}
-      {tab === "profile" ? <ProfileScreen onBack={() => go("today")} /> : null}
-      <nav aria-label="Hlavní" className="fixed inset-x-0 bottom-0 z-10 bg-card pb-[var(--safe-bottom)] shadow-[0_-1px_0_var(--border)]">
-        <ul className="relative mx-auto flex h-[var(--nav)] max-w-[40rem]">
-          {at >= 0 ? (
-            <li aria-hidden className="absolute inset-y-0 left-0 flex w-1/5 justify-center transition-transform duration-500 ease-spring" style={{ transform: `translateX(${at * 100}%)` }}>
-              <span className="h-1 w-9 rounded-b-full bg-foreground" />
+      <div
+        ref={path} className="path"
+        onScroll={(e) => {
+          const { currentTarget: el } = e;
+          if (e.target !== el) return;
+          const exact = Math.min(STOPS.length - 1, Math.max(0, el.scrollLeft / el.clientWidth));
+          const color = colorAt(exact);
+          el.style.background = color;
+          nav.current?.style.setProperty("--field", color);
+          nav.current?.style.setProperty("--at", String(exact));
+          const stop = Math.round(exact);
+          if (stop === at) return;
+          tick();
+          onStop(stop);
+        }}
+      >
+        {places.map((place, i) => (
+          <section key={place.key} aria-label={STOPS[i]} inert={i !== at} className="place" style={{ "--field": `var(--${COLORS[i]})` } as React.CSSProperties}>{place}</section>
+        ))}
+      </div>
+      <nav ref={nav} aria-label="Hlavní" className="fixed inset-x-0 bottom-[calc(0.875rem+var(--safe-bottom))] z-10 mx-auto flex max-w-[34rem] gap-3 px-4" style={{ "--at": start } as React.CSSProperties}>
+        <ul className="relative flex h-[min(4rem,18vw)] flex-1 rounded-full bg-ink p-1.5 text-field shadow-[0_0_0_5px_var(--field)]">
+          <li aria-hidden className="stop-mark" />
+          {STOPS.map((name, i) => (
+            <li key={name} className="stop display" style={{ "--i": i } as React.CSSProperties} aria-current={i === at ? "page" : undefined}>
+              <button type="button" aria-current={i === at ? "page" : undefined} onClick={() => go(path.current, i)} className="grid size-full place-items-center rounded-full">{name}</button>
             </li>
-          ) : null}
-          {TABS.map(([id, name, body, lines]) => {
-            const on = tab === id;
-            const scan = id === "scan";
-            return (
-              <li key={id} className="flex-1">
-                <button
-                  type="button" aria-current={on ? "page" : undefined} aria-label={scan ? name : undefined}
-                  onClick={() => {
-                    tick();
-                    go(id);
-                  }}
-                  className={`press flex size-full flex-col items-center justify-center gap-1 text-[0.8125rem] font-bold leading-none ${on || scan ? "" : "text-muted"}`}
-                >
-                  <span className={scan ? "-mt-7 grid size-17 place-items-center rounded-[1.375rem] bg-accent text-accent-foreground shadow-[inset_0_-4px_0_rgb(20_32_28/0.2),0_0_0_5px_var(--card)]" : ""}>
-                    <svg viewBox="0 0 24 24" width={scan ? 34 : 26} height={scan ? 34 : 26} aria-hidden fill="none" stroke="currentColor" strokeWidth={scan ? 2.75 : 2} strokeLinecap={scan ? "butt" : "round"} strokeLinejoin="round">
-                      {body ? <path d={body} fill={on ? "currentColor" : "none"} /> : null}
-                      <path d={lines} stroke={on && body ? "var(--card)" : "currentColor"} />
-                    </svg>
-                  </span>
-                  {scan ? null : name}
-                </button>
-              </li>
-            );
-          })}
+          ))}
         </ul>
+        <button type="button" aria-label="Skenovat" onClick={() => onOpen("scan")} className="press grid size-[min(4rem,18vw)] shrink-0 place-items-center rounded-full bg-paper text-paper-ink shadow-[0_0_0_5px_var(--field)]">
+          <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden stroke="currentColor"><path d="M4 4.500v15M11 4.500v15M20 4.500v15" strokeWidth="3" /><path d="M7.500 4.500v15M14.500 4.500v15M17 4.500v15" strokeWidth="1.500" /></svg>
+        </button>
       </nav>
       <Toast />
     </>
