@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { eatChange, newsChange, priceChange, useApp, type AppData } from "@/components/app-context";
 import { amountOf, EatPreview, ItemDetail, ItemHeader, ItemPicker, ShopSelect } from "@/components/item-parts";
-import { AmountPicker, Button, Choice, Field, notify, NumberField, Picture, Sheet, Stepper } from "@/components/ui";
+import { Picture, Price } from "@/components/shelf";
+import { AmountPicker, AmountRow, Button, Choice, Field, notify, NumberField, Section, Segments, Sheet, Stepper, Switch } from "@/components/ui";
+import { formatDay } from "@/lib/days";
+import { thud } from "@/lib/feel";
 import { pricesOf, type Item } from "@/lib/foods";
 import { defaultExpiry } from "@/lib/fridge";
 import { change, newKey, PLACES, type Change, type Place, type Ref, type Shop } from "@/lib/model";
@@ -53,6 +56,8 @@ function boughtChanges(app: AppData, items: Item[]): Change[] {
 
 type Action = "fridge" | "eat" | "part";
 
+const SAVE: Record<Action, string> = { fridge: "Uložit domů", eat: "Zapsat snědené", part: "Uložit a zapsat" };
+
 /** Karta po skenu nebo výběru: do lednice, sním teď, nebo část a zbytek do lednice. */
 export function AddFlow({ itemRef, grams, start, onClose, onEatExisting }: {
   itemRef: Ref; grams?: number; start?: Action; onClose: () => void; onEatExisting?: () => void;
@@ -86,9 +91,11 @@ export function AddFlow({ itemRef, grams, start, onClose, onEatExisting }: {
     return (
       <Sheet title="Tohle už doma máš" onClose={onClose}>
         <ItemHeader item={item} />
-        <p>Je to nový kus, nebo jíš z toho, co tam je?</p>
-        <Button onClick={() => setNewPiece(true)}>Nový kus</Button>
-        <Button look="soft" onClick={onEatExisting}>Jím z toho, co tam je</Button>
+        <p className="text-center">Je to nový kus, nebo jíš z toho, co tam je?</p>
+        <div className="flex flex-col gap-3">
+          <Button onClick={() => setNewPiece(true)}>Nový kus</Button>
+          <Button look="soft" onClick={onEatExisting}>Jím z toho, co tam je</Button>
+        </div>
       </Sheet>
     );
   }
@@ -109,58 +116,67 @@ export function AddFlow({ itemRef, grams, start, onClose, onEatExisting }: {
       ...app.settings, shop: shop ?? app.settings.shop, lastAction: { ...app.settings.lastAction, [itemRef]: action },
     }));
     const undo = commit(changes);
+    thud();
     notify(`${item.name}: ${action === "fridge" ? `uloženo, ${PLACES[place].toLowerCase()}` : action === "eat" ? "zapsáno jako snědené" : "část snědená, zbytek uložený"}.`, undo);
     onClose();
   };
 
+  const summary = [
+    PLACES[place], expires ? `do ${formatDay(expires, app.now)}` : undefined, price ? `${czk(price)}${shop ? `, ${shop}` : ""}` : "bez ceny",
+  ].filter(Boolean).join(", ");
+
   return (
     <Sheet
-      title="Co s tím?" onClose={onClose}
-      footer={<Button className="flex-1" disabled={!ready} onClick={save}>{usual ? "Ano, cena sedí. Uložit" : "Potvrdit"}</Button>}
+      title={item.name} bare onClose={onClose}
+      footer={<Button className="flex-1" disabled={!ready} onClick={save}>{usual ? `Ano, stálo to ${czk(price ?? 0)}. Uložit` : SAVE[action]}</Button>}
     >
-      <ItemHeader item={item} portion={bite ?? item.packG} onDetail={() => setDetail(true)} />
-      {item.product && !item.product.dish ? (
-        <p className="text-sm text-muted">
-          Počítám to jako: <strong className="text-foreground">{item.food?.name ?? "nevím co"}</strong>{" "}
-          <button type="button" onClick={() => setPicker(true)} className="min-h-11 px-1 underline">změnit</button>
-        </p>
-      ) : null}
-      <Choice label="Co s tím" options={[["fridge", "Uložit domů"], ["eat", "Sním teď"], ["part", "Část sním"]]} value={action} onChange={setAction} />
+      <ItemHeader item={item} portion={bite ?? item.packG} price={price} onDetail={() => setDetail(true)} />
+      <Segments label="Co s tím" options={[["fridge", "Domů"], ["eat", "Sním teď"], ["part", "Část sním"]]} value={action} onChange={setAction} />
 
-      {stores ? (
-        <>
-          {loose ? (
-            <AmountPicker item={item} value={pack} onChange={setPack} />
-          ) : (
-            <Stepper label="Počet balení" value={count} onChange={setCount} />
-          )}
-          <Choice
-            label="Kam" options={PLACE_OPTIONS} value={place}
-            onChange={(p) => {
-              setPlace(p);
-              setExpires(defaultExpiry(item, p) ?? "");
-            }}
-          />
-          {app.shared ? <Choice label="Čí to je" options={[["shared", "Společné"], ["mine", "Moje"]]} value={mine ? "mine" : "shared"} onChange={(v) => setMine(v === "mine")} /> : null}
-          <div className="flex gap-3">
-            <NumberField label={loose ? "Cena celkem" : "Cena za balení"} unit="Kč" value={price} onChange={setPrice} />
-            <ShopSelect value={shop} onChange={setShop} />
-          </div>
-          {usual ? <p role="alert" className="text-sm font-medium text-warn">Opravdu {czk(price ?? 0)}? Obvykle {czk(usual)}.</p> : null}
-          <Field label="Spotřebovat do" hint="Je to jen odhad, přepiš ho podle obalu.">
-            <input type="date" className="field" value={expires} onChange={(e) => setExpires(e.target.value)} />
-          </Field>
-        </>
+      {stores && loose ? (
+        <div className="flex flex-col gap-2">
+          {eats ? <p className="text-center font-semibold">Kolik toho je celkem</p> : null}
+          <AmountPicker item={item} value={pack} onChange={setPack} />
+        </div>
       ) : null}
-
+      {stores && !loose ? <Stepper label="Počet balení" value={count} onChange={setCount} /> : null}
       {eats ? (
-        <>
-          <p className="-mb-2 font-semibold">Kolik sním</p>
+        <div className="flex flex-col gap-2">
+          {stores ? <p className="text-center font-semibold">Kolik z toho sním</p> : null}
           <AmountPicker item={item} whole={action === "part" ? pack : item.packG} value={eaten} onChange={setEaten} strict={action === "part"} />
-          <WhenField value={at} onChange={setAt} />
-          {bite ? <EatPreview n={scale(item.n, bite)} /> : null}
-        </>
+        </div>
       ) : null}
+      {bite ? <EatPreview n={scale(item.n, bite)} /> : null}
+      {usual ? <p role="alert" className="font-semibold text-warn">Opravdu {czk(price ?? 0)}? Obvykle {czk(usual)}.</p> : null}
+
+      <div className="border-b">
+        {stores ? (
+          <Section title="Místo, spotřeba a cena" note={summary}>
+            <Segments
+              label="Kam" options={PLACE_OPTIONS} value={place}
+              onChange={(p) => {
+                setPlace(p);
+                setExpires(defaultExpiry(item, p) ?? "");
+              }}
+            />
+            {app.shared ? <Choice label="Čí to je" options={[["shared", "Společné"], ["mine", "Moje"]]} value={mine ? "mine" : "shared"} onChange={(v) => setMine(v === "mine")} /> : null}
+            <Field label="Spotřebovat do" hint="Je to jen odhad, přepiš ho podle obalu.">
+              <input type="date" className="field" value={expires} onChange={(e) => setExpires(e.target.value)} />
+            </Field>
+            <div className="flex gap-3">
+              <NumberField label={loose ? "Cena celkem" : "Cena za balení"} unit="Kč" value={price} onChange={setPrice} />
+              <ShopSelect value={shop} onChange={setShop} />
+            </div>
+          </Section>
+        ) : null}
+        {eats ? <Section title="Kdy" note={at ? formatDay(at.slice(0, 10), app.now) : "Teď"}><WhenField value={at} onChange={setAt} /></Section> : null}
+        {item.product && !item.product.dish ? (
+          <Section title="Za co to počítám" note={item.food?.name ?? "Nevím, co to je"}>
+            <p className="text-muted">Podle toho doplňuju živiny a poznám, do kterých receptů se to hodí.</p>
+            <Button look="soft" onClick={() => setPicker(true)}>Vybrat něco jiného</Button>
+          </Section>
+        ) : null}
+      </div>
 
       {picker ? (
         <ItemPicker
@@ -186,6 +202,10 @@ export interface Bought {
 }
 
 interface Line extends Bought {
+  /** Zboží od pultu může být v tašce dvakrát s jinou vahou. */
+  id: string;
+  /** Bez množství se řádek rozbalí sám. */
+  open: boolean;
   place: Place;
   mine: boolean;
   price?: number;
@@ -200,7 +220,7 @@ export function Checkout({ bought, onClose, onSaved }: { bought: Bought[]; onClo
     const item = app.item(b.ref);
     const g = b.g ?? item?.packG ?? (item?.unitG ? item.unitG * b.count : undefined);
     return {
-      ...b, g, count: item?.packG ? b.count : 1,
+      ...b, id: newKey(), open: !g && !b.ref.startsWith("t:"), g, count: item?.packG ? b.count : 1,
       place: item?.place ?? "spiz", mine: b.mine ?? (app.shared && app.house.own === "mine"),
       price: item && g ? knownPrice(app, item, g, inShop) : undefined,
     };
@@ -212,6 +232,7 @@ export function Checkout({ bought, onClose, onSaved }: { bought: Bought[]; onClo
   const sum = lines.reduce((s, l) => s + (l.price ?? 0) * l.count, 0);
   const unpriced = lines.filter((l) => !isText(l) && l.price === undefined).length;
   const incomplete = lines.some((l) => !isText(l) && !l.g);
+  const off = total !== undefined && Math.abs(total - sum) >= 1 ? total - sum : undefined;
 
   const save = () => {
     const items = lines.flatMap((l) => app.item(l.ref) ?? []);
@@ -228,12 +249,56 @@ export function Checkout({ bought, onClose, onSaved }: { bought: Bought[]; onClo
       ...changes, ...boughtChanges(app, items), ...newsChange(app, `Nákup je doma: ${items.slice(0, 3).map((i) => i.name).join(", ")}${items.length > 3 ? " a další" : ""}.`),
       change("settings", "settings", { ...app.settings, shop }),
     ]);
+    thud();
     notify("Nákup je uložený.", undo);
     onSaved();
   };
 
   return (
-    <Sheet title="Shrnutí nákupu" onClose={onClose} footer={<Button className="flex-1" disabled={incomplete || !lines.length} onClick={save}>Uložit domů</Button>}>
+    <Sheet
+      title="Nákup domů" onClose={onClose}
+      footer={<Button className="flex-1" disabled={incomplete || !lines.length} onClick={save}>{incomplete ? "Doplň chybějící množství" : "Uložit všechno domů"}</Button>}
+    >
+      <ul className="-my-1">
+        {lines.map((l, i) => {
+          const item = app.item(l.ref);
+          if (!item) return null;
+          const usual = l.price && l.g ? suspicious({ czk: l.price, g: l.g }, pricesOf(l.ref, app.state.price, app.state.product), app.now) : undefined;
+          return (
+            <li key={l.id} className="border-b last:border-0">
+              <details open={l.open} className="group">
+                <summary className="flex cursor-pointer list-none items-center gap-3 py-3">
+                  <Picture item={item} className="size-14 text-2xl" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold leading-tight">{item.name}</span>
+                    <span className={`block text-[0.9375rem] ${usual || (!isText(l) && !l.g) ? "font-semibold text-warn" : "text-muted"}`}>
+                      {isText(l) ? "Jen ze seznamu, domů se neuloží" : !l.g ? "Doplň množství" : usual ? `Obvykle ${czk(usual)}, sedí to?` : `${l.count > 1 ? `${l.count}× ` : ""}${amountOf(item, l.g)}, ${PLACES[l.place].toLowerCase()}`}
+                    </span>
+                  </span>
+                  {isText(l) ? null : l.price ? <Price value={l.price * l.count} className="text-3xl" /> : <span className="text-[0.9375rem] font-semibold underline underline-offset-4">Cena?</span>}
+                </summary>
+                <div className="flex flex-col gap-4 pb-5">
+                  {isText(l) ? null : (
+                    <>
+                      <div className="flex gap-3">
+                        <NumberField label="Množství" unit={item.flags.has("d") ? "ml" : "g"} value={l.g} onChange={(g) => update(i, { g })} />
+                        <NumberField label={l.count > 1 ? "Cena za kus" : "Cena"} unit="Kč" value={l.price} onChange={(price) => update(i, { price })} />
+                      </div>
+                      <Segments label="Kam" options={PLACE_OPTIONS} value={l.place} onChange={(place) => update(i, { place })} />
+                      {app.shared ? <Choice label="Čí to je" options={[["shared", "Společné"], ["mine", "Moje"]]} value={l.mine ? "mine" : "shared"} onChange={(v) => update(i, { mine: v === "mine" })} /> : null}
+                    </>
+                  )}
+                  <Button look="danger" onClick={() => setLines(lines.filter((_, j) => j !== i))}>Vynechat</Button>
+                </div>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="flex items-end justify-between gap-3 border-t-3 border-dashed border-edge pt-4">
+        <span className="font-bold">Celkem{unpriced ? <span className="block text-sm font-normal text-muted">bez ceny: {unpriced}</span> : null}</span>
+        <Price value={sum} className="text-6xl" />
+      </div>
       <div className="flex gap-3">
         <ShopSelect
           value={shop}
@@ -242,55 +307,9 @@ export function Checkout({ bought, onClose, onSaved }: { bought: Bought[]; onClo
             setLines(lines.map((l) => ({ ...l, price: lineOf(l, s).price ?? l.price })));
           }}
         />
-        <NumberField label="Celkem z účtenky" unit="Kč" value={total} onChange={setTotal} />
+        <NumberField label="Na účtence je" unit="Kč" value={total} onChange={setTotal} />
       </div>
-      <p className="text-sm">
-        Součet {czk(sum)}{unpriced ? ` + ${unpriced} bez ceny` : ""}
-        {total !== undefined && Math.abs(total - sum) >= 1 ? <span className="font-medium text-warn"> · proti účtence {total > sum ? "chybí" : "přebývá"} {czk(Math.abs(total - sum))}</span> : null}
-      </p>
-      <ul className="flex flex-col gap-3">
-        {lines.map((l, i) => {
-          const item = app.item(l.ref);
-          if (!item) return null;
-          const usual = l.price && l.g ? suspicious({ czk: l.price, g: l.g }, pricesOf(l.ref, app.state.price, app.state.product), app.now) : undefined;
-          return (
-            <li key={l.ref} className="flex flex-col gap-3 rounded-2xl bg-card p-3">
-              <div className="flex items-center gap-3">
-                <Picture item={item} />
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{item.name}</p>
-                  <p className="text-sm text-muted">{isText(l) ? "Jen ze seznamu, do lednice nejde." : l.g ? `${l.count} × ${amountOf(item, l.g)}` : "Doplň množství"}</p>
-                </div>
-                <button type="button" onClick={() => setLines(lines.filter((_, j) => j !== i))} className="min-h-11 px-2 text-sm underline">Vynechat</button>
-              </div>
-              {isText(l) ? null : (
-                <>
-                  <div className="flex gap-3">
-                    <NumberField label="Množství" unit={item.flags.has("d") ? "ml" : "g"} value={l.g} onChange={(g) => update(i, { g })} />
-                    <NumberField label="Cena" unit="Kč" value={l.price} onChange={(price) => update(i, { price })} />
-                  </div>
-                  {usual ? <p className="text-sm font-medium text-warn">Obvykle {czk(usual)}, nesedí to?</p> : null}
-                  <div className="flex gap-3">
-                    <Field label="Kam">
-                      <select className="field bg-background" value={l.place} onChange={(e) => update(i, { place: e.target.value as Place })}>
-                        {PLACE_OPTIONS.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
-                      </select>
-                    </Field>
-                    {app.shared ? (
-                      <Field label="Čí">
-                        <select className="field bg-background" value={l.mine ? "mine" : "shared"} onChange={(e) => update(i, { mine: e.target.value === "mine" })}>
-                          <option value="shared">Společné</option>
-                          <option value="mine">Moje</option>
-                        </select>
-                      </Field>
-                    ) : null}
-                  </div>
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {off ? <p className="font-semibold text-warn">Proti účtence {off > 0 ? "chybí" : "přebývá"} {czk(Math.abs(off))}.</p> : null}
     </Sheet>
   );
 }
@@ -314,30 +333,31 @@ export function MealForm({ onClose }: { onClose: () => void }) {
       }),
       ...(keep && name.trim() ? [change("meal", newKey(), { name: name.trim(), parts: complete })] : []),
     ]);
+    thud();
     notify(`${name.trim() || "Jídlo"}: zapsáno.`, undo);
     onClose();
   };
   return (
     <Sheet
       title="Složit jídlo" onClose={onClose}
-      footer={<Button className="flex-1" disabled={!complete.length || complete.length < parts.length || (keep && !name.trim())} onClick={save}>Zapsat jako snědené</Button>}
+      footer={<Button className="flex-1" disabled={!complete.length || complete.length < parts.length || (keep && !name.trim())} onClick={save}>Zapsat snědené</Button>}
     >
       <Field label="Název"><input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Třeba oběd v menze" /></Field>
-      {parts.map((p, i) => {
-        const item = app.item(p.ref);
-        return item ? (
-          <div key={p.ref} className="flex items-end gap-3">
-            <Picture item={item} className="size-12 bg-card text-2xl" />
-            <NumberField label={item.name} unit={item.flags.has("d") ? "ml" : "g"} value={p.g} onChange={(g) => setParts(parts.map((x, j) => (j === i ? { ...x, g } : x)))} />
-            <button type="button" onClick={() => setParts(parts.filter((_, j) => j !== i))} className="min-h-12 text-sm underline">Pryč</button>
-          </div>
-        ) : null;
-      })}
-      <Button look="soft" onClick={() => setPicker(true)}>Přidat složku</Button>
-      <label className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="size-5 accent-accent" />
-        Uložit do Mých jídel
-      </label>
+      {parts.length ? (
+        <ul>
+          {parts.map((p) => {
+            const item = app.item(p.ref);
+            return item ? (
+              <AmountRow
+                key={p.ref} item={item} value={p.g} hint={item.unitG ? `1 ks = ${item.unitG} g` : undefined}
+                onChange={(g) => setParts(parts.map((x) => (x === p ? { ...x, g } : x)))} onRemove={() => setParts(parts.filter((x) => x !== p))}
+              />
+            ) : null;
+          })}
+        </ul>
+      ) : null}
+      <Button look="soft" onClick={() => setPicker(true)}>{parts.length ? "Přidat další" : "Přidat, co v tom bylo"}</Button>
+      <Switch label="Uložit do Mých jídel" hint="Příště ho zapíšeš jedním ťuknutím." checked={keep} onChange={setKeep} />
       {picker ? (
         <ItemPicker
           title="Co v tom bylo?" onClose={() => setPicker(false)}

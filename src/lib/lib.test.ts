@@ -1,8 +1,9 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { addDays, dayOf, mondayOf, startOf } from "@/lib/days";
 import { readCode } from "@/lib/ean";
 import { FOODS, foodById, guessFood, resolve, searchFoods, type Item } from "@/lib/foods";
-import { formatAmount, packsOf, take, tilesOf, usable, wasted } from "@/lib/fridge";
+import { daysLeft, formatAmount, freshness, packsOf, take, tilesOf, usable, wasted } from "@/lib/fridge";
 import { foodRef, productRef, type Change, type Eat, type Health, type Kinds, type Move, type Price, type Product, type Stock } from "@/lib/model";
 import { bodyModel, eatRecord, lossBlocked, STOCK_NUTRIENTS, targetsFor, weekBudget, weekWatch, type Diary } from "@/lib/nutrition";
 import { labelProblem, parseProduct } from "@/lib/off";
@@ -38,6 +39,11 @@ describe("kódy", () => {
 });
 
 describe("potraviny", () => {
+  it("má ke každé potravině kresbu", () => {
+    const drawings = [...FOODS.map((f) => f.id), "jidlo", "neznamy", "doplnky"];
+    expect(drawings.filter((id) => !existsSync(`public/food/${id}.svg`))).toEqual([]);
+  });
+
   it("v přibalených datech sedí energie a jsou vyplněné základní živiny", () => {
     for (const f of FOODS) {
       for (const k of ["kcal", "protein", "carbs", "fat", "salt", "water"] as const) expect(f.n[k], `${f.id} ${k}`).toBeDefined();
@@ -73,6 +79,15 @@ describe("Open Food Facts", () => {
 });
 
 describe("lednice", () => {
+  it("píše na cenovku, kolik zbývá, a barví jen poslední tři dny", () => {
+    const now = new Date(2026, 11, 16, 12).getTime();
+    const label = (days: number) => daysLeft(addDays("2026-12-16", days), now);
+    expect([-1, 0, 1, 2, 5, 60, 90].map(label)).toEqual(["prošlé", "dnes", "zítra", "2 dny", "5 dní", "60 dní", "3 měs."]);
+    expect(freshness("2026-12-16", now)?.tone).toBe("danger");
+    expect(freshness("2026-12-19", now)?.tone).toBe("warn");
+    expect(freshness("2026-12-20", now)).toBeUndefined();
+  });
+
   const stock: Record<string, Stock> = {
     a: { food: "sunka", g: 100, place: "lednice", owner: null, by: "u", at: at(2), expires: "2026-12-25", paid: 40 },
     b: { food: "sunka", g: 100, place: "lednice", owner: null, by: "u", at: at(1), expires: "2026-12-18" },

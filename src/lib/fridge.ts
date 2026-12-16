@@ -91,13 +91,20 @@ export interface Freshness {
   tone: "danger" | "warn";
 }
 
+/** Kolik zbývá, krátce na cenovku. */
+export function daysLeft(expires: string, now = Date.now()): string {
+  const days = daysBetween(today(now), expires);
+  if (days < 0) return "prošlé";
+  if (days < 2) return days ? "zítra" : "dnes";
+  if (days < 5) return `${days} dny`;
+  return days <= 60 ? `${days} dní` : `${Math.round(days / 30)} měs.`;
+}
+
+/** Jen to, co končí do tří dnů. */
 export function freshness(expires: string | undefined, now = Date.now()): Freshness | undefined {
   if (!expires) return undefined;
   const days = daysBetween(today(now), expires);
-  if (days < 0) return { label: "prošlé", tone: "danger" };
-  if (days === 0) return { label: "dnes", tone: "danger" };
-  if (days === 1) return { label: "zítra", tone: "warn" };
-  return days <= 3 ? { label: `${days} dny`, tone: "warn" } : undefined;
+  return days > 3 ? undefined : { label: daysLeft(expires, now), tone: days < 1 ? "danger" : "warn" };
 }
 
 /** Na 500 g vloček se počítá na gramy, na vejce po kusech, na načaté balení zlomkem. */

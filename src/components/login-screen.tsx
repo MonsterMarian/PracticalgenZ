@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Picture } from "@/components/shelf";
+import { Button, Field } from "@/components/ui";
 import { authenticate, PASSWORD_MIN } from "@/lib/account";
 
-const INPUT = "h-12 w-full rounded-xl border bg-card px-4 text-base";
+const SHELF = ["mleko", "vejce", "banan", "chleb", "eidam"];
 
 export function LoginScreen() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -21,63 +23,38 @@ export function LoginScreen() {
   };
 
   return (
-    <main className="page flex min-h-dvh flex-col justify-center gap-8">
-      <div>
-        <h1 className="text-4xl font-bold tracking-tight">Practic GenZ</h1>
-        <p className="mt-3 text-lg text-muted">Co máš doma, co z toho uvařit a co dokoupit.</p>
+    <main className="mx-auto flex min-h-dvh w-full max-w-[40rem] flex-col">
+      <div className="bg-accent px-5 pt-[calc(2.25rem+var(--safe-top))] text-accent-foreground">
+        <h1 className="display text-[clamp(3.5rem,19vw,6rem)] font-black leading-[0.82]">Practic<br />GenZ</h1>
+        <p className="mt-4 max-w-72 text-lg font-medium leading-snug">Co máš doma, co z toho uvařit a co dokoupit.</p>
+        <ul aria-hidden className="-mx-2 mt-6 flex items-end justify-between">
+          {SHELF.map((icon) => <li key={icon}><Picture item={{ name: icon, icon }} className="size-[clamp(3.5rem,18vw,6rem)]" /></li>)}
+        </ul>
+        <div className="-mx-5 h-3 bg-accent-foreground" />
       </div>
 
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          E-mail
-          <input name="email" type="email" autoComplete="email" autoCapitalize="none" required className={INPUT} />
-        </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Heslo
-          <input
-            name="password"
-            type="password"
-            autoComplete={signup ? "new-password" : "current-password"}
-            minLength={PASSWORD_MIN}
-            required
-            className={INPUT}
-          />
-        </label>
-        {signup ? (
-          <>
-            <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input type="checkbox" required className="size-5 accent-accent" />
-              Je mi 15 nebo víc
-            </label>
-            <p className="text-sm text-muted">Heslo si dobře ulož. Zapomenuté si sám ani sama neobnovíš, e-maily neposíláme.</p>
-          </>
-        ) : null}
-        {error ? (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        ) : null}
-        <button
-          type="submit"
-          disabled={busy}
-          className="h-12 rounded-xl bg-accent font-semibold text-accent-foreground disabled:opacity-60"
-        >
-          {busy ? "Moment…" : signup ? "Založit účet" : "Přihlásit se"}
-        </button>
-      </form>
-
-      <div className="text-sm text-muted">
-        <p>Máš MicroWins nebo BetterNotes? Platí stejný účet.</p>
-        <button
-          type="button"
+      <div className="flex flex-col gap-5 px-5 pb-[calc(2rem+var(--safe-bottom))] pt-7">
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <Field label="E-mail"><input name="email" type="email" autoComplete="email" autoCapitalize="none" required className="field" /></Field>
+          <Field label="Heslo" hint={signup ? "Dobře si ho ulož. Zapomenuté heslo neobnovíme, e-maily neposíláme." : undefined}>
+            <input name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} minLength={PASSWORD_MIN} required className="field" />
+          </Field>
+          {signup ? (
+            <label className="flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" required className="tick" /> Je mi 15 nebo víc</label>
+          ) : null}
+          {error ? <p key={error} role="alert" className="shake font-semibold text-danger">{error}</p> : null}
+          <Button type="submit" busy={busy}>{signup ? "Založit účet" : "Přihlásit se"}</Button>
+        </form>
+        <Button
+          look="soft"
           onClick={() => {
             setMode(signup ? "signin" : "signup");
             setError(null);
           }}
-          className="min-h-11 font-medium text-foreground underline underline-offset-4"
         >
           {signup ? "Už účet mám" : "Založit nový účet"}
-        </button>
+        </Button>
+        <p className="text-center text-[0.9375rem] text-muted">Máš MicroWins nebo BetterNotes? Platí stejný účet.</p>
       </div>
     </main>
   );

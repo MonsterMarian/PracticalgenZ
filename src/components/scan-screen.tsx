@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Minus, X } from "lucide-react";
 import { useApp } from "@/components/app-context";
 import { AddFlow, Checkout, type Bought } from "@/components/add-flow";
 import { TakeSheet } from "@/components/fridge-screen";
-import { amountOf, ItemPicker, ProductForm } from "@/components/item-parts";
-import { Button, Choice, Field, NumberField, Picture, Sheet } from "@/components/ui";
+import { amountOf, ItemHeader, ItemPicker, ProductForm } from "@/components/item-parts";
+import { Picture } from "@/components/shelf";
+import { Button, Field, IconButton, NumberField, Segments, Sheet, Toast } from "@/components/ui";
 import { readCode } from "@/lib/ean";
+import { tick } from "@/lib/feel";
 import { tilesOf } from "@/lib/fridge";
 import { change, productRef, type Ref } from "@/lib/model";
 import { lookup } from "@/lib/off";
@@ -18,11 +21,12 @@ type Step =
   | { kind: "add"; ref: Ref; g?: number }
   | { kind: "existing"; ref: Ref }
   | { kind: "pick"; weighed?: boolean }
+  | { kind: "type" }
   | { kind: "weight"; ref: Ref }
   | { kind: "create"; ean: string; offline: boolean }
   | { kind: "checkout" };
 
-export function ScanScreen() {
+export function ScanScreen({ onClose }: { onClose: () => void }) {
   const app = useApp();
   const [mode, setMode] = useState<Mode>("code");
   const [step, setStep] = useState<Step>();
@@ -30,7 +34,7 @@ export function ScanScreen() {
   const [busy, setBusy] = useState(false);
   const [bag, setBag] = useState<Bought[]>([]);
   const [denied, setDenied] = useState(false);
-  const [typed, setTyped] = useState("");
+  const camera = hasCamera() && !denied;
 
   const choose = (ref: Ref, g?: number) => {
     if (mode === "code") {
@@ -38,14 +42,15 @@ export function ScanScreen() {
       return;
     }
     setStep(undefined);
+    tick();
     setBag((old) => (old.some((b) => b.ref === ref && b.g === g)
       ? old.map((b) => (b.ref === ref && b.g === g ? { ...b, count: b.count + 1 } : b))
-      : [...old, { ref, count: 1, g }]));
+      : [{ ref, count: 1, g }, ...old]));
   };
 
-  const handle = async (raw: string) => {
-    if (busy || step) return;
+  const find = async (raw: string) => {
     setMessage("");
+    setStep(undefined);
     const code = readCode(raw);
     if (code.kind === "notFood") return setMessage("Tohle není potravina.");
     if (code.kind === "invalid") return setMessage("Kód nesedí, zkus to ještě jednou.");
@@ -64,9 +69,11 @@ export function ScanScreen() {
     }
   };
 
-  const onCode = useRef(handle);
+  const onCode = useRef(find);
   useEffect(() => {
-    onCode.current = handle;
+    onCode.current = async (code) => {
+      if (!busy && !step) await find(code);
+    };
   });
   useEffect(() => {
     if (!hasCamera()) return;
@@ -81,62 +88,70 @@ export function ScanScreen() {
 
   const tile = step?.kind === "existing" ? tilesOf(app.mine).find((t) => t.ref === step.ref) : undefined;
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-end pt-[var(--safe-top)]">
-      <div className="relative grid min-h-64 flex-1 place-items-center p-8">
-        {hasCamera() && !denied ? (
-          <div className="aspect-[3/2] w-full max-w-80 rounded-3xl border-4 border-white shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)]" />
-        ) : denied ? (
-          <div className="flex flex-col items-center gap-3 text-center">
-            <p>Bez kamery nejde číst čárové kódy. Appka obraz nikam neposílá ani neukládá.</p>
-            <Button onClick={() => void openCameraSettings()}>Otevřít nastavení</Button>
-          </div>
-        ) : (
-          <p className="text-center text-muted">Kamera běží jen v telefonu. Tady kód opiš.</p>
-        )}
-      </div>
-
-      <div className="relative z-1 flex flex-col gap-4 rounded-t-3xl bg-background px-5 pb-[calc(6.5rem+var(--safe-bottom))] pt-5">
-        <h1 className="sr-only">Skenovat</h1>
-        <Choice label="Režim" options={[["code", "Jedna věc"], ["unpack", "Vybalit nákup"]]} value={mode} onChange={setMode} />
-        <p role="status" className="min-h-6 text-sm text-muted">
-          {busy ? "Hledám výrobek…" : message || (mode === "code" ? "Namiř na čárový kód." : "Skenuj jednu věc za druhou. Stejný kód přidá další kus.")}
-        </p>
-
-        {mode === "unpack" && bag.length ? (
-          <ul className="flex max-h-48 flex-col gap-2 overflow-y-auto">
-            {bag.map((b, i) => {
-              const item = app.item(b.ref);
-              return item ? (
-                <li key={`${b.ref}|${b.g}`} className="flex items-center gap-3 rounded-xl bg-card p-2">
-                  <Picture item={item} className="size-11 text-2xl" />
-                  <span className="flex-1 font-medium">{item.name}{b.g ? `, ${amountOf(item, b.g)}` : ""} <span className="text-muted">{b.count}×</span></span>
-                  <button type="button" onClick={() => setBag(bag.filter((_, j) => j !== i))} className="min-h-11 px-2 text-sm underline">Pryč</button>
-                </li>
-              ) : null;
-            })}
-          </ul>
-        ) : null}
-
-        <div className="flex gap-3">
-          <Button look="soft" className="flex-1" onClick={() => setStep({ kind: "pick" })}>Bez kódu</Button>
-          {mode === "unpack" ? <Button className="flex-1" disabled={!bag.length} onClick={() => setStep({ kind: "checkout" })}>Hotovo</Button> : null}
+    <>
+      <main className={`night fixed inset-0 z-10 mx-auto flex max-w-[40rem] flex-col ${camera ? "" : "bg-background"}`}>
+        <header className="relative z-1 flex items-center gap-3 px-5 pb-3 pt-[calc(1rem+var(--safe-top))]">
+          <h1 className="display flex-1 text-4xl leading-none">Skenovat</h1>
+          <IconButton label="Zavřít skener" onClick={onClose}><X size={22} strokeWidth={2.5} /></IconButton>
+        </header>
+        <div className="relative z-1 px-5">
+          <Segments label="Režim" options={[["code", "Jedna věc"], ["unpack", "Vybalit nákup"]]} value={mode} onChange={setMode} />
         </div>
-        <form
-          className="flex items-end gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void handle(typed);
-            setTyped("");
-          }}
-        >
-          <Field label="Opsat kód"><input className="field" inputMode="numeric" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="859…" /></Field>
-          <Button type="submit" look="soft" disabled={!typed.trim() || busy}>Najít</Button>
-        </form>
-      </div>
 
+        <div className="relative grid min-h-48 flex-1 place-items-center overflow-hidden px-5 py-6">
+          {camera ? (
+            <div className="relative aspect-[3/2] w-full max-w-80 rounded-[1.75rem] shadow-[0_0_0_100vmax_rgb(8_14_12/0.62),inset_0_0_0_4px_#ffd02b]">
+              <span aria-hidden className="absolute inset-x-5 top-[calc(50%-2.75rem)] h-0.5 animate-[beam_1.8s_ease-in-out_infinite] bg-[#ff4b36]" />
+            </div>
+          ) : denied ? (
+            <div className="flex max-w-80 flex-col items-center gap-4 text-center">
+              <p>Bez kamery kódy nepřečtu. Obraz nikam neposílám ani neukládám.</p>
+              <Button onClick={() => void openCameraSettings()}>Povolit kameru</Button>
+            </div>
+          ) : (
+            <div className="w-full max-w-80"><CodeForm key={bag.reduce((s, b) => s + b.count, 0)} busy={busy} onFind={find} /></div>
+          )}
+        </div>
+
+        <div className="relative z-1 flex flex-col gap-4 pb-[calc(1.25rem+var(--safe-bottom))]">
+          <p role="status" className="min-h-6 px-5 text-center font-medium">
+            {busy ? "Hledám výrobek…" : message || (mode === "unpack" ? (bag.length ? "" : "Skenuj jednu věc za druhou.") : camera ? "Namiř na čárový kód." : "")}
+          </p>
+          {mode === "unpack" ? (
+            <div>
+              <ul className="flex h-30 items-end gap-3 overflow-x-auto px-5">
+                {bag.map((b) => {
+                  const item = app.item(b.ref);
+                  return item ? (
+                    <li key={`${b.ref}|${b.g}|${b.count}`} className="shrink-0 animate-[drop-in_0.5s_var(--snap)]">
+                      <button
+                        type="button" aria-label={`Ubrat ${item.name}`} className="press relative flex flex-col items-center"
+                        onClick={() => setBag(bag.flatMap((x) => (x !== b ? [x] : x.count > 1 ? [{ ...x, count: x.count - 1 }] : [])))}
+                      >
+                        <span className="absolute -right-1 top-0 z-1 grid size-6 place-items-center rounded-full bg-white text-[#14201c]"><Minus size={15} strokeWidth={3.5} aria-hidden /></span>
+                        <Picture item={item} className="size-24 text-4xl" />
+                        {b.count > 1 || b.g ? <span className="display absolute -bottom-1 rounded-[0.25rem] bg-accent px-1.5 py-0.5 text-lg leading-none text-accent-foreground">{b.g ? amountOf(item, b.g * b.count) : `${b.count}×`}</span> : null}
+                      </button>
+                    </li>
+                  ) : null;
+                })}
+              </ul>
+              <div className="belt h-9" />
+            </div>
+          ) : null}
+          <div className="flex gap-3 px-5">
+            <Button look="soft" className="flex-1 px-3" onClick={() => setStep({ kind: "pick" })}>Bez kódu</Button>
+            {camera || denied ? <Button look="soft" className="flex-1 px-3" onClick={() => setStep({ kind: "type" })}>Opsat kód</Button> : null}
+            {mode === "unpack" ? <Button className="flex-1 px-3" disabled={!bag.length} onClick={() => setStep({ kind: "checkout" })}>Vybaleno</Button> : null}
+          </div>
+        </div>
+        <Toast fresh />
+      </main>
+
+      {step?.kind === "type" ? <Sheet title="Opsat kód" onClose={() => setStep(undefined)}><CodeForm busy={busy} onFind={find} /></Sheet> : null}
       {step?.kind === "pick" ? (
         <ItemPicker
-          title={step.weighed ? "Zboží od pultu. Co to je?" : "Co to je?"} onClose={() => setStep(undefined)}
+          title={step.weighed ? "Od pultu. Co to je?" : "Co to je?"} onClose={() => setStep(undefined)}
           onPick={(ref) => (mode === "unpack" || step.weighed ? setStep({ kind: "weight", ref }) : choose(ref))}
         />
       ) : null}
@@ -157,7 +172,25 @@ export function ScanScreen() {
           }}
         />
       ) : null}
-    </main>
+    </>
+  );
+}
+
+function CodeForm({ busy, onFind }: { busy: boolean; onFind: (code: string) => Promise<void> }) {
+  const [code, setCode] = useState("");
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void onFind(code);
+      }}
+    >
+      <Field label="Číslo pod čárovým kódem">
+        <input className="field display h-18 text-center text-4xl tracking-wider" inputMode="numeric" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} placeholder="8594…" />
+      </Field>
+      <Button type="submit" busy={busy} disabled={!code.trim()}>Najít výrobek</Button>
+    </form>
   );
 }
 
@@ -167,7 +200,8 @@ function WeightSheet({ itemRef, onClose, onDone }: { itemRef: Ref; onClose: () =
   const [pieces, setPieces] = useState<number>();
   if (!item) return null;
   return (
-    <Sheet title={item.name} onClose={onClose} footer={<Button className="flex-1" disabled={!g} onClick={() => g && onDone(g)}>Přidat</Button>}>
+    <Sheet title={item.name} bare onClose={onClose} footer={<Button className="flex-1" disabled={!g} onClick={() => g && onDone(g)}>Přidat do nákupu</Button>}>
+      <ItemHeader item={item} note="Váhu najdeš na etiketě nebo účtence." />
       <div className="flex gap-3">
         {item.unitG ? (
           <NumberField
@@ -178,7 +212,7 @@ function WeightSheet({ itemRef, onClose, onDone }: { itemRef: Ref; onClose: () =
             }}
           />
         ) : null}
-        <NumberField label="Váha" unit={item.flags.has("d") ? "ml" : "g"} value={g} onChange={setG} hint="U zboží od pultu je na etiketě." />
+        <NumberField label="Váha" unit={item.flags.has("d") ? "ml" : "g"} value={g} onChange={setG} />
       </div>
     </Sheet>
   );

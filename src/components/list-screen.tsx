@@ -1,18 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MoreVertical, Pin, Plus, ShoppingBasket } from "lucide-react";
+import { Check, MoreHorizontal, Plus } from "lucide-react";
 import { Checkout, type Bought } from "@/components/add-flow";
 import { addToList, saveHouse, useApp, type AppData } from "@/components/app-context";
-import { amountOf, ItemDetail, SearchBox } from "@/components/item-parts";
-import { Button, Choice, Field, notify, NumberField, Picture, QualityDot, Sheet, Stepper } from "@/components/ui";
-import { normalize, pricesOf, searchFoods, type Item } from "@/lib/foods";
+import { Rest } from "@/components/fridge-screen";
+import { amountOf, FoodGrid, ItemDetail, ItemHeader, PictureGrid, SearchBox } from "@/components/item-parts";
+import { Picture, Price, Sticker } from "@/components/shelf";
+import { Button, Choice, Field, IconButton, notify, NumberField, Sheet, Stepper } from "@/components/ui";
+import { tick, useGlide } from "@/lib/feel";
+import { pricesOf, searchFoods, type Item } from "@/lib/foods";
 import { change, DEPTS, foodRef, productRef, type Ref, type ShopItem } from "@/lib/model";
-import { czk, quote } from "@/lib/prices";
+import { quote } from "@/lib/prices";
 import { quality } from "@/lib/quality";
 import { commit, watchClosely } from "@/lib/store";
 
-/** Stejná věc od víc lidí je jedna dlaždice. */
+/** Stejná věc od víc lidí je jedna věc na polici. */
 interface Entry {
   ref: Ref;
   item: Item;
@@ -20,6 +23,8 @@ interface Entry {
   qty: number;
   g?: number;
   bought: boolean;
+  cost?: number;
+  sale: boolean;
 }
 
 const HALF_DAY = 12 * 3_600_000;
@@ -31,10 +36,11 @@ function entriesOf(app: AppData): Entry[] {
     const item = app.item(ref);
     if (!item) return [];
     const grams = rows.flatMap(([, r]) => r.g ?? []);
-    return [{
-      ref, item, rows, qty: rows.reduce((s, [, r]) => s + r.qty, 0),
-      g: grams.length ? grams.reduce((a, b) => a + b, 0) : undefined, bought: rows.every(([, r]) => r.bought),
-    }];
+    const qty = rows.reduce((s, [, r]) => s + r.qty, 0);
+    const g = grams.length ? grams.reduce((a, b) => a + b, 0) : undefined;
+    const price = quote(pricesOf(ref, app.state.price, app.state.product), app.settings.shop, app.now);
+    const weight = g ?? (item.packG ?? item.unitG ?? 0) * qty;
+    return [{ ref, item, rows, qty, g, bought: rows.every(([, r]) => r.bought), cost: price && weight ? price.perG * weight : undefined, sale: Boolean(price?.sale) }];
   });
 }
 
@@ -45,71 +51,79 @@ export function ListScreen() {
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<Ref>();
   const [checkout, setCheckout] = useState<Bought[]>();
+  const glide = useGlide<HTMLDivElement>();
   useEffect(watchClosely, []);
 
   const entries = entriesOf(app);
-  const todo = entries.filter((e) => !e.bought);
+  const todo = DEPTS.flatMap((dept) => entries.filter((e) => !e.bought && e.item.dept === dept));
   const bought = entries.filter((e) => e.bought);
   const toggle = (e: Entry) => {
     const at = e.bought ? undefined : new Date().toISOString();
+    tick();
     commit(e.rows.map(([key, row]) => change("shop", key, { ...row, bought: at })));
   };
 
-  const costs = entries.map((e) => {
-    const q = quote(pricesOf(e.ref, app.state.price, app.state.product), app.settings.shop, app.now);
-    const g = e.g ?? (e.item.packG ?? e.item.unitG ?? 0) * e.qty;
-    return q && g ? q.perG * g : undefined;
-  });
-  const unpriced = costs.filter((c) => c === undefined).length;
-  const total = costs.reduce<number>((s, c) => s + (c ?? 0), 0);
+  const sum = (list: Entry[]) => list.reduce((s, e) => s + (e.cost ?? 0), 0);
+  const unpriced = entries.filter((e) => e.cost === undefined).length;
   const forgotten = bought.some((e) => e.rows.some(([, r]) => r.bought && app.now - Date.parse(r.bought) > HALF_DAY));
   const finish = () => setCheckout(bought.map((e) => ({ ref: e.ref, count: e.qty, g: e.g, mine: e.rows.length === 1 ? e.rows[0][1].mine : undefined })));
   const current = entries.find((e) => e.ref === open);
+  const goods = (e: Entry) => <Goods entry={e} onToggle={() => toggle(e)} onOpen={() => setOpen(e.ref)} />;
 
   return (
-    <main className="page flex flex-col gap-5">
-      <header className="flex items-center justify-between gap-3">
+    <main className="page flex flex-col gap-6">
+      <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Nákup</h1>
+          <h1 className="display text-5xl leading-none">Nákup</h1>
           {entries.length ? (
-            <p className="text-sm text-muted">
-              {unpriced === entries.length ? "Ceny zatím nemáme" : `~ ${czk(total)}${unpriced ? ` + ${unpriced} bez ceny` : ""}`}
+            <p className="mt-2 flex items-end gap-2 text-[0.9375rem] text-muted">
+              {unpriced === entries.length ? "Ceny zatím neznám" : <><Price value={sum(entries)} className="text-3xl text-foreground" /> {unpriced ? `a ${unpriced} bez ceny` : "odhadem"}</>}
             </p>
           ) : null}
         </div>
-        <Button onClick={() => setAdding(true)}><Plus size={20} /> Přidat</Button>
+        <button type="button" onClick={() => setAdding(true)} className="press flex h-12 items-center gap-1.5 rounded-2xl bg-foreground pl-3.5 pr-4.5 font-bold text-background"><Plus size={22} strokeWidth={2.75} /> Přidat</button>
       </header>
 
       {forgotten ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border p-4">
-          <p className="flex-1 text-sm">V košíku máš věci z dřívějška. Dát koupené domů?</p>
-          <Button onClick={finish}>Dát domů</Button>
+        <div className="card flex flex-wrap items-center gap-3 p-4">
+          <p className="min-w-40 flex-1 font-medium leading-snug">V košíku máš věci z dřívějška. Jsou už doma?</p>
+          <Button look="soft" onClick={finish}>Dát je domů</Button>
         </div>
       ) : null}
 
-      {DEPTS.map((dept) => {
-        const inDept = todo.filter((e) => e.item.dept === dept);
-        return inDept.length ? (
-          <section key={dept}>
-            <h2 className="mb-2 font-semibold">{dept}</h2>
-            <Grid entries={inDept} onToggle={toggle} onOpen={setOpen} />
+      <div ref={glide} className="relative flex flex-col gap-7">
+        {todo.length ? (
+          <ul className="shelf aisles">
+            {todo.map((e, i) => (
+              <li key={e.ref}>{e.item.dept === todo[i - 1]?.item.dept ? null : <span className="aisle display">{e.item.dept}</span>}{goods(e)}</li>
+            ))}
+            <Rest count={todo.length} />
+          </ul>
+        ) : null}
+        {bought.length ? (
+          <section>
+            <h2 className="display text-3xl leading-none">V košíku</h2>
+            <ul className="shelf">{bought.map((e) => <li key={e.ref}>{goods(e)}</li>)}<Rest count={bought.length} /></ul>
           </section>
-        ) : null;
-      })}
+        ) : null}
+      </div>
 
       {entries.length ? null : (
-        <div className="flex flex-col items-center gap-4 py-16 text-center">
-          <ShoppingBasket size={56} className="text-muted" strokeWidth={1.2} />
-          <p className="max-w-72 text-muted">Seznam je prázdný. Přidej, co dochází, a v obchodě to najdeš podle obrázku.</p>
+        <div className="flex flex-col gap-6">
+          <ul aria-hidden className="shelf">{[0, 1, 2].map((i) => <li key={i}><span className="shelf-item"><span className="shelf-wall" /><span className="tag min-h-16 opacity-60" /></span></li>)}</ul>
+          <div className="flex flex-col gap-2">
+            <h2 className="display text-4xl leading-none">Regály jsou prázdné</h2>
+            <p className="text-muted">Přidej, co dochází. V obchodě to najdeš podle obrázku a podle oddělení.</p>
+          </div>
+          <Button onClick={() => setAdding(true)}>Přidat první věc</Button>
         </div>
       )}
 
       {bought.length ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="font-semibold">V košíku</h2>
-          <div className="opacity-50"><Grid entries={bought} onToggle={toggle} onOpen={setOpen} /></div>
+        <div className="dock flex animate-[rise_0.4s_var(--spring)] items-center gap-3 rounded-[1.25rem] bg-foreground p-2 pl-5 text-background shadow-[0_10px_24px_rgb(10_30_24/0.3)]">
+          <span className="flex-1 leading-tight">{sum(bought) ? <Price value={sum(bought)} className="text-4xl" /> : <span className="display text-3xl leading-none">{bought.length} ks</span>}</span>
           <Button onClick={finish}>Hotovo s nákupem</Button>
-        </section>
+        </div>
       ) : null}
 
       {adding ? <AddSheet onClose={() => setAdding(false)} /> : null}
@@ -119,37 +133,37 @@ export function ListScreen() {
   );
 }
 
-function Grid({ entries, onToggle, onOpen }: { entries: Entry[]; onToggle: (e: Entry) => void; onOpen: (r: Ref) => void }) {
+/** Ťuknutí na věc ji dá do košíku, tři tečky otevřou podrobnosti. */
+function Goods({ entry: e, onToggle, onOpen }: { entry: Entry; onToggle: () => void; onOpen: () => void }) {
   const app = useApp();
+  const home = app.mine.filter((p) => p.item.ref === e.ref).reduce((s, p) => s + p.left, 0);
+  const q = e.item.product && !app.settings.hideQuality ? quality(e.item) : undefined;
+  const notes = [amountText(e), home ? `doma ${amountOf(e.item, home)}` : "", e.rows.find(([, r]) => r.note)?.[1].note].filter(Boolean);
   return (
-    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-      {entries.map((e) => {
-        const home = app.mine.filter((p) => p.item.ref === e.ref).reduce((s, p) => s + p.left, 0);
-        return (
-          <li key={e.ref} className="relative">
-            <button
-              type="button" aria-pressed={e.bought} onClick={() => onToggle(e)}
-              className="flex h-full min-h-36 w-full flex-col items-center gap-1.5 rounded-2xl bg-card p-2 pt-3 text-center"
-            >
-              <Picture item={e.item} className="size-18 bg-background text-4xl" />
-              <span className="line-clamp-2 text-sm font-medium leading-tight">{e.item.name}</span>
-              <span className="text-xs text-muted">{[amountText(e), home ? `doma ${amountOf(e.item, home)}` : "", e.rows.find(([, r]) => r.note)?.[1].note].filter(Boolean).join(" · ")}</span>
-              {app.shared ? (
-                <span className="flex gap-1">
-                  {e.rows.map(([key, r]) => (
-                    <span key={key} role="img" aria-label={app.nick(r.by)} className="size-2.5 rounded-full" style={{ background: app.state.members.find((m) => m.id === r.by)?.color }} />
-                  ))}
-                </span>
-              ) : null}
-            </button>
-            {e.item.product && !app.settings.hideQuality ? <span className="absolute left-3 top-3"><QualityDot quality={quality(e.item)} /></span> : null}
-            <button type="button" aria-label={`Upravit ${e.item.name}`} onClick={() => onOpen(e.ref)} className="absolute right-0 top-0 grid size-11 place-items-center text-muted">
-              <MoreVertical size={18} />
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+    <div data-glide={e.ref} className="relative flex w-full">
+      <button type="button" aria-pressed={e.bought} onClick={onToggle} className="shelf-item">
+        <span className="shelf-wall">
+          <Picture item={e.item} className={`size-23 text-4xl ${e.bought ? "opacity-45" : ""}`} />
+          {q && !e.bought ? <span className="absolute bottom-[4.25rem] left-1.5"><Sticker quality={q} className="text-base" /></span> : null}
+          {e.bought ? <span className="stamp absolute bottom-6 grid size-12 -rotate-6 place-items-center rounded-full bg-[#178048] text-white [animation-delay:0s]"><Check size={28} strokeWidth={3.5} aria-hidden /></span> : null}
+        </span>
+        <span className="tag" data-tone={e.sale && !e.bought ? "warn" : undefined}>
+          <span className={`display line-clamp-2 min-h-[2em] text-lg leading-none ${e.bought ? "opacity-60" : ""}`}>{e.item.name}</span>
+          {notes.length ? <span className="tag-note line-clamp-2">{notes.join(", ")}</span> : null}
+          <span className="mt-auto flex items-end justify-between gap-1 pt-0.5">
+            {e.cost ? <Price value={e.cost} className="text-[1.625rem]" /> : <span />}
+            {app.shared ? (
+              <span className="flex gap-0.5">
+                {e.rows.map(([key, r]) => (
+                  <span key={key} role="img" aria-label={app.nick(r.by)} className="size-3 rounded-[0.2rem]" style={{ background: app.state.members.find((m) => m.id === r.by)?.color }} />
+                ))}
+              </span>
+            ) : null}
+          </span>
+        </span>
+      </button>
+      <IconButton label={`Upravit ${e.item.name}`} onClick={onOpen} className="absolute right-0 top-[calc(var(--wall,6.5rem)-6.5rem)] text-muted"><MoreHorizontal size={22} strokeWidth={2.5} /></IconButton>
+    </div>
   );
 }
 
@@ -162,6 +176,7 @@ function EntrySheet({ entry, onClose }: { entry: Entry; onClose: () => void }) {
   const [note, setNote] = useState(row.note ?? "");
   const [mine, setMine] = useState(row.mine ?? (app.shared && app.house.own === "mine"));
   const [detail, setDetail] = useState(false);
+  const text = entry.ref.startsWith("t:");
   const pinned = app.house.pinned.includes(entry.ref);
   const save = () => {
     commit([change("shop", key, { ...row, qty, g, note: note.trim() || undefined, mine })]);
@@ -169,7 +184,7 @@ function EntrySheet({ entry, onClose }: { entry: Entry; onClose: () => void }) {
   };
   return (
     <Sheet
-      title={entry.item.name} onClose={onClose}
+      title={entry.item.name} bare onClose={onClose}
       footer={
         <>
           <Button
@@ -185,20 +200,18 @@ function EntrySheet({ entry, onClose }: { entry: Entry; onClose: () => void }) {
         </>
       }
     >
+      <ItemHeader item={entry.item} price={entry.cost} onDetail={text ? undefined : () => setDetail(true)} />
       <Stepper label={entry.rows.length > 1 ? "Kolik chci já" : "Počet"} value={qty} onChange={setQty} />
-      {entry.ref.startsWith("t:") ? null : <NumberField label="Nebo množství" unit={entry.item.flags.has("d") ? "ml" : "g"} value={g} onChange={setG} />}
+      {text ? null : <NumberField label="Nebo množství" unit={entry.item.flags.has("d") ? "ml" : "g"} value={g} onChange={setG} />}
       <Field label="Poznámka"><input className="field" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Třeba jen v akci" /></Field>
       {app.shared ? <Choice label="Čí to bude" options={[["shared", "Společné"], ["mine", "Moje"]]} value={mine ? "mine" : "shared"} onChange={(v) => setMine(v === "mine")} /> : null}
-      {entry.ref.startsWith("t:") ? null : (
-        <div className="flex gap-3">
-          <Button look="soft" className="flex-1" onClick={() => setDetail(true)}>Ceny a hodnocení</Button>
-          <Button
-            look="soft" aria-pressed={pinned}
-            onClick={() => void saveHouse(app, { pinned: pinned ? app.house.pinned.filter((r) => r !== entry.ref) : [...app.house.pinned, entry.ref] })}
-          >
-            <Pin size={18} /> {pinned ? "Odepnout" : "Připnout"}
-          </Button>
-        </div>
+      {text ? null : (
+        <Button
+          look="soft" aria-pressed={pinned}
+          onClick={() => void saveHouse(app, { pinned: pinned ? app.house.pinned.filter((r) => r !== entry.ref) : [...app.house.pinned, entry.ref] })}
+        >
+          {pinned ? "Nenabízet mezi častými" : "Nabízet mezi častými"}
+        </Button>
       )}
       {detail ? <ItemDetail itemRef={entry.ref} onClose={() => setDetail(false)} /> : null}
     </Sheet>
@@ -207,7 +220,7 @@ function EntrySheet({ entry, onClose }: { entry: Entry; onClose: () => void }) {
 
 const OFTEN_DAYS = 60;
 
-function oftenBought(app: AppData): Ref[] {
+function oftenBought(app: AppData): Item[] {
   const since = new Date(app.now - OFTEN_DAYS * 86_400_000).toISOString();
   const counts = new Map<Ref, number>();
   for (const s of Object.values(app.state.stock)) {
@@ -216,23 +229,27 @@ function oftenBought(app: AppData): Ref[] {
     counts.set(ref, (counts.get(ref) ?? 0) + 1);
   }
   const top = [...counts].sort((a, b) => b[1] - a[1]).map(([ref]) => ref);
-  return [...new Set([...app.house.pinned, ...top])].slice(0, 20);
+  return [...new Set([...app.house.pinned, ...top])].slice(0, 12).flatMap((ref) => app.item(ref) ?? []);
 }
 
 function AddSheet({ onClose }: { onClose: () => void }) {
   const app = useApp();
   const [query, setQuery] = useState("");
-  const words = normalize(query);
-  const known = words
-    ? Object.entries(app.state.product).filter(([, p]) => !p.dish && normalize(`${p.name} ${p.brand ?? ""}`).includes(words)).map(([k]) => productRef(k))
-    : [];
-  const refs = [...known, ...searchFoods(query).map((f) => foodRef(f.id))];
+  const known = query ? Object.entries(app.state.product).filter(([, p]) => !p.dish).map(([k]) => productRef(k)) : [];
   const often = query ? [] : oftenBought(app);
-  const add = (ref: Ref) => commit([addToList(app, ref)]);
+  const add = (ref: Ref) => {
+    tick();
+    commit([addToList(app, ref)]);
+  };
+  const badge = (ref: Ref) => {
+    const row = app.state.shop[`${ref}|${app.uid}`];
+    return row && !row.bought ? `${row.qty}×` : null;
+  };
   return (
-    <Sheet title="Přidat na seznam" onClose={onClose} footer={<Button className="flex-1" onClick={onClose}>Hotovo</Button>}>
-      <SearchBox value={query} onChange={setQuery} placeholder="Co dochází?" />
-      {often.length ? <section><h3 className="mb-2 font-semibold">Často kupuju</h3><AddGrid refs={often} onAdd={add} /></section> : null}
+    <Sheet title="Co dochází?" onClose={onClose} footer={<Button className="flex-1" onClick={onClose}>Hotovo</Button>}>
+      <SearchBox value={query} onChange={setQuery} placeholder="Třeba mléko nebo prací gel" />
+      {often.length ? <section><h3 className="display mb-3 text-2xl leading-none">Často kupuješ</h3><PictureGrid items={often} onPick={add} badge={badge} /></section> : null}
+      <FoodGrid query={query} refs={[...known, ...searchFoods(query).map((f) => foodRef(f.id))]} onPick={add} badge={badge} />
       {query.trim() ? (
         <Button
           look="soft"
@@ -244,32 +261,6 @@ function AddSheet({ onClose }: { onClose: () => void }) {
           Přidat „{query.trim()}“ jako text
         </Button>
       ) : null}
-      <AddGrid refs={refs} onAdd={add} />
     </Sheet>
-  );
-}
-
-function AddGrid({ refs, onAdd }: { refs: Ref[]; onAdd: (r: Ref) => void }) {
-  const app = useApp();
-  return (
-    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-      {refs.map((ref) => {
-        const item = app.item(ref);
-        const row = app.state.shop[`${ref}|${app.uid}`];
-        const count = row && !row.bought ? row.qty : 0;
-        return item ? (
-          <li key={ref}>
-            <button
-              type="button" onClick={() => onAdd(ref)}
-              className={`relative flex h-full w-full flex-col items-center gap-2 rounded-2xl border-2 bg-card p-2 text-center text-sm ${count ? "border-accent" : "border-transparent"}`}
-            >
-              <Picture item={item} />
-              {item.name}
-              {count ? <span className="absolute right-2 top-2 grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-xs font-bold leading-6 text-accent-foreground">{count}×</span> : null}
-            </button>
-          </li>
-        ) : null;
-      })}
-    </ul>
   );
 }

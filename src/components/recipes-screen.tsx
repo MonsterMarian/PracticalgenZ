@@ -1,22 +1,27 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, SlidersHorizontal } from "lucide-react";
 import { addToList, newsChange, useApp } from "@/components/app-context";
 import { amountOf, EatPreview, ItemPicker, NutritionTable, QualityDetail, Warnings } from "@/components/item-parts";
-import { Button, Choice, Field, notify, NumberField, Picture, QualityBadge, Section, Sheet, Stepper, Toggles } from "@/components/ui";
+import { Picture, Price, Sticker } from "@/components/shelf";
+import { AmountRow, Button, Choice, Field, IconButton, notify, NumberField, Section, Segments, Sheet, Stepper, Toggles } from "@/components/ui";
+import { thud } from "@/lib/feel";
 import { freshness } from "@/lib/fridge";
 import {
   change, EQUIPMENT, foodRef, MEALS, newKey, productRef, type Change, type Equipment, type MealType, type Recipe,
 } from "@/lib/model";
 import { eatRecord, STOCK_NUTRIENTS, STOCKS, weakest, type StockNutrient } from "@/lib/nutrition";
-import { czk } from "@/lib/prices";
 import { RECIPE_BOOK } from "@/lib/recipe-book";
 import { byUsefulness, cook, dietConflict, matchRecipe, type Cost, type Matched, type Need } from "@/lib/recipes";
 import { commit } from "@/lib/store";
 
-const GROUPS = ["Mám všechno", "Chybí jedna nebo dvě věci", "Ostatní"];
-const price = (c: Cost) => (c.rough ? (c.czk ? `~ ${czk(c.czk)}` : undefined) : czk(c.czk));
+const GROUPS = ["Uvaříš hned", "Chybí jedna nebo dvě věci", "Chce to nákup"];
+
+function CostPrice({ cost, className }: { cost: Cost; className?: string }) {
+  if (cost.rough && !cost.czk) return <span className="tag-note">cenu neznám</span>;
+  return <span className="inline-flex items-end gap-1">{cost.rough ? <span className="text-sm leading-none">asi</span> : null}<Price value={cost.czk} className={className} /></span>;
+}
 
 export function RecipesScreen({ fill, onFill }: { fill?: StockNutrient; onFill: (n: StockNutrient | undefined) => void }) {
   const app = useApp();
@@ -25,6 +30,7 @@ export function RecipesScreen({ fill, onFill }: { fill?: StockNutrient; onFill: 
   const [limit, setLimit] = useState<number>();
   const [limitKind, setLimitKind] = useState<"buy" | "portion">("buy");
   const [everything, setEverything] = useState(false);
+  const [filters, setFilters] = useState(false);
   const [open, setOpen] = useState<string>();
   const [create, setCreate] = useState(false);
 
@@ -47,71 +53,119 @@ export function RecipesScreen({ fill, onFill }: { fill?: StockNutrient; onFill: 
       return limit === undefined || cost.rough || cost.czk <= limit;
     })
     .sort(fill ? (a, b) => (b.n[fill] ?? 0) - (a.n[fill] ?? 0) : byUsefulness);
+  const [first, ...others] = list;
+  const active = [minutes, limit, everything].filter(Boolean).length;
   const current = open ? book[open] : undefined;
-
-  const card = (m: Matched) => {
-    const ends = m.needs.find((x) => !x.staple && x.packs.some((p) => freshness(p.expires, app.now)));
-    return (
-      <li key={m.id}>
-        <button type="button" onClick={() => setOpen(m.id)} className="flex w-full items-center gap-4 rounded-2xl bg-card p-3 text-left">
-          <span aria-hidden className="grid size-16 shrink-0 grid-cols-2 place-items-center rounded-xl bg-background text-xl">
-            {m.needs.filter((x) => !x.staple).slice(0, 4).map((x) => <span key={x.food}>{x.item.icon}</span>)}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{m.recipe.name}</span>
-            <span className="block text-sm text-muted">{m.recipe.minutes} min{price(m.portionCost) ? ` · porce ${price(m.portionCost)}` : ""}</span>
-            <span className="block text-sm">
-              {fill ? `${STOCKS[fill].name}: ${Math.round(((m.n[fill] ?? 0) / app.targets.daily[fill]) * 100)} % dne v porci`
-                : m.missing.length ? `Dokoupit ${m.missing.slice(0, 2).map((x) => x.item.name.toLowerCase()).join(", ")}${m.missing.length > 2 ? ` +${m.missing.length - 2}` : ""}${price(m.toBuy) ? `: ${price(m.toBuy)}` : ""}`
-                  : ends ? <span className="font-medium text-warn">Spotřebuje, co končí: {ends.item.name.toLowerCase()}</span>
-                    : <span className="text-good">Můžeš vařit hned</span>}
-            </span>
-          </span>
-        </button>
-      </li>
-    );
-  };
+  const row = (m: Matched) => <li key={m.id}><RecipeRow matched={m} fill={fill} onClick={() => setOpen(m.id)} /></li>;
 
   return (
-    <main className="page flex flex-col gap-4">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Recepty</h1>
-        <Button look="soft" onClick={() => setCreate(true)}><Plus size={20} /> Vlastní</Button>
+    <main className="page flex flex-col gap-6">
+      <header className="flex items-center gap-2">
+        <h1 className="display flex-1 text-5xl leading-none">Recepty</h1>
+        <IconButton label="Přidat vlastní recept" onClick={() => setCreate(true)}><Plus size={23} strokeWidth={2.75} /></IconButton>
+        <IconButton label={active ? `Filtr, zapnuto ${active}` : "Filtr"} className={active ? "bg-foreground text-background" : "bg-control"} onClick={() => setFilters(true)}><SlidersHorizontal size={20} strokeWidth={2.5} /></IconButton>
       </header>
-      <Choice label="Druh jídla" options={[["all", "Vše"], ...(Object.entries(MEALS) as [MealType, string][])]} value={type} onChange={setType} />
-      <Section title="Cena, čas a živiny" open={Boolean(fill)}>
-        <div className="flex items-end gap-3">
-          <Field label="Cena">
-            <select className="field bg-background" value={limitKind} onChange={(e) => setLimitKind(e.target.value as typeof limitKind)}>
-              <option value="buy">Dokoupit do</option><option value="portion">Porce do</option>
-            </select>
-          </Field>
-          <NumberField label="Nejvýš" unit="Kč" value={limit} onChange={setLimit} />
-        </div>
-        <Choice label="Čas" options={[[0, "Nespěchám"], [10, "do 10 min"], [20, "do 20 min"], [30, "do 30 min"]]} value={minutes} onChange={setMinutes} />
-        <Field label="Doplní mi">
-          <select className="field bg-background" value={fill ?? ""} onChange={(e) => onFill((e.target.value || undefined) as StockNutrient | undefined)}>
-            <option value="">Cokoli</option>
-            {STOCK_NUTRIENTS.filter((n) => n !== "water").map((n) => <option key={n} value={n}>{STOCKS[n].name}</option>)}
-          </select>
-        </Field>
-      </Section>
+      <div className="-mx-5 -my-3 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
+        {([["all", "Vše"], ...Object.entries(MEALS)] as [MealType | "all", string][]).map(([id, name]) => (
+          <button
+            key={id} type="button" aria-pressed={type === id} onClick={() => setType(id)}
+            className={`press min-h-11 shrink-0 rounded-xl px-4 font-semibold ${type === id ? "bg-foreground text-background" : "bg-control"}`}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {fill ? (
+        <p className="flex items-center gap-3 font-medium leading-snug">
+          <span className="flex-1">Seřazeno podle toho, kolik mají: <strong>{STOCKS[fill].name.toLowerCase()}</strong>.</span>
+          <button type="button" onClick={() => onFill(undefined)} className="min-h-11 font-semibold underline decoration-2 underline-offset-4">Zrušit</button>
+        </p>
+      ) : null}
 
-      {fill ? <ul className="flex flex-col gap-3">{list.map(card)}</ul> : GROUPS.map((name, group) => {
-        const inGroup = list.filter((m) => m.group === group);
+      {first ? <Featured matched={first} fill={fill} onClick={() => setOpen(first.id)} /> : null}
+      {fill ? <ul className="flex flex-col gap-7">{others.map(row)}</ul> : GROUPS.map((name, group) => {
+        const inGroup = others.filter((m) => m.group === group);
         return inGroup.length ? (
-          <section key={name}><h2 className="mb-2 font-semibold">{name}</h2><ul className="flex flex-col gap-3">{inGroup.map(card)}</ul></section>
+          <section key={name}><h2 className="display text-3xl leading-none">{name}</h2><ul className="mt-5 flex flex-col gap-7">{inGroup.map(row)}</ul></section>
         ) : null;
       })}
-      {list.length ? null : <p className="py-8 text-center text-muted">Tomuhle filtru nic neodpovídá. Zkus zvednout cenu nebo čas.</p>}
+      {list.length ? null : <p className="py-10 text-center text-muted">Tomuhle filtru nic neodpovídá. Zkus zvednout cenu nebo čas.</p>}
       {hiddenCount ? (
-        <button type="button" onClick={() => setEverything(!everything)} className="min-h-11 text-sm underline">
-          {everything ? "Skrýt, co mi nesedí" : `Ukázat i ${hiddenCount} skrytých podle diety a vybavení`}
-        </button>
+        <Button look="soft" onClick={() => setEverything(!everything)}>
+          {everything ? "Skrýt, co mi nesedí" : `Ukázat i skryté podle diety a vybavení (${hiddenCount})`}
+        </Button>
+      ) : null}
+      {filters ? (
+        <Sheet title="Filtr" onClose={() => setFilters(false)} footer={<Button className="flex-1" onClick={() => setFilters(false)}>Ukázat recepty ({list.length})</Button>}>
+          <div className="flex flex-col gap-3">
+            <Segments label="Co nesmí stát moc" options={[["buy", "Dokoupení"], ["portion", "Jedna porce"]]} value={limitKind} onChange={setLimitKind} />
+            <NumberField label="Nejvýš" unit="Kč" value={limit} onChange={setLimit} />
+          </div>
+          <Choice label="Čas" options={[[0, "Nespěchám"], [10, "do 10 min"], [20, "do 20 min"], [30, "do 30 min"]]} value={minutes} onChange={setMinutes} />
+          <Field label="Co chceš doplnit">
+            <select className="field" value={fill ?? ""} onChange={(e) => onFill((e.target.value || undefined) as StockNutrient | undefined)}>
+              <option value="">Cokoli</option>
+              {STOCK_NUTRIENTS.filter((n) => n !== "water").map((n) => <option key={n} value={n}>{STOCKS[n].name}</option>)}
+            </select>
+          </Field>
+        </Sheet>
       ) : null}
       {open && current ? <RecipeSheet key={open} id={open} recipe={current} weak={weak} onClose={() => setOpen(undefined)} /> : null}
       {create ? <RecipeForm onClose={() => setCreate(false)} /> : null}
     </main>
+  );
+}
+
+/** Suroviny stojí na lince, co chybí, je jen duch. */
+function Ingredients({ matched: m, size, max }: { matched: Matched; size: string; max: number }) {
+  const main = m.needs.filter((x) => !x.staple).sort((a, b) => Number(a.state === "missing") - Number(b.state === "missing"));
+  return (
+    <span aria-hidden className="flex items-end">
+      {main.slice(0, max).map((x) => <Picture key={x.food} item={x.item} className={`${size} -mr-1.5 ${x.state === "missing" ? "opacity-25 grayscale" : ""}`} />)}
+      {main.length > max ? <span className="display pb-1.5 pl-3 text-xl leading-none">+{main.length - max}</span> : null}
+    </span>
+  );
+}
+
+function useStatus(m: Matched, fill?: StockNutrient): { text: string; tone: string } {
+  const { targets, now } = useApp();
+  const names = (list: Need[]) => list.slice(0, 2).map((x) => x.item.name.toLowerCase()).join(", ") + (list.length > 2 ? ` a ${list.length - 2} další` : "");
+  if (fill) return { text: `V porci ${Math.round(((m.n[fill] ?? 0) / targets.daily[fill]) * 100)} % denní dávky`, tone: "text-good" };
+  if (m.missing.length) return { text: `Chybí ${names(m.missing)}`, tone: "text-muted" };
+  const ends = m.needs.find((x) => !x.staple && x.packs.some((p) => freshness(p.expires, now)));
+  return ends ? { text: `Zachrání, co končí: ${ends.item.name.toLowerCase()}`, tone: "text-warn" } : { text: "Máš všechno", tone: "text-good" };
+}
+
+/** Jediné doporučení, které má člověk opravdu zvážit. */
+function Featured({ matched: m, fill, onClick }: { matched: Matched; fill?: StockNutrient; onClick: () => void }) {
+  const { text } = useStatus(m, fill);
+  return (
+    <button type="button" onClick={onClick} className="press block overflow-hidden rounded-[1.25rem] bg-accent text-left text-accent-foreground">
+      <span className="block px-5 pt-5">
+        <span className="font-semibold">{text}</span>
+        <span className="display mt-1.5 block text-[2.75rem] font-black leading-[0.9] text-balance">{m.recipe.name}</span>
+      </span>
+      <span className="mt-4 block px-4"><Ingredients matched={m} size="size-[clamp(4rem,21vw,6.5rem)]" max={4} /></span>
+      <span className="flex items-center justify-between bg-accent-foreground px-5 py-3.5 font-bold text-white">
+        {m.recipe.minutes} minut <span className="flex items-end gap-2"><span className="text-sm font-medium leading-none">porce</span> <CostPrice cost={m.portionCost} className="text-3xl" /></span>
+      </span>
+    </button>
+  );
+}
+
+function RecipeRow({ matched: m, fill, onClick }: { matched: Matched; fill?: StockNutrient; onClick: () => void }) {
+  const { text, tone } = useStatus(m, fill);
+  return (
+    <button type="button" onClick={onClick} className="press block w-full text-left">
+      <Ingredients matched={m} size="size-15" max={5} />
+      <span className="flex items-start gap-3 border-t-4 border-rail pt-2.5">
+        <span className="min-w-0 flex-1">
+          <span className="display block text-[1.625rem] leading-none">{m.recipe.name}</span>
+          <span className={`mt-1 block text-[0.9375rem] font-medium leading-snug ${tone}`}>{text}</span>
+        </span>
+        <span className="tag m-0 flex-none items-end gap-1 px-2.5 py-2"><CostPrice cost={m.portionCost} className="text-2xl" /><span className="tag-note">{m.recipe.minutes} min</span></span>
+      </span>
+    </button>
   );
 }
 
@@ -126,49 +180,55 @@ function RecipeSheet({ id, recipe, weak, onClose }: { id: string; recipe: Recipe
   const missing = m.needs.filter((x) => x.state !== "have" && !x.optional);
   const own = id in app.state.recipe;
   return (
-    <Sheet title={recipe.name} onClose={onClose} footer={<Button className="flex-1" onClick={() => setCooking(true)}>Uvařeno</Button>}>
-      <p className="text-muted">
-        {recipe.minutes} min · {recipe.equipment.length ? recipe.equipment.map((e) => EQUIPMENT[e].toLowerCase()).join(", ") : "bez vaření"}
+    <Sheet title={recipe.name} onClose={onClose} footer={<Button className="flex-1" onClick={() => setCooking(true)}>Mám uvařeno</Button>}>
+      <p className="-mt-3 text-muted">
+        {recipe.minutes} minut, {recipe.equipment.length ? recipe.equipment.map((e) => EQUIPMENT[e].toLowerCase()).join(", ") : "bez vaření"}
       </p>
-      {conflict ? <p className="text-sm font-medium text-danger">Pozor: {conflict}.</p> : null}
+      {conflict ? <p className="font-semibold text-danger">Pozor: {conflict}.</p> : null}
       <Warnings item={m.mix} portion={m.portionG} />
-      <dl className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-card p-3"><dt className="text-sm text-muted">Dokoupit za</dt><dd className="text-lg font-semibold">{missing.length ? price(m.toBuy) ?? "zatím nevíme" : "nic"}</dd></div>
-        <div className="rounded-2xl bg-card p-3"><dt className="text-sm text-muted">Cena porce</dt><dd className="text-lg font-semibold">{price(m.portionCost) ?? "zatím nevíme"}</dd></div>
-      </dl>
-      <Stepper label="Porcí" value={servings} onChange={setServings} />
+      <div className="-mx-5 -mb-1">
+        <div className="px-4"><Ingredients matched={m} size="size-[clamp(3.5rem,17vw,5rem)]" max={5} /></div>
+        <dl className="flex gap-2 border-t-4 border-(--plate) bg-rail px-4 py-2.5">
+          <div className="tag m-0 px-3 py-2.5"><dt className="tag-note">Porce vyjde na</dt><dd className="mt-auto pt-1"><CostPrice cost={m.portionCost} className="text-4xl" /></dd></div>
+          <div className="tag m-0 px-3 py-2.5"><dt className="tag-note">Dokoupit za</dt><dd className="mt-auto pt-1">{missing.length ? <CostPrice cost={m.toBuy} className="text-4xl" /> : <span className="display text-3xl leading-[0.8]">nic</span>}</dd></div>
+        </dl>
+      </div>
+      <Stepper label="Počet porcí" value={servings} onChange={setServings} />
       <section>
-        <h3 className="mb-1 font-semibold">Suroviny</h3>
-        <ul>
+        <h3 className="display text-2xl leading-none">Suroviny</h3>
+        <ul className="mt-2">
           {m.needs.map((x) => (
-            <li key={x.food} className="flex min-h-11 items-center gap-3 border-b last:border-0">
-              <span aria-hidden className="text-xl">{x.item.icon}</span>
-              <span className="flex-1">{x.item.name}{x.optional ? <span className="text-muted"> (nemusí být)</span> : null}</span>
-              <span className="text-sm tabular-nums text-muted">{amountOf(x.item, x.g)}</span>
-              <span className={`w-20 text-right text-sm font-medium ${STATES[x.state][1]}`}>
+            <li key={x.food} className="flex min-h-14 items-center gap-3 border-b py-1.5 last:border-0">
+              <Picture item={x.item} className={`size-11 text-lg ${x.state === "missing" ? "opacity-35 grayscale" : ""}`} />
+              <span className="flex-1 font-medium leading-tight">{x.item.name}{x.optional ? <span className="text-muted"> (nemusí být)</span> : null}<span className="block text-[0.9375rem] font-normal tabular-nums text-muted">{amountOf(x.item, x.g)}</span></span>
+              <span className={`text-right font-semibold ${STATES[x.state][1]}`}>
                 {x.packs.some((p) => freshness(p.expires, app.now)?.label === "prošlé") ? "prošlé, zkontroluj" : STATES[x.state][0]}
               </span>
             </li>
           ))}
         </ul>
+        {missing.length ? (
+          <Button
+            look="soft" className="mt-3 w-full"
+            onClick={() => notify("Chybějící věci jsou na seznamu.", commit(missing.map((x) => addToList(app, usualRef(app.state.stock, app.state.product, x), { g: Math.ceil(x.g - x.have) }))))}
+          >
+            Přidat chybějící na seznam
+          </Button>
+        ) : null}
       </section>
-      {missing.length ? (
-        <Button
-          look="soft"
-          onClick={() => notify("Chybějící věci jsou na seznamu.", commit(missing.map((x) => addToList(app, usualRef(app.state.stock, app.state.product, x), { g: Math.ceil(x.g - x.have) }))))}
-        >
-          Přidat chybějící na seznam
-        </Button>
-      ) : null}
       <section>
-        <h3 className="mb-2 font-semibold">Postup</h3>
-        <ol className="flex flex-col gap-3">
-          {recipe.steps.map((s, i) => <li key={s} className="flex gap-3"><span className="font-bold text-accent">{i + 1}.</span>{s}</li>)}
+        <h3 className="display text-2xl leading-none">Postup</h3>
+        <ol className="mt-3 flex flex-col gap-5">
+          {recipe.steps.map((s, i) => <li key={s} className="flex gap-4 text-lg leading-snug"><span aria-hidden className="display w-6 shrink-0 text-4xl leading-[0.85]">{i + 1}</span>{s}</li>)}
         </ol>
       </section>
-      <section><h3 className="mb-2 font-semibold">Co udělá jedna porce</h3><EatPreview n={m.n} /></section>
-      <Section title="Živiny na porci"><NutritionTable n={m.n} /></Section>
-      {m.quality && !app.settings.hideQuality ? <Section title="Hodnocení"><QualityBadge quality={m.quality} /><QualityDetail quality={m.quality} /></Section> : null}
+      <section className="flex flex-col gap-3"><h3 className="display text-2xl leading-none">Co udělá jedna porce</h3><EatPreview n={m.n} /></section>
+      <div className="border-b">
+        <Section title="Živiny na porci"><NutritionTable n={m.n} /></Section>
+        {m.quality && !app.settings.hideQuality ? (
+          <Section title={<span className="flex items-center gap-3">Hodnocení <Sticker quality={m.quality} className="text-base" /></span>}><QualityDetail quality={m.quality} /></Section>
+        ) : null}
+      </div>
       {own ? (
         <Button
           look="danger"
@@ -206,28 +266,26 @@ function CookSheet({ matched: m, servings, onClose, onDone }: { matched: Matched
     const changes: Change[] = [...done.changes];
     if (eaten) changes.push(change("eat", newKey(), { ...eatRecord(done.mix, eaten * done.portionG, at), ref: undefined }));
     if (left > 0 && rest === "shared") changes.push(...newsChange(app, `Uvařeno: ${m.recipe.name}. Zbylo porcí: ${left}, vezmi si.`));
+    thud();
     notify(`${m.recipe.name}: zapsáno, lednice je odečtená.`, commit(changes));
     onDone();
   };
   return (
-    <Sheet title="Uvařeno" onClose={onClose} footer={<Button className="flex-1" disabled={!amounts.some(Boolean)} onClick={save}>Potvrdit</Button>}>
+    <Sheet title="Dobrou chuť" onClose={onClose} footer={<Button className="flex-1" disabled={!amounts.some(Boolean)} onClick={save}>Zapsat a odečíst</Button>}>
       <p className="text-muted">Odečtu to z lednice. Uprav, čeho bylo víc nebo míň. Co v tom nebylo, dej na nulu.</p>
-      <ul className="flex flex-col gap-3">
+      <ul className="-my-2">
         {m.needs.map((x, i) => (
-          <li key={x.food} className="flex items-end gap-3">
-            <Picture item={x.item} className="size-12 bg-card text-2xl" />
-            <NumberField
-              label={x.packs[0]?.item.name ?? x.item.name} unit={x.item.flags.has("d") ? "ml" : "g"} value={amounts[i]}
-              onChange={(g) => setAmounts(amounts.map((a, j) => (j === i ? g : a)))}
-              hint={x.staple && !x.packs.length ? undefined : x.have ? `doma ${amountOf(x.item, x.have)}` : "v lednici není"}
-            />
-          </li>
+          <AmountRow
+            key={x.food} item={x.item} name={x.packs[0]?.item.name} value={amounts[i]}
+            onChange={(g) => setAmounts(amounts.map((a, j) => (j === i ? g : a)))}
+            hint={x.staple && !x.packs.length ? undefined : x.have ? `doma ${amountOf(x.item, x.have)}` : "v lednici není"}
+          />
         ))}
       </ul>
       <Stepper label="Kolik porcí sním teď" value={eaten} onChange={(v) => setEaten(Math.min(v, servings))} min={0} />
       {left > 0 ? (
         <>
-          <p className="-mb-2 font-semibold">Zbylo porcí: {left}</p>
+          <p className="-mb-3 font-semibold">Zbylo porcí: {left}</p>
           <Choice
             label="Co se zbytkem" value={rest} onChange={setRest}
             options={app.shared ? [["shared", "Do lednice pro všechny"], ["mine", "Do lednice, moje"], ["gone", "Snědl někdo jiný"]] : [["shared", "Do lednice"], ["gone", "Snědl někdo jiný"]]}
@@ -261,23 +319,23 @@ function RecipeForm({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Vlastní recept" onClose={onClose} footer={<Button className="flex-1" disabled={!ready} onClick={save}>Uložit recept</Button>}>
       <Field label="Název"><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-      <Stepper label="Porcí" value={servings} onChange={setServings} />
+      <Stepper label="Počet porcí" value={servings} onChange={setServings} />
       <NumberField label="Čas" unit="min" value={minutes} onChange={setMinutes} />
       <Choice label="Druh jídla" options={Object.entries(MEALS) as [MealType, string][]} value={type} onChange={setType} />
       <Toggles label="Vybavení" options={Object.entries(EQUIPMENT) as [Equipment, string][]} value={equipment} onChange={setEquipment} />
-      {parts.map((p, i) => {
-        const item = app.item(foodRef(p.food));
-        return item ? (
-          <div key={p.food} className="flex items-end gap-3">
-            <Picture item={item} className="size-12 bg-card text-2xl" />
-            <NumberField
-              label={item.name} unit={item.flags.has("d") ? "ml" : "g"} value={p.g} hint={item.unitG ? `1 ks = ${item.unitG} g` : undefined}
-              onChange={(g) => setParts(parts.map((x, j) => (j === i ? { ...x, g } : x)))}
-            />
-            <button type="button" onClick={() => setParts(parts.filter((_, j) => j !== i))} className="min-h-12 text-sm underline">Pryč</button>
-          </div>
-        ) : null;
-      })}
+      {parts.length ? (
+        <ul>
+          {parts.map((p) => {
+            const item = app.item(foodRef(p.food));
+            return item ? (
+              <AmountRow
+                key={p.food} item={item} value={p.g} hint={item.unitG ? `1 ks = ${item.unitG} g` : undefined}
+                onChange={(g) => setParts(parts.map((x) => (x === p ? { ...x, g } : x)))} onRemove={() => setParts(parts.filter((x) => x !== p))}
+              />
+            ) : null;
+          })}
+        </ul>
+      ) : null}
       <Button look="soft" onClick={() => setPicker(true)}>Přidat surovinu</Button>
       <Field label="Postup" hint="Každý krok na nový řádek."><textarea className="field h-32 py-3" value={steps} onChange={(e) => setSteps(e.target.value)} /></Field>
       {picker ? (

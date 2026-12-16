@@ -9,7 +9,6 @@ export interface Food {
   id: string;
   name: string;
   syn: string;
-  icon: string;
   dept: Dept;
   place: Place;
   nova: number;
@@ -34,6 +33,7 @@ export interface Item {
   name: string;
   brand?: string;
   img?: string;
+  /** Kresba `public/food/<icon>.svg`, prázdné u volného textu. */
   icon: string;
   dept: Dept;
   place: Place;
@@ -90,7 +90,7 @@ export function resolve(ref: Ref, products: Record<string, Product>): Item | und
   const id = ref.slice(2);
   if (ref.startsWith("t:")) {
     return {
-      ref, name: id, icon: id.slice(0, 1).toUpperCase(), dept: "Ostatní", place: "spiz",
+      ref, name: id, icon: "", dept: "Ostatní", place: "spiz",
       n: {}, est: [], flags: new Set(), allergens: [], alcohol: 0, fruitVeg: 0, processed: 0, upf: 0,
     };
   }
@@ -99,7 +99,7 @@ export function resolve(ref: Ref, products: Record<string, Product>): Item | und
     if (!food) return undefined;
     const flags = new Set(food.flags);
     return {
-      ref, name: food.name, icon: food.icon, dept: food.dept, place: food.place, n: food.n,
+      ref, name: food.name, icon: food.id, dept: food.dept, place: food.place, n: food.n,
       est: Object.keys(food.n) as Nutrient[], food, flags, nova: food.nova,
       // Jednosložkové potraviny éčka nemají, u zpracovaných složení neznáme.
       additives: food.nova <= 2 ? [] : undefined,
@@ -114,7 +114,7 @@ export function resolve(ref: Ref, products: Record<string, Product>): Item | und
   const label = (p.n ?? {}) as Nutrients;
   const flags = productFlags(p, food);
   return {
-    ref, name: p.name, brand: p.brand, img: p.img, icon: p.dish ? "🍲" : (food?.icon ?? "🛒"),
+    ref, name: p.name, brand: p.brand, img: p.img, icon: p.dish ? "jidlo" : (food?.id ?? "neznamy"),
     dept: food?.dept ?? (flags.has("d") ? "Nápoje" : "Ostatní"), place: p.dish ? "lednice" : (food?.place ?? "spiz"),
     n: { ...food?.n, ...label },
     est: p.dish ? (Object.keys(label) as Nutrient[]) : (Object.keys(food?.n ?? {}) as Nutrient[]).filter((k) => label[k] === undefined),

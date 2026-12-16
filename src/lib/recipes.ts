@@ -64,7 +64,7 @@ export function mixOf(parts: { item: Item; g: number }[]): Item {
   // Do stropů a varování stačí, že to v jídle je. Druh jídla (nápoj, tuk, sýr) se ze suroviny nedědí.
   for (const p of parts) for (const f of p.item.flags) if ("mrpaeh".includes(f)) flags.add(f);
   return {
-    ref: "t:směs", name: "", icon: "🍲", dept: "Ostatní", place: "lednice",
+    ref: "t:směs", name: "", icon: "jidlo", dept: "Ostatní", place: "lednice",
     n: Object.fromEntries(NUTRIENTS.map((k) => [k, per100((i) => i.n[k] ?? 0)])),
     est: [...NUTRIENTS], flags, allergens: [...new Set(parts.flatMap((p) => p.item.allergens))],
     alcohol: per100((i) => i.alcohol), fruitVeg: per100((i) => i.fruitVeg), processed: per100((i) => i.processed),
