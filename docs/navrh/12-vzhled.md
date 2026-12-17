@@ -1,56 +1,39 @@
 # 12 Vzhled a pohyb
 
-Směr: **samolepky, které mají váhu.** Jídlo je v appce věc, ne řádek: dá se nakousnout, hodit do síťovky a spadne na hromadu. Obrazovky jsou plné barvy, velkého písma a jídla, nic dalšího se nepřidává.
+Appka má tři verze vzhledu a přepínají se v nastavení (část **Vzhled**). Je to zkouška: uživatel porovná, jedna zůstane a ostatní se smažou.
 
-Předchozí vzhled („regál s cenovkami“) je v gitu pod tagem `vzhled-1`.
-
-## Cesta jídla
-
-Čtyři místa leží vedle sebe ve stejném pořadí, jakým jídlo prochází domácností. Přejíždí se prstem nebo lištou dole.
-
-| Místo | Barva | Co je největší | Proč |
+| Verze | Složka | Čím je jiná | Pravidla |
 |---|---|---|---|
-| **Koupit** | zelená | seznam, pod ním síťovka | Ťuknutí na řádek věc hodí do síťovky. Zaplacením se přesune domů. |
-| **Doma** (start) | modrá | jediná věc, která končí první | Velikost = naléhavost. Co počká, je malé a čtyři vedle sebe. |
-| **Uvařit** | oranžová | jeden recept na obrazovku | Listuje se nahoru. Na pánvi leží, co se použije, co chybí, je jen obrys. |
-| **Dnes** | růžová | číslo, kolik zbývá | Pod ním hromada dnešního jídla. Plocha kousku = jeho energie, voda stoupá za ním, čárkovaná linka je plán. |
+| **Klasika** (výchozí) | `src/looks/klasik` | stejné stavební prvky jako P/_ayer, MicroWins a S/_ave | níže |
+| **Samolepky** | `src/looks/samolepky` | plné barvy, nápisy od kraje ke kraji, jídlo má váhu | [12b-samolepky.md](12b-samolepky.md) |
+| **Regál** | `src/looks/regal` | police a cenovky českého supermarketu | [12c-regal.md](12c-regal.md) |
 
-Profil je fialový. Skener je mimo cestu, má vlastní tlačítko dostupné odevšad.
+## Co je společné a co ne
 
-## Nosné prvky
+- Každá verze má vlastní obrazovky a vlastní `look.css`. Všechno v něm platí jen pod `:root[data-look="…"]` a klíčové snímky mají předponu verze, takže se verze neovlivní.
+- Data, výpočty a akce jsou společné: `src/lib`, `src/components/app-context.tsx`, `app-actions.ts`, `choices.ts`. Co počítá nebo zapisuje, patří tam, ne do obrazovky jedné verze.
+- Volbu drží `src/lib/look.ts` v telefonu, spolubydlícím se nepřepne. Po přepnutí se appka načte znovu. Do telefonu se načte jen kód zvolené verze.
 
-| Prvek | Kde | Význam |
+**Smazání verze:** smazat její složku, řádek v `LOOKS`, v `APPS` (`src/app/page.tsx`), v `SKETCHES` (`look-switch.tsx`) a import v `globals.css`. Na zapomenuté místo ukáže kontrola typů. `public/food-regal` používá Regál i Klasika, `public/food` jen Samolepky.
+
+## Klasika
+
+Směr: **appka, kterou uživatel už umí ovládat.** Rozložení, zaoblení, lišty a tlačítka jsou stejné jako v jeho ostatních appkách. Vlastní je jen to, co nese informaci o jídle.
+
+| Obrazovka | Co je první | Hlavní tlačítko |
 |---|---|---|
-| **Samolepka** (`Picture`, `Cutout`) | všude | Potravina s bílým obrysem. Snědená část je vykousnutá, chybějící věc je jen obrys. |
-| **Nápis od kraje ke kraji** (`Lettering`) | nadpisy | Každý řádek si vezme takovou šířku písma, aby zaplnil celou obrazovku. |
-| **Hromada** (`Pile`, výpočet v `src/lib/pile.ts`) | síťovka, pánev, Dnes, přihlášení | Skutečné pády a opírání. Dnes reaguje na náklon telefonu. |
-| **Ukousnutí** (`Bite`) | ubrání ze zásob | Množství se nastaví tažením po samolepce. |
+| **Lednice** (start) | „Spotřebuj brzy“, pod tím místa | Skenovat |
+| **Nákup** | oddělení v pořadí obchodu, dole „V košíku“ a součet | Přidat, pak Zaplaceno |
+| **Recepty** | co uvaříš hned | Mám uvařeno (v receptu) |
+| **Jídelníček** | kruh se zbývající energií, bílkoviny, voda | Zapsat jídlo |
 
-## Barvy
+Nastavení je pod ozubeným kolem vpravo nahoře jako celá obrazovka, stejně jako jinde. Novinky domácnosti mají zvonek jen tehdy, když nějaká domácnost je.
 
-Jsou v `src/app/globals.css`. Jedno místo = jedna barva přes celou obrazovku, list je její světlá verze. Text je skoro černá fialová, v tmavém režimu se barvy ztmaví a text je světlý. Samolepky jsou ve dne i v noci stejné. Oranžový a červený štítek (`flag`) znamená stav, nikdy ozdobu.
+- **Dlaždice je hladina** (`Tile`): barva v dlaždici sahá tak vysoko, kolik ve skutečnosti zbývá. Červená končí dnes, oranžová do tří dnů, šedá nespěchá. Je to jediný ozdobný nápad téhle verze.
+- **Barvy:** pozadí, text a jeden zelený akcent pro to, na co se dá ťuknout nebo co je splněné. Červená a oranžová znamenají jen „končí“ nebo „pozor“, modrá jen vodu. Tmavý a světlý režim podle systému, tmavý má černé pozadí jako P/_ayer.
+- **Písmo** je systémové.
+- **Ikony** `lucide-react`, jídlo má kresby z `public/food-regal`.
+- Hlavní tlačítko je vždycky na stejném místě vpravo dole. Dotyková plocha má aspoň 40 px.
+- List jde zavřít stažením dolů, nevratné věci se potvrzují podržením (`HoldButton`). Při omezeném pohybu v systému se nic neanimuje.
 
-`paint()` barví kořen stránky a prohlížeč při tom přepočítá styl úplně všeho. Volá se jen při otevření obrazovky, ne při skrolu.
-
-## Písmo
-
-- `Anybody` (třídy `display`, `wide`, `fit`) na nápisy a čísla. Má proměnnou šířku 50–150 %.
-- `Archivo` na text.
-
-## Obrázky jídla
-
-Vlastní, v `public/food/<id potraviny>.svg`. Kreslí je `scripts/food-art.mjs` (`npm run food:art`), ručně se nemění. Skript zároveň zapíše skutečné rozměry kreseb do `src/lib/food-art.json`, podle nich se věci opírají. Emoji se nepoužívají. Fotka výrobku se ukáže, jen když kresba chybí.
-
-Ikonu appky a barvu úvodní obrazovky vygeneruje z `src/app/icon.svg` příkaz `npm run android:assets`.
-
-## Pohyb
-
-- Pružiny jsou v proměnných `--spring` a `--snap`.
-- Na co se ťukne, to samo přeletí do otevřeného listu (`lift`), nezmizí a neobjeví se znovu.
-- Co změní místo, tam doklouže (`useGlide`).
-- List jde zavřít stažením dolů. Nevratné věci se potvrzují podržením (`HoldButton`).
-- Při zapnutém omezení pohybu v systému se nic z toho nehýbe a hromada rovnou leží.
-
-## Nedělat
-
-Karty v kartách, stíny, přechody barev, tečky mezi údaji (`a · b`), verzálky v popiscích, šipky na tlačítkách, emoji, druhé obří číslo na stejné obrazovce.
+**Nedělat:** druhý akcent, přechody, nadpisy verzálkami, tečky mezi údaji (`a · b`), emoji, karta v kartě.

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { notify } from "@/components/ui";
+import { notify } from "@/lib/toast";
 import { today } from "@/lib/days";
 import { resolve, type Item } from "@/lib/foods";
 import { packsOf, usable, type Pack } from "@/lib/fridge";

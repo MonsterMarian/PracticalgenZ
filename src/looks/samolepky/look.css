@@ -1,0 +1,607 @@
+/* Pravidla vzhledu: docs/navrh/12b-samolepky.md */
+
+:root[data-look="samolepky"] {
+  color-scheme: light dark;
+
+  /* Každé místo má svou barvu. Která právě svítí, nastavuje paint() v lib/feel.ts. */
+  --buy: light-dark(#a6dd7c, #17351d);
+  --home: light-dark(#8cc8f5, #102c48);
+  --cook: light-dark(#ff8a5c, #4b1d11);
+  --day: light-dark(#ffa6c4, #43152c);
+  --me: light-dark(#cdb9ff, #2b1c4c);
+  --field: var(--home);
+
+  --ink: light-dark(#1f1235, #fbf5ff);
+  /* Samolepka a všechno, co je na ní napsané, je stejné ve dne i v noci. */
+  --paper: #ffffff;
+  --paper-ink: #1f1235;
+  --night: light-dark(#1f1235, #0c0616);
+
+  --danger: light-dark(#a90c26, #ffa3ae);
+  --danger-fill: #e0102f;
+  --warn: light-dark(#7d3f00, #ffc670);
+  --warn-fill: #ff9d1c;
+  --good: light-dark(#07592f, #86e5aa);
+  --good-fill: #1ca35a;
+  --over: light-dark(#5f22a8, #d3adff);
+  --over-fill: #8b45e0;
+  --water: light-dark(#3f9dfb, #2a78cf);
+
+  --control: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.14));
+  --line: color-mix(in oklab, var(--ink) 20%, transparent);
+
+  --snap: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --spring: cubic-bezier(0.3, 1.3, 0.5, 1);
+
+  --nav: 5.5rem;
+  --font-text: var(--font-archivo);
+  --font-display: var(--font-anybody);
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+
+/* Proměnná se dosadí tam, kde je napsaná, takže odvozené barvy musí stát u každého, kdo mění --field nebo --surface. */
+
+:root[data-look="samolepky"],
+:root[data-look="samolepky"] .place {
+  --sheet: light-dark(color-mix(in oklab, var(--field) 24%, #fff), color-mix(in oklab, var(--field) 86%, #fff));
+  --surface: var(--field);
+}
+
+:root[data-look="samolepky"],
+:root[data-look="samolepky"] .place,
+:root[data-look="samolepky"] .leaf {
+  --muted: color-mix(in oklab, var(--ink) 76%, var(--surface));
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root[data-look="samolepky"] {
+      --spring: linear(0, 0.101, 0.319, 0.561, 0.771, 0.926, 1.023, 1.071, 1.084, 1.075, 1.057, 1.037, 1.019, 1.006, 0.998, 0.994, 0.993, 0.995, 0.998, 1);
+    }
+}
+
+@theme inline {
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-night: var(--night);
+  --color-surface: var(--surface);
+  --color-control: var(--control);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --color-danger-fill: var(--danger-fill);
+  --color-warn: var(--warn);
+  --color-warn-fill: var(--warn-fill);
+  --color-good: var(--good);
+  --color-good-fill: var(--good-fill);
+  --color-over: var(--over);
+  --color-over-fill: var(--over-fill);
+  --color-water: var(--water);
+  --font-sans: var(--font-text), system-ui, sans-serif;
+  --ease-snap: var(--snap);
+  --ease-spring: var(--spring);
+}
+
+@layer base {
+  :root[data-look="samolepky"] {
+    * {
+      border-color: var(--line);
+    }
+
+    & {
+      overscroll-behavior: none;
+      background: var(--field);
+    }
+
+    body {
+      min-height: 100dvh;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1.0625rem;
+      font-weight: 500;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      overflow-wrap: break-word;
+    }
+
+    button:not(:disabled) {
+      cursor: pointer;
+    }
+
+    button,
+    nav {
+      user-select: none;
+    }
+
+    img {
+      -webkit-user-drag: none;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@layer components {
+  :root[data-look="samolepky"] {
+    /* --- písmo --- */
+
+    .display {
+      font-family: var(--font-display), "Arial Narrow", sans-serif;
+      font-weight: 800;
+      font-stretch: 78%;
+      letter-spacing: -0.01em;
+      line-height: 0.95;
+    }
+
+    /* Nadpis části. Opak úzkého písma: krátké slovo se roztáhne do šířky. */
+    .wide {
+      font-family: var(--font-display), "Arial Black", sans-serif;
+      font-weight: 800;
+      font-stretch: 132%;
+      letter-spacing: -0.025em;
+      line-height: 1;
+    }
+
+    /* Jméno místa nahoře vedle tlačítek. */
+    .title {
+      font-size: min(1.375rem, 5.6vw);
+    }
+
+    /* Řádek nápisu. Velikost a šířku písma mu spočítá Lettering, aby došel od kraje ke kraji. */
+    .fit {
+      display: block;
+      width: max-content;
+      font-family: var(--font-display), "Arial Narrow", sans-serif;
+      font-weight: 900;
+      line-height: 0.76;
+      white-space: nowrap;
+      transition: font-size 0.45s var(--snap), font-stretch 0.45s var(--snap);
+    }
+
+    /* --- cesta: čtyři místa vedle sebe, přejíždí se prstem --- */
+
+    .path {
+      display: grid;
+      grid-auto-columns: 100%;
+      grid-auto-flow: column;
+      height: 100dvh;
+      overflow: auto hidden;
+      overscroll-behavior: none;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .place {
+      position: relative;
+      height: 100dvh;
+      overflow: hidden auto;
+      overscroll-behavior-y: contain;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      scrollbar-width: none;
+    }
+
+    .page {
+      position: relative;
+      margin-inline: auto;
+      width: 100%;
+      min-height: 100%;
+      max-width: 34rem;
+      padding: calc(0.875rem + var(--safe-top)) 1.25rem calc(var(--nav) + 2rem + var(--safe-bottom));
+    }
+
+    /* Recepty: na obrazovku jeden, další se přitáhne přejetím nahoru. */
+    .place:has(.feed) {
+      scroll-snap-type: y mandatory;
+    }
+
+    .feed > li {
+      height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      overflow: hidden;
+    }
+
+    /* --at je poloha na cestě 0–3, --i pořadí záložky. Jak blízko je, o tolik je širší a roztaženější. */
+    .stop {
+      --near: max(0, 1 - max(var(--at) - var(--i), var(--i) - var(--at)));
+      position: relative;
+      flex: calc(1 + 0.8 * var(--near)) 1 0;
+      min-width: 0;
+      font-stretch: calc(62% + 44% * var(--near));
+      font-size: min(1.0625rem, 4.7vw);
+      white-space: nowrap;
+    }
+
+    .stop[aria-current] {
+      color: var(--ink);
+    }
+
+    .stop-mark {
+      position: absolute;
+      inset: 0.375rem auto 0.375rem 0.375rem;
+      width: calc((100% - 0.75rem) * 1.8 / 4.8);
+      border-radius: 99rem;
+      background: var(--field);
+      transform: translateX(calc(var(--at) * 100% / 1.8));
+    }
+
+    /* --- list ze spodního okraje: nativní dialog drží fokus a tlačítko Zpět za nás --- */
+
+    .sheet {
+      position: fixed;
+      inset: 0;
+      margin: 0 auto;
+      border: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 34rem;
+      height: 100dvh;
+      max-height: none;
+      overflow: visible;
+      background: transparent;
+      color: var(--ink);
+      animation: samolepky-rise 0.4s var(--snap);
+      transition: translate 0.35s var(--snap);
+    }
+
+    .sheet[open],
+    .sheet:popover-open {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .sheet::backdrop {
+      background: rgb(18 8 34 / 0.6);
+      animation: samolepky-appear 0.25s;
+    }
+
+    /* Průhledný posuvný rám, list samotný je až uvnitř. Samolepka tak může čouhat přes jeho horní hranu. */
+    .panel {
+      max-height: calc(100dvh - var(--safe-top) - 0.75rem);
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+
+    .leaf {
+      --surface: var(--sheet);
+      --control: light-dark(#fff, rgb(255 255 255 / 0.12));
+      position: relative;
+      background: var(--sheet);
+    }
+
+    /* Záhlaví listu se samolepkou je průhledné. Zabarví se a ukáže jméno, až když samolepka odjede. */
+    .lid h2 {
+      opacity: 0;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .lid {
+        animation: samolepky-lid linear both;
+        animation-timeline: scroll();
+        animation-range: 8rem 10rem;
+      }
+
+      .lid h2 {
+        animation: samolepky-show linear both;
+        animation-timeline: scroll();
+        animation-range: 12rem 14rem;
+      }
+    }
+
+    /* List pod listem uhne nahoru, aby bylo vidět, kam se člověk vrátí. */
+    .sheet:has(.sheet[open]) {
+      translate: 0 -1.25rem;
+    }
+
+    .sheet.leaving {
+      animation: none;
+    }
+
+    .sheet.leaving::backdrop {
+      animation: samolepky-appear 0.22s reverse forwards;
+    }
+
+    /* --- samolepky --- */
+
+    .blank {
+      filter: brightness(0) invert(1);
+      opacity: 0.62;
+    }
+
+    /* Ukousnutá část zmizí zleva. --eaten je, kam až je snědeno, --tooth velikost kousnutí. */
+    .bitten {
+      mask: radial-gradient(circle var(--tooth) at 0 50%, #0000 96%, #000) right top / calc(100% - var(--eaten)) calc(var(--tooth) * 1.7) repeat-y;
+    }
+
+    .photo {
+      border: 4px solid #fff;
+      background: #fff;
+      rotate: -2deg;
+    }
+
+    .score {
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 2.1em;
+      height: 2.1em;
+      border-radius: 50%;
+      box-shadow: 0 0 0 0.18em #fff;
+      line-height: 1;
+    }
+
+    /* Malý nálepkový štítek. Bílý okraj ho udrží čitelný na každé barvě. */
+    .flag {
+      display: inline-block;
+      border-radius: 99rem;
+      background: var(--paper);
+      padding: 0.35em 0.7em 0.3em;
+      color: var(--paper-ink);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .flag[data-tone="warn"] {
+      background: var(--warn-fill);
+    }
+
+    .flag[data-tone="danger"] {
+      background: var(--danger-fill);
+      box-shadow: 0 0 0 3px #fff;
+      color: #fff;
+    }
+
+    .pop {
+      animation: samolepky-pop 0.45s var(--spring) backwards;
+    }
+
+    /* --- ovládací prvky --- */
+
+    .press {
+      transition: transform 0.22s var(--spring);
+    }
+
+    .press:active:not(:disabled, :has(.press:active)) {
+      transform: scale(0.95);
+    }
+
+    .field {
+      height: 3.5rem;
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      border-bottom: 3px solid var(--ink);
+      border-radius: 0;
+      background: var(--control);
+      padding-inline: 0.875rem;
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+
+    .field::placeholder {
+      color: var(--muted);
+      opacity: 1;
+      font-weight: 500;
+    }
+
+    .field:focus {
+      outline: none;
+      box-shadow: inset 0 0 0 3px var(--ink);
+    }
+
+    select.field option {
+      background: light-dark(#fff, #221536);
+    }
+
+    .switch {
+      appearance: none;
+      position: relative;
+      flex-shrink: 0;
+      width: 3.75rem;
+      height: 2.25rem;
+      border: 3px solid var(--ink);
+      border-radius: 99rem;
+      transition: background-color 0.2s;
+    }
+
+    .switch::before {
+      content: "";
+      position: absolute;
+      inset: 0.25rem auto 0.25rem 0.25rem;
+      width: 1.375rem;
+      border-radius: 50%;
+      background: var(--ink);
+      transition: translate 0.35s var(--spring), background-color 0.2s;
+    }
+
+    .switch:checked {
+      background: var(--ink);
+    }
+
+    .switch:checked::before {
+      background: var(--surface);
+      translate: 1.5rem 0;
+    }
+
+    .tick {
+      appearance: none;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 2rem;
+      height: 2rem;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+    }
+
+    .tick::before {
+      content: "";
+      width: 0.5rem;
+      height: 0.9375rem;
+      margin-top: -0.1875rem;
+      border: solid var(--surface);
+      border-width: 0 3.5px 3.5px 0;
+      rotate: 45deg;
+      scale: 0;
+      transition: scale 0.3s var(--spring);
+    }
+
+    .tick:checked {
+      background: var(--ink);
+    }
+
+    .tick:checked::before {
+      scale: 1;
+    }
+
+    /* Průhledný posuvník přes celou samolepku: táhne se přímo za jídlo. */
+    .bite {
+      appearance: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+
+    .bite::-webkit-slider-thumb {
+      appearance: none;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: var(--paper-ink);
+      transition: scale 0.2s var(--spring);
+    }
+
+    .bite:active::-webkit-slider-thumb {
+      scale: 1.18;
+    }
+
+    /* Tmavý pruh přes celou šířku. Barvy si v něm vezmou noční podobu. */
+    .night {
+      color-scheme: dark;
+      --ink: #fbf5ff;
+      --surface: var(--night);
+      --control: rgb(255 255 255 / 0.16);
+      --muted: #c9bddb;
+      --line: rgb(255 255 255 / 0.22);
+      background: var(--night);
+      color: var(--ink);
+    }
+
+    .wave {
+      animation: samolepky-wave 7s linear infinite;
+    }
+
+    .shake {
+      animation: samolepky-shake 0.38s;
+    }
+  }
+}
+
+/* Let samolepky z obrazovky do listu. Obrazovka sama se prolínat nemá, list přijíždí po svém. */
+
+:root[data-look="samolepky"]::view-transition {
+  pointer-events: none;
+}
+
+:root[data-look="samolepky"]::view-transition-old(root),
+:root[data-look="samolepky"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-look="samolepky"]::view-transition-group(sticker) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--spring);
+}
+
+:root[data-look="samolepky"]::view-transition-old(sticker) {
+  display: none;
+}
+
+:root[data-look="samolepky"]::view-transition-new(sticker) {
+  animation: none;
+}
+
+@keyframes samolepky-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes samolepky-lid {
+  from {
+    background: transparent;
+  }
+  to {
+    background: var(--surface);
+  }
+}
+
+@keyframes samolepky-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes samolepky-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes samolepky-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+@keyframes samolepky-shake {
+  20%, 60% {
+    translate: -6px 0;
+  }
+  40%, 80% {
+    translate: 6px 0;
+  }
+}
+
+@keyframes samolepky-wave {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@keyframes samolepky-beam {
+  50% {
+    translate: 0 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-look="samolepky"] *,
+  :root[data-look="samolepky"] ::before,
+  :root[data-look="samolepky"] ::after,
+  :root[data-look="samolepky"] ::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+}
+
+/* Kamera běží nativně pod stránkou, takže musí být vidět skrz. */

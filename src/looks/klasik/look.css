@@ -1,0 +1,375 @@
+/* Pravidla vzhledu: docs/navrh/12-vzhled.md. Stejné stavební prvky jako P/_ayer, MicroWins a S/_ave. */
+
+/* Pozadí, text a jediný akcent. Červená a oranžová znamenají jen „končí“, modrá jen vodu. */
+:root[data-look="klasik"] {
+  color-scheme: light dark;
+  --background: light-dark(#fdfdfd, #000000);
+  --foreground: light-dark(#09090b, #ffffff);
+  --card: light-dark(#ffffff, #0d0d0f);
+  --raised: light-dark(#ffffff, #121214);
+  --popover: var(--raised);
+  --control: light-dark(#f1f1f3, #202023);
+  --muted: light-dark(#62626a, #a0a0a8);
+  --border: light-dark(#e3e3e7, #26262a);
+  --edge: light-dark(#8b8b94, #6b6b74);
+  --rail: light-dark(#e6e6ea, #29292d);
+
+  --accent: light-dark(#1b7a34, #74d66c);
+  --accent-foreground: light-dark(#ffffff, #04150a);
+  --accent-soft: light-dark(#e0f3e2, #142b17);
+
+  --danger: light-dark(#c3261a, #ff8273);
+  --danger-fill: light-dark(#d93526, #d8402f);
+  --danger-soft: light-dark(#fde5e2, #3a1512);
+  --warn: light-dark(#8d5300, #ffbd55);
+  --warn-fill: light-dark(#f0a020, #f0a020);
+  --warn-soft: light-dark(#fdefd3, #35250a);
+  --good: var(--accent);
+  --good-fill: var(--accent);
+  --over: light-dark(#7138b8, #c9a0ff);
+  --water: light-dark(#1f7fd0, #4ba3ee);
+
+  --snap: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --spring: cubic-bezier(0.3, 1.2, 0.5, 1);
+
+  --bar: 3.5rem;
+  --nav: 4.25rem;
+  --font-text: ui-sans-serif;
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+
+@theme inline {
+  --color-accent-soft: var(--accent-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-popover: var(--popover);
+}
+
+@layer base {
+  :root[data-look="klasik"] {
+    * {
+      border-color: var(--border);
+    }
+
+    & {
+      overscroll-behavior: none;
+      background: var(--background);
+    }
+
+    body {
+      min-height: 100dvh;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      overflow-wrap: break-word;
+    }
+
+    button:not(:disabled) {
+      cursor: pointer;
+    }
+
+    button,
+    nav {
+      user-select: none;
+    }
+
+    img {
+      -webkit-user-drag: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@layer components {
+  :root[data-look="klasik"] {
+    .page {
+      margin-inline: auto;
+      width: 100%;
+      max-width: 42rem;
+      overflow-x: clip;
+      padding: 1.25rem 1rem calc(var(--nav) + 5.5rem + var(--dock, 0rem) + var(--safe-bottom));
+    }
+
+    .card {
+      border-width: 1px;
+      border-radius: 0.875rem;
+      background: var(--card);
+    }
+
+    .field {
+      height: 3rem;
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--edge);
+      border-radius: 0.625rem;
+      background: transparent;
+      padding-inline: 0.875rem;
+      font-size: 1rem;
+      font-weight: 400;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+
+    .field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 25%, transparent);
+    }
+
+    select.field {
+      background: var(--popover);
+    }
+
+    /* --- list ze spodního okraje: nativní dialog drží fokus a tlačítko Zpět za nás --- */
+
+    .sheet {
+      --popover: var(--raised);
+      position: fixed;
+      inset: auto 0 0;
+      margin: 0 auto;
+      border: solid var(--border);
+      border-width: 1px 0 0;
+      padding: 0;
+      width: 100%;
+      max-width: 42rem;
+      height: auto;
+      max-height: calc(100dvh - var(--safe-top) - 1.5rem);
+      overflow-x: hidden;
+      border-radius: 1.25rem 1.25rem 0 0;
+      background: var(--popover);
+      color: var(--foreground);
+      overscroll-behavior: contain;
+      animation: klasik-rise 0.32s var(--snap);
+    }
+
+    .sheet.full {
+      height: 100dvh;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+      --popover: var(--background);
+    }
+
+    .sheet::backdrop {
+      background: rgb(0 0 0 / 0.6);
+      animation: klasik-appear 0.2s;
+    }
+
+    .sheet.leaving {
+      animation: none;
+    }
+
+    .sheet.leaving::backdrop {
+      animation: klasik-appear 0.22s reverse forwards;
+    }
+
+    /* --- ovládací prvky --- */
+
+    .press {
+      transition: transform 0.15s var(--snap), background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .press:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* Řádek seznamu se při stisku jen rozsvítí, zmenšovat celou šířku by rozhodilo kartu. */
+    .row {
+      transition: background-color 0.15s;
+    }
+
+    .row:active {
+      background: var(--control);
+    }
+
+    .slider {
+      appearance: none;
+      height: 2.75rem;
+      width: 100%;
+      background: linear-gradient(to right, var(--accent) var(--at, 0%), var(--rail) var(--at, 0%)) center / 100% 0.375rem no-repeat;
+      touch-action: pan-y;
+    }
+
+    .slider::-webkit-slider-thumb {
+      appearance: none;
+      height: 1.5rem;
+      width: 1.5rem;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--popover);
+      transition: scale 0.15s var(--snap);
+    }
+
+    .slider:active::-webkit-slider-thumb {
+      scale: 1.2;
+    }
+
+    .switch {
+      appearance: none;
+      position: relative;
+      flex-shrink: 0;
+      width: 2.75rem;
+      height: 1.625rem;
+      border-radius: 99px;
+      background: var(--edge);
+      transition: background-color 0.2s;
+    }
+
+    .switch::before {
+      content: "";
+      position: absolute;
+      inset: 0.25rem auto 0.25rem 0.25rem;
+      width: 1.125rem;
+      border-radius: 50%;
+      background: #fff;
+      transition: translate 0.2s var(--snap), background-color 0.2s;
+    }
+
+    .switch:checked {
+      background: var(--accent);
+    }
+
+    .switch:checked::before {
+      translate: 1.125rem 0;
+      background: var(--accent-foreground);
+    }
+
+    .tick {
+      appearance: none;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      border: 2px solid var(--edge);
+      border-radius: 50%;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .tick::before {
+      content: "";
+      width: 0.375rem;
+      height: 0.6875rem;
+      margin-top: -0.125rem;
+      border: solid var(--accent-foreground);
+      border-width: 0 2.5px 2.5px 0;
+      rotate: 45deg;
+      scale: 0;
+      transition: scale 0.25s var(--spring);
+    }
+
+    .tick:checked,
+    [aria-pressed="true"] > .tick {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .tick:checked::before,
+    [aria-pressed="true"] > .tick::before {
+      scale: 1;
+    }
+
+    .fab {
+      position: fixed;
+      right: max(1rem, 50vw - 20rem);
+      bottom: calc(var(--nav) + 1rem + var(--dock, 0rem) + var(--safe-bottom));
+      z-index: 20;
+      animation: klasik-pop 0.25s var(--snap);
+      transition: bottom 0.25s var(--snap), transform 0.15s var(--snap);
+    }
+
+    /* Lišta nad navigací. Tlačítko a zprávy ustoupí nad ni. */
+    .dock {
+      position: fixed;
+      inset: auto 0 calc(var(--nav) + var(--safe-bottom));
+      z-index: 15;
+      animation: klasik-dock 0.28s var(--snap);
+    }
+
+    &:has(.dock) {
+      --dock: 4.25rem;
+    }
+
+    &:has(.fab) {
+      --lift: 3.75rem;
+    }
+
+    /* Skener je tmavý vždy, aby nepřesvítil obraz kamery. */
+    .night {
+      color-scheme: dark;
+      background: var(--background);
+      color: var(--foreground);
+    }
+
+    .shake {
+      animation: klasik-shake 0.38s;
+    }
+  }
+}
+
+@keyframes klasik-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes klasik-dock {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes klasik-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes klasik-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes klasik-shake {
+  20%, 60% {
+    translate: -5px 0;
+  }
+  40%, 80% {
+    translate: 5px 0;
+  }
+}
+
+@keyframes klasik-beam {
+  50% {
+    translate: 0 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-look="klasik"] *,
+  :root[data-look="klasik"] ::before,
+  :root[data-look="klasik"] ::after,
+  :root[data-look="klasik"] ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,6 +1,6 @@
 # AgentMEMORY — practic GenZ
 
-Aktualizováno: 2026-12-17 00:30
+Aktualizováno: 2026-12-17 11:00
 
 ## Cíl repa
 Android appka pro „broke“ studenty a lidi na začátku kariéry. Tři funkce:
@@ -14,11 +14,11 @@ MVP je naprogramované podle `docs/navrh/` (Next.js statický export + Capacitor
 Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`).
 **Hlavní dokument: `docs/navrh/`** (README = přehled + MVP + fáze). Seznam konkurence: `docs/podobne-aplikace.md`.
 
-**Schéma `genz_` je nasazené ve sdílené databázi od 2026-12-16.** Přihlášená synchronizace z appky proti ostré databázi ještě vyzkoušená není, jen proti místní kopii. Vzhled má dvě verze: `vzhled-1` (regál s cenovkami, tag, zatím i větev `main`) a `vzhled-2` (samolepky s váhou, větev). Pravidla té druhé jsou v `docs/navrh/12-vzhled.md`. Uživatel mezi nimi ještě nevybral, první ohodnotil 8,3/10.
+**Schéma `genz_` je nasazené ve sdílené databázi od 2026-12-16.** Přihlášená synchronizace z appky proti ostré databázi ještě vyzkoušená není, jen proti místní kopii. Vzhled má tři verze v jedné appce (větev `vzhledy`), přepínají se v nastavení: Klasika (výchozí, jako ostatní appky uživatele), Samolepky, Regál (8,3/10). Popis a postup smazání verze: `docs/navrh/12-vzhled.md`. Uživatel ještě nevybral. Na `main` je zatím jen Regál.
 
 ## Hotovo
 - Účet, skener (kód, vybalit nákup, bez kódu), lednice, jídelníček se zásobami v těle, recepty (30 vlastních + vlastní domácnosti), nákup, ceny, kvalita, domácnost, profil, export a smazání dat.
-- Ověřeno: 74 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
+- Ověřeno: 77 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
 - Neověřeno: kamera a haptika na skutečném telefonu, ostrá Supabase.
 
 ## Další kroky

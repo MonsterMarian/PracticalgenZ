@@ -38,6 +38,8 @@ export const STOCKS: Record<StockNutrient, StockInfo> = {
   potassium: { name: "Draslík", unit: "mg", tau: 2, cap: 1.5, group: "mineraly" },
 };
 export const STOCK_NUTRIENTS = Object.keys(STOCKS) as StockNutrient[];
+/** Uprostřed věty: „železo“, ale „vitamín C“. */
+export const stockInText = (n: StockNutrient): string => STOCKS[n].name[0].toLowerCase() + STOCKS[n].name.slice(1);
 
 export const NUTRIENT_NAMES: Record<Nutrient, [string, string]> = {
   kcal: ["Energie", "kcal"], carbs: ["Sacharidy", "g"], fat: ["Tuky", "g"], salt: ["Sůl", "g"], sugar: ["Cukry", "g"],

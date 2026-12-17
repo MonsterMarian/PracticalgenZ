@@ -14,7 +14,7 @@ export const thud = (): void => {
 
 export const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Barvy míst z globals.css v pořadí, jak jdou za sebou na cestě. `me` je mimo ni. */
+/** Barvy míst ze samolepky/look.css v pořadí, jak jdou za sebou na cestě. `me` je mimo ni. */
 export const COLORS = ["buy", "home", "cook", "day"] as const;
 export type Color = (typeof COLORS)[number] | "me";
 
@@ -28,7 +28,7 @@ export function colorAt(at: number): string {
   return share ? `color-mix(in oklab, var(--${COLORS[left]}), var(--${COLORS[left + 1]}) ${share}%)` : `var(--${COLORS[left]})`;
 }
 
-/** Rozpohybuje prvek z daného stavu do jeho skutečného. Křivka je `--spring` z globals.css. */
+/** Rozpohybuje prvek z daného stavu do jeho skutečného. Křivka je `--spring` z look.css. */
 export function springFrom(el: Element, from: Keyframe, duration = 480): void {
   if (still()) return;
   const easing = getComputedStyle(document.documentElement).getPropertyValue("--spring").trim();
@@ -59,7 +59,7 @@ const LEAVE_MS = 220;
 export function slideAway(sheet: HTMLDialogElement): void {
   const place = sheet.closest(".place");
   const copy = sheet.cloneNode(true) as HTMLDialogElement;
-  const scrollTop = sheet.querySelector(".panel")?.scrollTop ?? 0;
+  const { scrollTop } = sheet.querySelector(".panel") ?? sheet;
   queueMicrotask(() => {
     if (sheet.isConnected || still() || !("showPopover" in copy)) return;
     for (const inner of copy.querySelectorAll("dialog")) inner.remove();
@@ -69,7 +69,7 @@ export function slideAway(sheet: HTMLDialogElement): void {
     copy.classList.add("leaving");
     (place?.isConnected ? place : document.body).append(copy);
     copy.showPopover();
-    copy.querySelector(".panel")?.scrollTo(0, scrollTop);
+    (copy.querySelector(".panel") ?? copy).scrollTo(0, scrollTop);
     copy.animate([{ transform: "translateY(100%)" }], { duration: LEAVE_MS, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", fill: "forwards" })
       .finished.finally(() => copy.remove());
   });

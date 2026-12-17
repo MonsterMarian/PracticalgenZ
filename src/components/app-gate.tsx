@@ -4,7 +4,6 @@ import { useEffect, useSyncExternalStore } from "react";
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { AppProvider } from "@/components/app-context";
-import { LoginScreen } from "@/components/login-screen";
 import { getUser, subscribeUser } from "@/lib/account";
 import { startStore, useStore } from "@/lib/store";
 
@@ -12,7 +11,7 @@ import { startStore, useStore } from "@/lib/store";
 export const BACK_EVENT = "practicalgenz:back";
 
 /** Bez účtu se dál nejde, stejně jako v MicroWins. */
-export function AppGate({ children }: { children: React.ReactNode }) {
+export function AppGate({ login, children }: { login: React.ReactNode; children: React.ReactNode }) {
   // `undefined` = statický export, kde se ještě neví, kdo je přihlášený.
   const user = useSyncExternalStore(subscribeUser, getUser, () => undefined);
   const state = useStore();
@@ -30,6 +29,6 @@ export function AppGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (user === undefined) return null;
-  if (!user) return <LoginScreen />;
+  if (!user) return login;
   return state ? <AppProvider key={state.uid} state={state}>{children}</AppProvider> : null;
 }

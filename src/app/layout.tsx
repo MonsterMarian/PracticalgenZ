@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Anybody, Archivo } from "next/font/google";
+import { Anybody, Archivo, Sofia_Sans, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import "./globals.css";
-import { AppGate } from "@/components/app-gate";
+import { LOOK_SCRIPT } from "@/lib/look";
 
-const text = Archivo({ subsets: ["latin", "latin-ext"], variable: "--font-text" });
-const display = Anybody({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-display" });
+// Stáhnou se jen písma, která zvolená verze opravdu použije. Klasika má písmo telefonu.
+const archivo = Archivo({ subsets: ["latin", "latin-ext"], variable: "--font-archivo", preload: false });
+const anybody = Anybody({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-anybody", preload: false });
+const sofia = Sofia_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-sofia", preload: false });
+const condensed = Sofia_Sans_Extra_Condensed({ subsets: ["latin", "latin-ext"], variable: "--font-sofia-condensed", preload: false });
 
 export const metadata: Metadata = {
   title: "Practic GenZ",
@@ -12,10 +15,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#8CC8F5" },
-    { media: "(prefers-color-scheme: dark)", color: "#102C48" },
-  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -23,10 +22,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="cs" className={`${text.variable} ${display.variable}`}>
-      <body>
-        <AppGate>{children}</AppGate>
-      </body>
+    <html lang="cs" suppressHydrationWarning className={`${archivo.variable} ${anybody.variable} ${sofia.variable} ${condensed.variable}`}>
+      <head><script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} /></head>
+      <body>{children}</body>
     </html>
   );
 }

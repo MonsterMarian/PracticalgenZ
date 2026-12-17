@@ -29,7 +29,8 @@ Sdílený projekt Supabase s MicroWins a BetterNotes, takže platí stejný úč
 | `src/lib/quality.ts` | hodnocení potravin a jeho důvody |
 | `src/lib/recipes.ts`, `recipe-book.ts` | párování s lednicí, vlastní sada receptů |
 | `src/lib/foods.json` | obecné potraviny, generuje `scripts/foods.mjs` |
-| `src/components/*-screen.tsx` | obrazovky |
+| `src/looks/<verze>/` | obrazovky a styly tří verzí vzhledu, viz [kapitola 12](docs/navrh/12-vzhled.md) |
+| `src/components/` | data a akce společné všem verzím |
 
 ## Zdroje dat
 

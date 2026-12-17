@@ -51,9 +51,9 @@ describe("kódy", () => {
 });
 
 describe("potraviny", () => {
-  it("má ke každé potravině kresbu", () => {
+  it.each(["food", "food-regal"])("má ke každé potravině kresbu v public/%s", (folder) => {
     const drawings = [...FOODS.map((f) => f.id), "jidlo", "neznamy", "doplnky"];
-    expect(drawings.filter((id) => !existsSync(`public/food/${id}.svg`))).toEqual([]);
+    expect(drawings.filter((id) => !existsSync(`public/${folder}/${id}.svg`))).toEqual([]);
   });
 
   it("v přibalených datech sedí energie a jsou vyplněné základní živiny", () => {
