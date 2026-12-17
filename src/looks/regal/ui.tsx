@@ -78,7 +78,7 @@ export function Sheet({ title, bare, onClose, children, footer }: {
         {children}
         {footer ? (
           <div className="sticky bottom-0 z-10 -mx-5 -mb-[calc(1.5rem+var(--safe-bottom))] flex gap-3 bg-card px-5 pb-[calc(1rem+var(--safe-bottom))] pt-3">{footer}</div>
-        ) : null}
+        ) : <div className="sticky bottom-0 z-10 -mx-5 -mb-[calc(1.5rem+var(--safe-bottom))] h-(--safe-bottom) shrink-0 bg-card" />}
       </div>
       <Toast fresh />
     </dialog>

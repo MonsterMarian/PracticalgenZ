@@ -192,6 +192,12 @@
       transition: background-color 0.15s;
     }
 
+    /* Dlouhé seznamy: co není vidět, se nekreslí. Bez toho se na levném telefonu přepnutí záložky zasekne. */
+    .page .row {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 4.5rem;
+    }
+
     .row:active {
       background: var(--control);
     }

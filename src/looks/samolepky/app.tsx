@@ -106,7 +106,7 @@ function Path({ at, onStop, onOpen }: { at: number; onStop: (stop: number) => vo
           <section key={place.key} aria-label={STOPS[i]} inert={i !== at} className="place" style={{ "--field": `var(--${COLORS[i]})` } as React.CSSProperties}>{place}</section>
         ))}
       </div>
-      <nav ref={nav} aria-label="Hlavní" className="fixed inset-x-0 bottom-[calc(0.875rem+var(--safe-bottom))] z-10 mx-auto flex max-w-[34rem] gap-3 px-4" style={{ "--at": start } as React.CSSProperties}>
+      <nav ref={nav} aria-label="Hlavní" className="fixed inset-x-0 bottom-[calc(0.875rem+var(--safe-bottom))] z-10 mx-auto flex max-w-[34rem] gap-3 px-4 before:fixed before:inset-x-0 before:bottom-0 before:h-(--safe-bottom) before:bg-field" style={{ "--at": start } as React.CSSProperties}>
         <ul className="relative flex h-[min(4rem,18vw)] flex-1 rounded-full bg-ink p-1.5 text-field shadow-[0_0_0_5px_var(--field)]">
           <li aria-hidden className="stop-mark" />
           {STOPS.map((name, i) => (

@@ -81,7 +81,7 @@ export function Sheet({ title, hint, full, onClose, children, footer }: {
         </div>
         <div className={`flex flex-1 flex-col gap-5 px-4 pb-[calc(1.5rem+var(--safe-bottom))] ${full ? "pt-5" : "pt-1"}`}>
           {children}
-          {footer ? <div className="sticky bottom-0 z-10 -mx-4 -mb-[calc(1.5rem+var(--safe-bottom))] mt-auto flex gap-2 border-t bg-popover px-4 pb-[calc(0.75rem+var(--safe-bottom))] pt-3">{footer}</div> : null}
+          {footer ? <div className="sticky bottom-0 z-10 -mx-4 -mb-[calc(1.5rem+var(--safe-bottom))] mt-auto flex gap-2 border-t bg-popover px-4 pb-[calc(0.75rem+var(--safe-bottom))] pt-3">{footer}</div> : <div className="sticky bottom-0 z-10 -mx-4 -mb-[calc(1.5rem+var(--safe-bottom))] mt-auto h-(--safe-bottom) shrink-0 bg-popover" />}
         </div>
       </div>
       <Toast fresh />

@@ -35,7 +35,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
   const supplements = Object.values(state.supplement).filter((s) => !s.to || s.to >= dayOf(app.now)).length;
 
   return (
-    <main className="page flex flex-col gap-7 pb-[calc(2.5rem+var(--safe-bottom))]">
+    <main className="page flex flex-col gap-7 pb-[calc(2.5rem+var(--safe-bottom))] after:fixed after:inset-x-0 after:bottom-0 after:z-10 after:h-(--safe-bottom) after:bg-field">
       <header className="flex min-h-12 items-center justify-between">
         <h1 className="wide title">Profil</h1>
         <IconButton label="Zavřít profil" className="bg-ink text-surface" onClick={onBack}><X size={24} strokeWidth={3} /></IconButton>

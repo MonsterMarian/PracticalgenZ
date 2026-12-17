@@ -1,6 +1,6 @@
 # AgentMEMORY — practic GenZ
 
-Aktualizováno: 2026-12-17 11:00
+Aktualizováno: 2026-12-17 11:10
 
 ## Cíl repa
 Android appka pro „broke“ studenty a lidi na začátku kariéry. Tři funkce:
@@ -19,10 +19,11 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`).
 ## Hotovo
 - Účet, skener (kód, vybalit nákup, bez kódu), lednice, jídelníček se zásobami v těle, recepty (30 vlastních + vlastní domácnosti), nákup, ceny, kvalita, domácnost, profil, export a smazání dat.
 - Ověřeno: 77 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
-- Neověřeno: kamera a haptika na skutečném telefonu, ostrá Supabase.
+- Ověřeno na telefonu (Redmi 12, Android 15, HyperOS): všechny tři vzhledy, klávesnice, tlačítko Zpět, plynulost, dotaz na kameru.
+- Neověřeno: čtení kódů skutečnou kamerou, haptika, ostrá Supabase.
 
 ## Další kroky
-1. Uživatel: nainstalovat APK, vyzkoušet skener.
+1. Uživatel: appka je v telefonu, vyzkoušet skener a vybrat vzhled.
 2. Potvrdit nebo změnit prozatímní odpovědi na otázky 1–5 (níže).
 3. Vynecháno z návrhu: OTA, push a lokální notifikace, QR pozvánka, vlastní fotky, účtenky a fotky jídel přes AI, Health Connect, Realtime (místo něj dotaz po 10 s na otevřeném seznamu).
 ## Rozhodnutí a poznámky

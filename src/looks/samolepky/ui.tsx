@@ -83,7 +83,7 @@ export function Sheet({ title, sticker, onClose, children, footer }: {
             {sticker ? <div data-landing className="relative -mx-5 -mb-3 -mt-24 flex justify-center [touch-action:pan-down]" {...grip}>{sticker}</div> : null}            {children}
             {footer ? (
               <div className="sticky bottom-0 z-10 -mx-5 -mb-[calc(1.75rem+var(--safe-bottom))] flex gap-2 bg-surface px-5 pb-[calc(1.125rem+var(--safe-bottom))] pt-3">{footer}</div>
-            ) : null}
+            ) : <div className="sticky bottom-0 z-10 -mx-5 -mb-[calc(1.75rem+var(--safe-bottom))] h-(--safe-bottom) shrink-0 bg-surface" />}
           </div>
         </div>
       </div>
