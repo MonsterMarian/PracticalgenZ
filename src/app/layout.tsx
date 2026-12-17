@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anybody, Archivo, Sofia_Sans, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import "./globals.css";
+import { RESCUE_SCRIPT } from "@/lib/live-update";
 import { LOOK_SCRIPT } from "@/lib/look";
 
 // Stáhnou se jen písma, která zvolená verze opravdu použije. Klasika má písmo telefonu.
@@ -24,7 +25,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="cs" suppressHydrationWarning className={`${archivo.variable} ${anybody.variable} ${sofia.variable} ${condensed.variable}`}>
-      <head><script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} /></head>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: RESCUE_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

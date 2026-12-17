@@ -1,6 +1,6 @@
 # AgentMEMORY — practic GenZ
 
-Aktualizováno: 2026-12-17 16:10
+Aktualizováno: 2026-12-17 20:25
 
 ## Cíl repa
 Android appka pro „broke“ studenty a lidi na začátku kariéry. Tři funkce:
@@ -11,22 +11,23 @@ Společná smyčka: sken → lednice → sním celé/část (např. 0,5) → pos
 
 ## Stav a jak spustit
 MVP je naprogramované podle `docs/navrh/` (Next.js statický export + Capacitor). Příkazy a mapa kódu jsou v `README.md`.
-Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`).
+Repo: https://github.com/MonsterMarian/PracticalgenZ (telefon stahuje z `main`, vydává se tam).
 **Hlavní dokument: `docs/navrh/`** (README = přehled + MVP + fáze). Seznam konkurence: `docs/podobne-aplikace.md`.
 
-**Schéma `genz_` je nasazené ve sdílené databázi od 2026-12-16.** Přihlášená synchronizace z appky proti ostré databázi ještě vyzkoušená není, jen proti místní kopii. Vzhled má tři verze v jedné appce (větev `vzhledy`), přepínají se v nastavení: Klasika (výchozí, jako ostatní appky uživatele), Samolepky, Regál (8,3/10). Popis a postup smazání verze: `docs/navrh/12-vzhled.md`. Uživatel ještě nevybral. Na `main` je zatím jen Regál.
+**Schéma `genz_` je nasazené ve sdílené databázi od 2026-12-16.** Přihlášená synchronizace z appky proti ostré databázi ještě vyzkoušená není, jen proti místní kopii. Vzhled má tři verze v jedné appce, přepínají se v nastavení: Klasika (výchozí, jako ostatní appky uživatele), Samolepky, Regál (8,3/10). Popis a postup smazání verze: `docs/navrh/12-vzhled.md`. Uživatel ještě nevybral.
 
 ## Hotovo
 - Účet, skener (kód, vybalit nákup, bez kódu), lednice, jídelníček se zásobami v těle, recepty (30 vlastních + vlastní domácnosti), nákup, ceny, kvalita, domácnost, profil, export a smazání dat.
 - Nový uživatel: úvod vede rovnou do skeneru „Mám doma“, přehled začíná otázkou „Máš dost?“ (12 živin), recepty jsou až na konci, jídlo jde zapsat jednou větou (hlas nebo text) a ubere se z lednice. Fotky výrobků zůstávají v telefonu. Ve všech třech vzhledech.
-- Ověřeno: 101 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
+- Živé aktualizace z GitHubu (`live-update.ts`, vydání `npm run ota:bundle`). Celý koloběh ověřený v telefonu s místní náhradou GitHubu. **Dokud je repozitář soukromý, telefon nic nestáhne (404)**; zveřejnění čeká na uživatele.
+- Ověřeno: 107 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
 - Ověřeno na telefonu (Redmi 12, Android 15, HyperOS): všechny tři vzhledy, klávesnice, tlačítko Zpět, plynulost, dotaz na kameru.
 - Neověřeno: čtení kódů skutečnou kamerou, hlas skutečným mikrofonem, focení výrobku v telefonu, haptika, ostrá Supabase.
 
 ## Další kroky
 1. Uživatel: nainstalovat novou APK, vyzkoušet skener a hlas, vybrat vzhled.
 2. Potvrdit nebo změnit prozatímní odpovědi na otázky 1–5 (níže).
-3. Vynecháno z návrhu: OTA, push a lokální notifikace, QR pozvánka, účtenky a fotky jídel přes AI, Health Connect, Realtime (místo něj dotaz po 10 s na otevřeném seznamu).
+3. Vynecháno z návrhu: push a lokální notifikace (plugin lokálních už v APK je, upozornění na spotřebu tak může přijít živou aktualizací), QR pozvánka, účtenky a fotky jídel přes AI, Health Connect, Realtime (místo něj dotaz po 10 s na otevřeném seznamu).
 ## Rozhodnutí a poznámky
 - **Hlas je rozpoznávač telefonu + pravidla, ne jazykový model.** Uživatel řekl „AI“, ale platí i „provoz zdarma“ a „AI službu řeší uživatel později“. Skutečný model by potřeboval jeho klíč a funkci na serveru; vstup i výstup `understand()` v `spoken.ts` by zůstal stejný.
 - Open Food Facts: `product_quantity` přijde jen tehdy, když se spolu s `nutriments` žádá i `quantity`. Server s fotkami bývá pomalý (6–60 s).
@@ -43,6 +44,7 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`).
 - Fáze 1 „kopírování konkurence“ = přebírat nápady a UX, ne kód/grafiku/texty.
 
 ## Log
+- 2026-12-17 20:25 — „ať se to vždycky stahuje z GitHubu, i u ostatních Android appek“ → živé aktualizace tady, opravy v MicroWins, S/_ave, BetterNotes, mpL a VibeCode. Auto_gamer nemá repozitář na GitHubu, není odkud stahovat. `main` posunutý na `vzhledy`.
 - 2026-12-17 16:10 — „víc intuitivní pro nové, hodně skenovat, fotky, recepty nejsou hlavní, jestli má dost, hlas jako v Better Notes“ → viz Hotovo; opraveno i mizení velikosti balení z Open Food Facts a zastavená synchronizace po přepnutí vzhledu.
 - 2026-12-10 10:43 — zadání nápadu + odpovědi na 10 otázek → založena paměť s rozhodnutími.
 - 2026-12-10 10:56 — odpovědi na domácnost/ceny/model zásob → specifikace v1.

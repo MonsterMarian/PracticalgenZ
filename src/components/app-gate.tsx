@@ -5,6 +5,7 @@ import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { AppProvider } from "@/components/app-context";
 import { getUser, subscribeUser } from "@/lib/account";
+import { startAutoUpdate } from "@/lib/live-update";
 import { startStore, useStore } from "@/lib/store";
 
 /** Zpět v Androidu zavře nejdřív otevřený list, pak se vrátí na Dnes a až potom appku opustí. */
@@ -17,6 +18,8 @@ export function AppGate({ login, children }: { login: React.ReactNode; children:
   const state = useStore();
 
   useEffect(startStore, []);
+  // Otevřený list je rozdělaná práce, aktualizace počká.
+  useEffect(() => startAutoUpdate(() => document.querySelector("dialog[open]") !== null), []);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;

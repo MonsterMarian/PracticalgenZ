@@ -6,6 +6,7 @@ import { exportFile } from "@/components/app-actions";
 import { saveHouse, saveSettings, useApp } from "@/components/app-context";
 import { GOALS, STATES, SYNC } from "@/components/choices";
 import { LookSwitch } from "@/components/look-switch";
+import { APP_VERSION } from "@/lib/live-update";
 import { Household } from "@/looks/klasik/household";
 import { ShopSelect } from "@/looks/klasik/item-parts";
 import { Avatar, Button, Choice, Field, Group, HoldButton, NumberField, Segments, Sheet, Switch, Toggles } from "@/looks/klasik/ui";
@@ -66,6 +67,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <Row icon={LogOut} title="Odhlásit se" onClick={() => void signOutHere()} />
         <Row icon={Trash2} title="Smazat moje data" danger onClick={() => setPanel("delete")} />
       </Group>
+      {APP_VERSION ? <p className="text-center text-sm text-muted">Verze {APP_VERSION}, aktualizuje se sama</p> : null}
 
       {panel === "home" ? <Sheet title="Domácnost" onClose={close}><Household /></Sheet> : null}
       {panel === "body" ? <Sheet title="Tělo a cíl" onClose={close}><Body /></Sheet> : null}

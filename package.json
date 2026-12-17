@@ -11,7 +11,8 @@
     "ci:validate": "npm run type-check && npm run test",
     "food:art": "node scripts/food-art.mjs",
     "android:assets": "node scripts/android-assets.mjs",
-    "android:apk": "npm run build && cap sync android && node scripts/gradle.mjs assembleDebug"
+    "ota:bundle": "node scripts/release.mjs",
+    "android:apk": "npm run ota:bundle && cap sync android && node scripts/gradle.mjs assembleDebug"
   },
   "dependencies": {
     "@capacitor-community/speech-recognition": "^8.0.0",
@@ -21,6 +22,7 @@
     "@capacitor/core": "^8.5.0",
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/haptics": "^8.0.2",
+    "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.3",
     "@supabase/supabase-js": "^2.117.2",
     "lucide-react": "^0.468.0",

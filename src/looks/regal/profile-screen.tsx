@@ -6,6 +6,7 @@ import { exportFile } from "@/components/app-actions";
 import { saveHouse, saveSettings, useApp } from "@/components/app-context";
 import { GOALS, STATES, SYNC } from "@/components/choices";
 import { LookSwitch } from "@/components/look-switch";
+import { APP_VERSION } from "@/lib/live-update";
 import { Household } from "@/looks/regal/household";
 import { ShopSelect } from "@/looks/regal/item-parts";
 import { Picture } from "@/looks/regal/shelf";
@@ -72,6 +73,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
         <Row title="Odhlásit se" onClick={() => void signOutHere()} />
         <Row title="Smazat moje data" danger onClick={() => setPanel("delete")} />
       </ul>
+      {APP_VERSION ? <p className="text-center text-[0.9375rem] text-muted">Verze {APP_VERSION}, aktualizuje se sama</p> : null}
 
       {panel === "home" ? <Sheet title="Domácnost" onClose={close}><Household /></Sheet> : null}
       {panel === "body" ? <Sheet title="Tělo a cíl" onClose={close}><Body /></Sheet> : null}

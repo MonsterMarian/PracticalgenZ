@@ -6,10 +6,18 @@ Androidí appka pro studenty a lidi na začátku: naskenuješ jídlo, appka ví,
 npm install
 npm run dev           # http://localhost:3000
 npm run ci:validate   # typy + testy
-npm run android:apk   # android/app/build/outputs/apk/debug/app-debug.apk
+npm run ota:bundle    # živá aktualizace: ota/latest.json + balík
+npm run android:apk   # balík + android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Před prvním sestavením APK v čerstvém klonu založ `android/local.properties` s řádkem `sdk.dir=C:/Android/sdk`.
+
+## Živé aktualizace
+
+Appka si nový web stahuje sama z větve `main` na GitHubu a nasadí ho při dalším startu nebo po minutě mimo appku. Vydání: `npm run ota:bundle`, commit a push na `main`. Repozitář musí být veřejný, telefon stahuje bez přihlášení.
+
+- Když nová verze do deseti vteřin nenaběhne, vrátí se web z APK a vadný balík se už nestáhne.
+- Nové APK je potřeba jen při změně v `android/` nebo nativního pluginu.
 
 ## Databáze
 
@@ -29,6 +37,7 @@ Sdílený projekt Supabase s MicroWins a BetterNotes, takže platí stejný úč
 | `src/lib/spoken.ts`, `dictation.ts` | zápis jídla řečí: věta → suroviny a gramy |
 | `src/lib/quality.ts` | hodnocení potravin a jeho důvody |
 | `src/lib/recipes.ts`, `recipe-book.ts` | párování s lednicí, vlastní sada receptů |
+| `src/lib/live-update.ts` | živé aktualizace z GitHubu |
 | `src/lib/foods.json` | obecné potraviny, generuje `scripts/foods.mjs` |
 | `src/looks/<verze>/` | obrazovky a styly tří verzí vzhledu, viz [kapitola 12](docs/navrh/12-vzhled.md) |
 | `src/components/` | data a akce společné všem verzím, i chování skeneru (`use-scan.ts`) a zápisu větou (`use-meal.ts`) |
