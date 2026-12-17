@@ -6,7 +6,7 @@ import { FOODS, foodById, guessFood, resolve, searchFoods, type Item } from "@/l
 import { daysLeft, formatAmount, freshness, packsOf, take, tilesOf, urgency, usable, wasted } from "@/lib/fridge";
 import { linesOf } from "@/lib/lines";
 import { foodRef, productRef, type Change, type Eat, type Health, type Kinds, type Move, type Price, type Product, type Stock } from "@/lib/model";
-import { bodyModel, eatRecord, lossBlocked, STOCK_NUTRIENTS, targetsFor, weekBudget, weekWatch, type Diary } from "@/lib/nutrition";
+import { bodyModel, eatRecord, enoughOf, fromHome, lossBlocked, STOCK_NUTRIENTS, targetsFor, weekBudget, weekWatch, type Diary } from "@/lib/nutrition";
 import { labelProblem, parseProduct } from "@/lib/off";
 import { bag, bodyOf, floor, pan, poseOf, settle, step } from "@/lib/pile";
 import { portionOf, quote, suspicious } from "@/lib/prices";
@@ -80,13 +80,19 @@ describe("Open Food Facts", () => {
       product_name_cs: "Vídeňské párky", product_quantity: "240", nova_group: 4,
       nutriments: { "energy-kcal_100g": 260, fat_100g: 22, "saturated-fat_100g": 8, carbohydrates_100g: 2, sugars_100g: 1, proteins_100g: 13, salt_100g: 2.1 },
       ingredients_text_cs: "vepřové maso, voda", additives_tags: ["en:e250"], allergens_tags: ["en:mustard", "en:neznámý"],
-      categories_tags: ["en:sausages"], image_front_small_url: "https://zly.example/x.jpg",
+      categories_tags: ["en:sausages"], image_front_url: "https://zly.example/x.jpg",
     });
     expect(p).toMatchObject({ food: "parky", g: 240, additives: ["e250"], allergens: ["mustard"], img: undefined });
     expect(parseProduct({ product_name: "X", nutriments: { "energy-kcal_100g": 1500 } })?.n).toBeUndefined();
     expect(parseProduct({ product_name: "X" })?.additives).toBeUndefined();
     expect(parseProduct({})).toBeUndefined();
+    expect(parseProduct({ image_front_url: "https://zly.example/x.jpg" })).toBeUndefined();
     expect(labelProblem({ kcal: 1088, fat: 22, carbs: 2, protein: 13 })).toMatch(/kJ|kcal/);
+  });
+
+  it("fotku nechá, i když databáze nezná jméno", () => {
+    const img = "https://images.openfoodfacts.org/images/products/859/front_cs.4.400.jpg";
+    expect(parseProduct({ image_front_url: img })).toMatchObject({ name: "", img });
   });
 });
 
@@ -256,6 +262,18 @@ describe("výživa", () => {
     expect(m.levels.magnesium.over).toBe(true);
     const skipped = bodyModel(diary(eats, { supplements: { p: pill }, days: { "2026-12-16": { skipped: ["p"] } } }), targets, NOW);
     expect(skipped.levels.magnesium.over).toBe(false);
+  });
+
+  it("pozná, čeho je dnes málo, a doplní to z toho, co je doma", () => {
+    const m = bodyModel(diary([{ ...exact(0), n: { ...targets.daily, vitC: 0 } }]), targets, NOW);
+    const list = enoughOf(m, targets, true);
+    expect(list).toHaveLength(STOCK_NUTRIENTS.length - 1);
+    expect(list.filter((x) => !x.enough).map((x) => x.n)).toEqual(["vitC"]);
+
+    const home = (id: string): Stock => ({ food: id, g: 500, place: "lednice", owner: null, by: "u", at: at(1) });
+    const packs = packsOf({ a: home("sunka"), b: home("paprika") }, {}, {});
+    expect(fromHome(list, packs, targets)).toMatchObject({ n: "vitC", packs: [{ key: "b" }] });
+    expect(fromHome(list, packs.filter((p) => p.key === "a"), targets)).toBeUndefined();
   });
 
   it("přestřelená sobota se rozloží, ale ne pod spodní hranici", () => {

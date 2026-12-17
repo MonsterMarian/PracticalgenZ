@@ -27,6 +27,15 @@ export const FOODS = raw as Food[];
 const BY_ID = new Map(FOODS.map((f) => [f.id, f]));
 export const foodById = (id: string | undefined): Food | undefined => (id ? BY_ID.get(id) : undefined);
 
+/** Co mívá doma skoro každý, a kolik gramů se toho běžně kupuje. Nejdřív věci, které čárový kód nemají. */
+export const START: [string, number][] = [
+  ["brambory", 1000], ["cibule", 500], ["cesnek", 60], ["mrkev", 500], ["rajce", 400], ["okurka", 350], ["paprika", 300], ["salat", 200],
+  ["banan", 600], ["jablko", 750], ["citron", 160], ["pomeranc", 600], ["rohlik", 215], ["chleb", 500], ["vejce", 550], ["kureci-prsa", 500],
+  ["mleko", 1000], ["maslo", 250], ["eidam", 200], ["jogurt", 150], ["sunka", 100], ["testoviny", 500], ["ryze", 500], ["vlocky", 500],
+  ["tunak", 130], ["cocka", 500], ["rajcata-konzerva", 400], ["mrazena-zelenina", 400],
+];
+export const USUAL_PACK = new Map(START);
+
 /** Výrobek, obecná potravina i volný text ve stejném tvaru, se kterým počítá zbytek appky. */
 export interface Item {
   ref: Ref;

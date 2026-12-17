@@ -26,11 +26,12 @@ Sdílený projekt Supabase s MicroWins a BetterNotes, takže platí stejný úč
 | `src/lib/model.ts` | druhy záznamů a výčty |
 | `src/lib/store.ts` | kopie v telefonu, synchronizace, domácnost |
 | `src/lib/nutrition.ts` | cíle a zásoby v těle |
+| `src/lib/spoken.ts`, `dictation.ts` | zápis jídla řečí: věta → suroviny a gramy |
 | `src/lib/quality.ts` | hodnocení potravin a jeho důvody |
 | `src/lib/recipes.ts`, `recipe-book.ts` | párování s lednicí, vlastní sada receptů |
 | `src/lib/foods.json` | obecné potraviny, generuje `scripts/foods.mjs` |
 | `src/looks/<verze>/` | obrazovky a styly tří verzí vzhledu, viz [kapitola 12](docs/navrh/12-vzhled.md) |
-| `src/components/` | data a akce společné všem verzím |
+| `src/components/` | data a akce společné všem verzím, i chování skeneru (`use-scan.ts`) a zápisu větou (`use-meal.ts`) |
 
 ## Zdroje dat
 

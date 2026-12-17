@@ -4,12 +4,13 @@
 | Režim | MVP | Co dělá |
 |---|---|---|
 | **Kód** | ano | čárový kód → výrobek |
+| **Mám doma** | ano | naplnění lednice: každý kód se hned uloží, bez ptaní |
 | **Vybalit nákup** | ano | sériové skenování celé tašky najednou |
 | **Bez kódu** | ano | mřížka obecných potravin (ovoce, zelenina, pečivo) + množství |
 | **Účtenka** | po MVP | fotka účtenky → všechny položky i ceny najednou |
 | **Fotka jídla** | po MVP | fotka talíře → odhad jídla a porce |
 
-Tlačítko **Skenovat** je na hlavní obrazovce a v liště vždy. Otevře rovnou kameru v režimu Kód, přepínač režimů je dole.
+Tlačítko **Skenovat** je na hlavní obrazovce a v liště vždy. Otevře rovnou kameru, přepínač režimů je nahoře.
 
 ## Režim Kód — krok za krokem
 1. **Kamera čte kód** (nativní ML Kit, offline). Po přečtení telefon zavibruje.
@@ -27,6 +28,17 @@ Tlačítko **Skenovat** je na hlavní obrazovce a v liště vždy. Otevře rovno
 5. **Potvrdit** → krátká potvrzovací zpráva s **Zpět** a kamera je hned připravená na další kód.
 
 **Když výrobek už v lednici je** (stejný kód): appka se zeptá **„Máš ho už v lednici. Je to nový kus, nebo jíš z toho, co tam je?“** Tím se zabrání zdvojení.
+
+## Mám doma — krok za krokem
+Pro první spuštění a velkou inventuru. Dokud appka nezná nic doma, otevře se skener rovnou tady.
+1. Každý přečtený kód se **hned uloží** s velikostí balení a fotkou, místo a trvanlivost se odhadnou. Kamera běží dál. Kód držený před kamerou se počítá jednou.
+2. Když databáze nezná velikost balení, zeptá se jen na ni. Když nezná výrobek, stačí název a jde ho vyfotit.
+3. **Bez kódu:** mřížka věcí, které kód nemají. Ťuknutí přidá, druhé ubere.
+4. Ťuknutím na přidanou věc se upraví, kolik jí zbývá (načaté balení).
+
+Open Food Facts pustí 15 dotazů za minutu, při překročení appka chvíli počká a zkusí to sama znovu.
+
+**Fotky** se stáhnou jednou a zůstanou v telefonu (`src/lib/photos.ts`). Než dorazí, je vidět kresba podobné potraviny. Vlastní fotka se ukládá k výrobku, takže ji vidí i spolubydlící.
 
 ## Vybalit nákup — krok za krokem
 Pro chvíli, kdy člověk přijde s taškou a chce všechno naházet do lednice.

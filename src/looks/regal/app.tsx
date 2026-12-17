@@ -63,7 +63,7 @@ function Home() {
     <>
       {tab === "today" ? (
         <TodayScreen
-          onProfile={() => go("profile")} onFridge={() => go("fridge")}
+          onProfile={() => go("profile")} onFridge={() => go("fridge")} onScan={() => go("scan")}
           onFill={(n) => {
             go("recipes");
             setFill(n);

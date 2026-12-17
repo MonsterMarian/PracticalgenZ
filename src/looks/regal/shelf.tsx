@@ -2,28 +2,25 @@
 
 import { useState } from "react";
 import type { Item } from "@/lib/foods";
+import { usePhoto } from "@/lib/photos";
 import { czk } from "@/lib/prices";
 import type { Quality } from "@/lib/quality";
 
 /** Fotka výrobku, jinak kresba potraviny, u volného textu jeho první písmeno. Stojí na spodní hraně. */
 export function Picture({ item, className = "size-14" }: { item: Pick<Item, "name" | "img" | "icon">; className?: string }) {
-  const [photo, setPhoto] = useState(false);
+  const photo = usePhoto(item.img);
   const [missing, setMissing] = useState(false);
   return (
     <span aria-hidden className={`relative flex shrink-0 items-end justify-center ${className}`}>
-      {photo ? null : item.icon && !missing ? (
+      {photo ? (
+        <img src={photo} alt="" className="absolute bottom-0 max-h-full max-w-full rounded-[0.3rem] bg-white shadow-[0_0_0_1px_rgb(10_30_24/0.1)]" />
+      ) : item.icon && !missing ? (
         <img src={`/food-regal/${item.icon}.svg`} alt="" decoding="async" onError={() => setMissing(true)} className="size-full object-contain object-bottom" />
       ) : (
         <span className="display grid aspect-square h-3/4 -rotate-3 place-items-center rounded-sm bg-accent text-[1.75em] leading-none text-accent-foreground shadow-sm">
           {item.name.slice(0, 1).toUpperCase()}
         </span>
       )}
-      {item.img ? (
-        <img
-          src={item.img} alt="" loading="lazy" onLoad={() => setPhoto(true)}
-          className={`absolute bottom-0 max-h-full max-w-full rounded-[0.3rem] bg-white shadow-[0_0_0_1px_rgb(10_30_24/0.1)] ${photo ? "" : "opacity-0"}`}
-        />
-      ) : null}
     </span>
   );
 }

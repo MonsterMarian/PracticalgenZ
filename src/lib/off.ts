@@ -3,9 +3,10 @@ import { ALLERGENS, type Allergen, type Nutrient, type Nutrients, type Product }
 
 /** Open Food Facts, licence ODbL: uvedení zdroje je v Profilu. */
 const API = "https://world.openfoodfacts.org/api/v2/product";
+// `quantity` appka nečte, ale když se o něj neřekne, server vedle `nutriments` zamlčí i `product_quantity`.
 const FIELDS = [
-  "product_name", "product_name_cs", "brands", "product_quantity", "nutriments", "additives_tags", "allergens_tags",
-  "nova_group", "ingredients_text", "ingredients_text_cs", "categories_tags", "image_front_small_url",
+  "product_name", "product_name_cs", "brands", "quantity", "product_quantity", "nutriments", "additives_tags", "allergens_tags",
+  "nova_group", "ingredients_text", "ingredients_text_cs", "categories_tags", "image_front_url",
 ].join(",");
 
 const NUTRIMENTS: Record<string, Nutrient> = {
@@ -43,11 +44,13 @@ const text = (x: unknown) => (typeof x === "string" && x.trim() ? x.trim() : und
 const number = (x: unknown) => (x !== undefined && x !== null && x !== "" && Number.isFinite(Number(x)) ? Number(x) : undefined);
 const list = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : []);
 
-/** Databázi píšou dobrovolníci, takže se z ní bere jen to, co má správný tvar a dává smysl. */
+/** Databázi píšou dobrovolníci, takže se z ní bere jen to, co má správný tvar a dává smysl. Když znají jen fotku, je jméno prázdné. */
 export function parseProduct(p: Json): Product | undefined {
   const brand = text(p.brands)?.split(",").at(-1)?.trim();
-  const name = text(p.product_name_cs) ?? text(p.product_name) ?? brand;
-  if (!name) return undefined;
+  const image = text(p.image_front_url);
+  const img = image?.startsWith("https://images.openfoodfacts.org/") ? image : undefined;
+  const name = text(p.product_name_cs) ?? text(p.product_name) ?? brand ?? "";
+  if (!name && !img) return undefined;
   const raw = (p.nutriments ?? {}) as Json;
   const label: Nutrients = {};
   for (const [field, key] of Object.entries(NUTRIMENTS)) {
@@ -55,16 +58,16 @@ export function parseProduct(p: Json): Product | undefined {
     if (value !== undefined) label[key] = value;
   }
   const ingredients = text(p.ingredients_text_cs) ?? text(p.ingredients_text);
-  const image = text(p.image_front_small_url);
+
   const fruitVeg = number(raw["fruits-vegetables-legumes-estimate-from-ingredients_100g"]);
   const nova = number(p.nova_group);
   const alcohol = number(raw.alcohol_100g);
   const g = number(p.product_quantity);
   const categories = list(p.categories_tags);
   return {
-    name,
+    name: name.charAt(0).toUpperCase() + name.slice(1),
     brand,
-    img: image?.startsWith("https://images.openfoodfacts.org/") ? image : undefined,
+    img,
     g: g && g > 0 && g < 100_000 ? g : undefined,
     n: Object.keys(label).length && !labelProblem(label) ? label : undefined,
     food: categories.includes("en:waters") ? "voda" : guessFood(name)?.id,
@@ -80,9 +83,18 @@ export function parseProduct(p: Json): Product | undefined {
   };
 }
 
+/** Server pustí 15 dotazů za minutu. Kdo skenuje celou lednici, na ten další chvíli počká. */
+const TOO_MANY = 429;
+const WAIT_MS = 5000;
+const TRIES = 4;
+
 /** `null` = kód v databázi není. Bez signálu vyhodí chybu. */
-export async function lookup(ean: string): Promise<Product | null> {
+export async function lookup(ean: string, tries = TRIES): Promise<Product | null> {
   const res = await fetch(`${API}/${ean}.json?fields=${FIELDS}`, { signal: AbortSignal.timeout(8000) });
+  if (res.status === TOO_MANY && tries > 1) {
+    await new Promise((done) => setTimeout(done, WAIT_MS));
+    return lookup(ean, tries - 1);
+  }
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Open Food Facts: ${res.status}`);
   const body = (await res.json()) as { status?: number; product?: Json };

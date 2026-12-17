@@ -84,7 +84,7 @@ MVP uzavře celou smyčku bez placené AI.
 3. Lednice s pohyby, spotřebou, „vyhozeno“, zbytky a kontrolou lednice.
 4. Obrázkový nákupní seznam: Často kupuju, dokončení nákupu do lednice.
 5. Ceny: ruční zadání, předvyplnění z posledního nákupu, historie a stáří ceny.
-6. Bary: energie, makra a 10 klíčových mikroživin s modelem zásob; profil a cíl (všechno nepovinné); doplňky stravy („beru denně“), voda a Moje jídla.
+6. Bary: energie, makra a 12 hlídaných živin s modelem zásob; zápis jídla jednou větou; profil a cíl (všechno nepovinné); doplňky stravy („beru denně“), voda a Moje jídla.
 6b. Novinky v domácnosti jen uvnitř appky (bez push).
 6c. Hodnocení kvality: skóre, tři dílčí proužky, ~40 důvodů s účinky a zdroji, varování „Pro tebe“. Lepší alternativy až po MVP.
 7. Recepty: databáze plus vlastní recepty domácnosti, řazení podle lednice, filtr ceny a vybavení, „uvařeno“.

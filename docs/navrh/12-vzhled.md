@@ -11,7 +11,7 @@ Appka má tři verze vzhledu a přepínají se v nastavení (část **Vzhled**).
 ## Co je společné a co ne
 
 - Každá verze má vlastní obrazovky a vlastní `look.css`. Všechno v něm platí jen pod `:root[data-look="…"]` a klíčové snímky mají předponu verze, takže se verze neovlivní.
-- Data, výpočty a akce jsou společné: `src/lib`, `src/components/app-context.tsx`, `app-actions.ts`, `choices.ts`. Co počítá nebo zapisuje, patří tam, ne do obrazovky jedné verze.
+- Data, výpočty a akce jsou společné: `src/lib`, `src/components/app-context.tsx`, `app-actions.ts`, `choices.ts`, skener `use-scan.ts`, zápis větou `use-meal.ts`. Co počítá nebo zapisuje, patří tam, ne do obrazovky jedné verze.
 - Volbu drží `src/lib/look.ts` v telefonu, spolubydlícím se nepřepne. Po přepnutí se appka načte znovu. Do telefonu se načte jen kód zvolené verze.
 
 **Smazání verze:** smazat její složku, řádek v `LOOKS`, v `APPS` (`src/app/page.tsx`), v `SKETCHES` (`look-switch.tsx`) a import v `globals.css`. Na zapomenuté místo ukáže kontrola typů. `public/food-regal` používá Regál i Klasika, `public/food` jen Samolepky.
@@ -22,10 +22,10 @@ Směr: **appka, kterou uživatel už umí ovládat.** Rozložení, zaoblení, li
 
 | Obrazovka | Co je první | Hlavní tlačítko |
 |---|---|---|
-| **Lednice** (start) | „Spotřebuj brzy“, pod tím místa | Skenovat |
+| **Přehled** (start) | „Máš dost?“ X z 12, pak kruh s energií a jídla dne | Řekni, co jíš |
+| **Lednice** | „Spotřebuj brzy“, pod tím místa | Skenovat |
 | **Nákup** | oddělení v pořadí obchodu, dole „V košíku“ a součet | Přidat, pak Zaplaceno |
 | **Recepty** | co uvaříš hned | Mám uvařeno (v receptu) |
-| **Jídelníček** | kruh se zbývající energií, bílkoviny, voda | Zapsat jídlo |
 
 Nastavení je pod ozubeným kolem vpravo nahoře jako celá obrazovka, stejně jako jinde. Novinky domácnosti mají zvonek jen tehdy, když nějaká domácnost je.
 

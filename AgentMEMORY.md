@@ -1,6 +1,6 @@
 # AgentMEMORY — practic GenZ
 
-Aktualizováno: 2026-12-17 11:10
+Aktualizováno: 2026-12-17 16:10
 
 ## Cíl repa
 Android appka pro „broke“ studenty a lidi na začátku kariéry. Tři funkce:
@@ -18,15 +18,18 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`).
 
 ## Hotovo
 - Účet, skener (kód, vybalit nákup, bez kódu), lednice, jídelníček se zásobami v těle, recepty (30 vlastních + vlastní domácnosti), nákup, ceny, kvalita, domácnost, profil, export a smazání dat.
-- Ověřeno: 77 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
+- Nový uživatel: úvod vede rovnou do skeneru „Mám doma“, přehled začíná otázkou „Máš dost?“ (12 živin), recepty jsou až na konci, jídlo jde zapsat jednou větou (hlas nebo text) a ubere se z lednice. Fotky výrobků zůstávají v telefonu. Ve všech třech vzhledech.
+- Ověřeno: 101 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
 - Ověřeno na telefonu (Redmi 12, Android 15, HyperOS): všechny tři vzhledy, klávesnice, tlačítko Zpět, plynulost, dotaz na kameru.
-- Neověřeno: čtení kódů skutečnou kamerou, haptika, ostrá Supabase.
+- Neověřeno: čtení kódů skutečnou kamerou, hlas skutečným mikrofonem, focení výrobku v telefonu, haptika, ostrá Supabase.
 
 ## Další kroky
-1. Uživatel: appka je v telefonu, vyzkoušet skener a vybrat vzhled.
+1. Uživatel: nainstalovat novou APK, vyzkoušet skener a hlas, vybrat vzhled.
 2. Potvrdit nebo změnit prozatímní odpovědi na otázky 1–5 (níže).
-3. Vynecháno z návrhu: OTA, push a lokální notifikace, QR pozvánka, vlastní fotky, účtenky a fotky jídel přes AI, Health Connect, Realtime (místo něj dotaz po 10 s na otevřeném seznamu).
+3. Vynecháno z návrhu: OTA, push a lokální notifikace, QR pozvánka, účtenky a fotky jídel přes AI, Health Connect, Realtime (místo něj dotaz po 10 s na otevřeném seznamu).
 ## Rozhodnutí a poznámky
+- **Hlas je rozpoznávač telefonu + pravidla, ne jazykový model.** Uživatel řekl „AI“, ale platí i „provoz zdarma“ a „AI službu řeší uživatel později“. Skutečný model by potřeboval jeho klíč a funkci na serveru; vstup i výstup `understand()` v `spoken.ts` by zůstal stejný.
+- Open Food Facts: `product_quantity` přijde jen tehdy, když se spolu s `nutriments` žádá i `quantity`. Server s fotkami bývá pomalý (6–60 s).
 - Osobní projekt, programují AI agenti (Claude + jiná AI). Jen **Android**, jen **CZ**. Provoz zdarma (AI službu řeší uživatel později).
 - Uživatel chce plán **detailní** — postupy krok za krokem, okrajové případy, jak se data mění v čase. Povrchní seznam funkcí nestačí.
 - **DB + přihlášení [U]:** sdílený Supabase projekt s MicroWins (MW) a BetterNotes (BN): `mgxbvayypbrrbdzurgcj`. MW = `C:\Users\mvystavel\Grav-Projekty\Android\MicroWins`, BN = `...\Android\BetterNotes`. E-mail + heslo, Confirm email vypnuté, žádný Google login. Vzory: `MicroWins/DATABAZE.md`, `src/lib/account.ts`, `src/lib/sync*.ts`, `supabase/schema.sql`.
@@ -40,6 +43,7 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`).
 - Fáze 1 „kopírování konkurence“ = přebírat nápady a UX, ne kód/grafiku/texty.
 
 ## Log
+- 2026-12-17 16:10 — „víc intuitivní pro nové, hodně skenovat, fotky, recepty nejsou hlavní, jestli má dost, hlas jako v Better Notes“ → viz Hotovo; opraveno i mizení velikosti balení z Open Food Facts a zastavená synchronizace po přepnutí vzhledu.
 - 2026-12-10 10:43 — zadání nápadu + odpovědi na 10 otázek → založena paměť s rozhodnutími.
 - 2026-12-10 10:56 — odpovědi na domácnost/ceny/model zásob → specifikace v1.
 - 2026-12-10 11:03 — „přihlášení přes DB z MW a BN“ + „seznam podobných appek“ → spec na sdílený Supabase; docs/podobne-aplikace.md.

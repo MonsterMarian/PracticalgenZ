@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { boughtChanges, knownPrice, stockChange } from "@/components/app-actions";
+import { boughtChanges, knownPrice, stockChange, type Bought } from "@/components/app-actions";
 import { eatChange, newsChange, priceChange, useApp } from "@/components/app-context";
 import { amountOf, bigSticker, EatPreview, ItemDetail, ItemPicker, ItemTitle, ShopSelect } from "@/looks/samolepky/item-parts";
 import { Picture, Price } from "@/looks/samolepky/sticker";
@@ -177,12 +177,6 @@ export function AddFlow({ itemRef, grams, start, onClose, onEatExisting }: {
 
 // --- shrnutí nákupu ---------------------------------------------------------------------------
 
-export interface Bought {
-  ref: Ref;
-  count: number;
-  g?: number;
-  mine?: boolean;
-}
 
 interface Line extends Bought {
   /** Zboží od pultu může být v tašce dvakrát s jinou vahou. */

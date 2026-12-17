@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, Plus } from "lucide-react";
-import { boughtChanges, knownPrice, stockChange } from "@/components/app-actions";
+import { boughtChanges, knownPrice, stockChange, type Bought } from "@/components/app-actions";
 import { eatChange, newsChange, priceChange, useApp } from "@/components/app-context";
 import { Tile } from "@/looks/klasik/food";
 import { amountOf, EatPreview, ItemDetail, ItemHeader, ItemPicker, ShopSelect } from "@/looks/klasik/item-parts";
@@ -175,12 +175,6 @@ export function AddFlow({ itemRef, grams, start, onClose, onEatExisting }: {
 
 // --- shrnutí nákupu ---------------------------------------------------------------------------
 
-export interface Bought {
-  ref: Ref;
-  count: number;
-  g?: number;
-  mine?: boolean;
-}
 
 interface Line extends Bought {
   /** Zboží od pultu může být v tašce dvakrát s jinou vahou. */

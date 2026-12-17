@@ -2,7 +2,7 @@
 
 export const NUTRIENTS = [
   "kcal", "protein", "carbs", "fat", "fiber", "water", "salt", "sugar", "satfat",
-  "vitC", "vitD", "b12", "folate", "iron", "calcium", "magnesium", "potassium",
+  "vitA", "vitC", "vitD", "b12", "folate", "iron", "calcium", "magnesium", "potassium", "zinc",
 ] as const;
 export type Nutrient = (typeof NUTRIENTS)[number];
 export type Nutrients = Partial<Record<Nutrient, number>>;

@@ -1,104 +1,37 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useApp } from "@/components/app-context";
-import { AddFlow, Checkout, type Bought } from "@/looks/samolepky/add-flow";
+import { SCAN_MODES, useScan } from "@/components/use-scan";
+import { AddFlow, Checkout } from "@/looks/samolepky/add-flow";
 import { TakeSheet } from "@/looks/samolepky/fridge-screen";
-import { amountOf, bigSticker, ItemPicker, ItemTitle, ProductForm } from "@/looks/samolepky/item-parts";
+import { amountOf, bigSticker, FoodGrid, ItemPicker, ItemTitle, PictureGrid, ProductForm, SearchBox } from "@/looks/samolepky/item-parts";
 import { Bag } from "@/looks/samolepky/pile";
-import { Button, Field, IconButton, NumberField, Segments, Sheet, Toast } from "@/looks/samolepky/ui";
-import { readCode } from "@/lib/ean";
-import { paint, tick, type Color } from "@/lib/feel";
-import { tilesOf } from "@/lib/fridge";
-import { change, productRef, type Ref } from "@/lib/model";
-import { lookup } from "@/lib/off";
-import { hasCamera, openCameraSettings, startScanner } from "@/lib/scanner";
-import { commit } from "@/lib/store";
+import { AmountPicker, Button, Field, IconButton, NumberField, Segments, Sheet, Toast } from "@/looks/samolepky/ui";
+import { paint, type Color } from "@/lib/feel";
+import { START } from "@/lib/foods";
+import { tilesOf, type Pack } from "@/lib/fridge";
+import { foodRef, type Ref } from "@/lib/model";
+import { openCameraSettings } from "@/lib/scanner";
 
-type Mode = "code" | "unpack";
-type Step =
-  | { kind: "add"; ref: Ref; g?: number }
-  | { kind: "existing"; ref: Ref }
-  | { kind: "pick"; weighed?: boolean }
-  | { kind: "type" }
-  | { kind: "weight"; ref: Ref }
-  | { kind: "create"; ean: string; offline: boolean }
-  | { kind: "checkout" };
-
-/** `color` je barva místa, ze kterého se sem přišlo. */
-export function ScanScreen({ color, onClose }: { color: Color; onClose: () => void }) {
-  const app = useApp();
+/** `color` je barva místa, ze kterého se sem přišlo. `first` je první spuštění: jediný úkol je naplnit lednici. */
+export function ScanScreen({ color, first, onClose }: { color: Color; first?: boolean; onClose: () => void }) {
   useLayoutEffect(() => paint(color), [color]);
-  const [mode, setMode] = useState<Mode>("code");
-  const [step, setStep] = useState<Step>();
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [bag, setBag] = useState<Bought[]>([]);
-  const [denied, setDenied] = useState(false);
-  const camera = hasCamera() && !denied;
-
-  const choose = (ref: Ref, g?: number) => {
-    if (mode === "code") {
-      setStep({ kind: "add", ref, g });
-      return;
-    }
-    setStep(undefined);
-    tick();
-    setBag((old) => (old.some((b) => b.ref === ref && b.g === g)
-      ? old.map((b) => (b.ref === ref && b.g === g ? { ...b, count: b.count + 1 } : b))
-      : [{ ref, count: 1, g }, ...old]));
-  };
-
-  const find = async (raw: string) => {
-    setMessage("");
-    setStep(undefined);
-    const code = readCode(raw);
-    if (code.kind === "notFood") return setMessage("Tohle není potravina.");
-    if (code.kind === "invalid") return setMessage("Kód nesedí, zkus to ještě jednou.");
-    if (code.kind === "weighed") return setStep({ kind: "pick", weighed: true });
-    if (app.state.product[code.ean]) return choose(productRef(code.ean));
-    setBusy(true);
-    try {
-      const found = await lookup(code.ean);
-      if (!found) return setStep({ kind: "create", ean: code.ean, offline: false });
-      commit([change("product", code.ean, found)]);
-      choose(productRef(code.ean));
-    } catch {
-      setStep({ kind: "create", ean: code.ean, offline: true });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const onCode = useRef(find);
-  useEffect(() => {
-    onCode.current = async (code) => {
-      if (!busy && !step) await find(code);
-    };
-  });
-  useEffect(() => {
-    if (!hasCamera()) return;
-    let off = false;
-    const running = startScanner((code) => void onCode.current(code));
-    running.then((stop) => !stop && !off && setDenied(true)).catch(() => setMessage("Kameru se nepodařilo spustit. Kód můžeš opsat."));
-    return () => {
-      off = true;
-      void running.then((stop) => stop?.()).catch(() => undefined);
-    };
-  }, []);
-
-  const total = bag.reduce((s, b) => s + b.count, 0);
+  const scan = useScan();
+  const { app, mode, step, setStep, close, busy, camera, denied, bag, setBag, added } = scan;
+  const total = mode === "home" ? added.length : bag.reduce((s, b) => s + b.count, 0);
   const tile = step?.kind === "existing" ? tilesOf(app.mine).find((t) => t.ref === step.ref) : undefined;
+  const pack = step?.kind === "left" ? added.find((p) => p.key === step.key) : undefined;
   return (
     <>
       <main className="night fixed inset-0 z-10 mx-auto flex max-w-[34rem] flex-col" style={camera ? { background: "transparent" } : undefined}>
         <header className="relative z-1 flex items-center gap-3 px-5 pb-3 pt-[calc(0.875rem+var(--safe-top))]">
-          <h1 className="wide flex-1 title">{mode === "code" ? "Co to je?" : total ? `V síťovce ${total}` : "Vybalit nákup"}</h1>
+          <h1 className="wide flex-1 title">{mode === "code" ? "Co to je?" : mode === "home" ? "Co máš doma?" : total ? `V síťovce ${total}` : "Vybalit nákup"}</h1>
           <IconButton label="Zavřít skener" onClick={onClose}><X size={24} strokeWidth={3} /></IconButton>
         </header>
         <div className="relative z-1 px-5">
-          <Segments label="Režim" options={[["code", "Jedna věc"], ["unpack", "Vybalit nákup"]]} value={mode} onChange={setMode} />
+          {first ? <p className="text-lg leading-snug">Vezmi telefon k lednici, mrazáku a spíži a projdi je věc po věci.</p> : <Segments label="Režim" options={SCAN_MODES} value={mode} onChange={scan.setMode} />}
         </div>
 
         <div className="relative grid min-h-48 flex-1 place-items-center overflow-hidden px-5 py-6">
@@ -112,19 +45,19 @@ export function ScanScreen({ color, onClose }: { color: Color; onClose: () => vo
               <Button onClick={() => void openCameraSettings()}>Povolit kameru</Button>
             </div>
           ) : (
-            <div className="w-full max-w-80"><CodeForm key={total} busy={busy} onFind={find} /></div>
+            <div className="w-full max-w-80"><CodeForm key={total} busy={busy} onFind={scan.find} /></div>
           )}
         </div>
 
         <div className="relative z-1 flex flex-col gap-4 pb-[calc(1.25rem+var(--safe-bottom))]">
-          <p role="status" className="min-h-6 px-5 text-center text-lg font-semibold">
-            {busy ? "Hledám výrobek…" : message || (mode === "unpack" ? (bag.length ? "" : "Skenuj jednu věc za druhou.") : camera ? "Namiř na čárový kód." : "")}
-          </p>
-          {mode === "unpack" ? (
+          <p role="status" className="min-h-6 px-5 text-center text-lg font-semibold">{scan.status}</p>
+          {mode === "code" ? null : (
             <div className="px-5 pt-14">
               <Bag
                 height={camera ? 190 : 150}
-                things={bag.flatMap((b) => {
+                things={mode === "home" ? added.map((p) => ({
+                  id: p.key, item: p.item, label: `Upravit: ${p.item.name}, ${amountOf(p.item, p.left)}`, onClick: () => setStep({ kind: "left", key: p.key }),
+                })) : bag.flatMap((b) => {
                   const item = app.item(b.ref);
                   return item ? [{
                     id: `${b.ref}|${b.g}`, item, label: `Ubrat ${item.name}`, mark: b.g ? amountOf(item, b.g * b.count) : b.count > 1 ? `${b.count}×` : undefined,
@@ -133,37 +66,47 @@ export function ScanScreen({ color, onClose }: { color: Color; onClose: () => vo
                 })}
               />
             </div>
-          ) : null}
+          )}
           <div className="flex gap-3 px-5 [&>*]:flex-1 [&>*]:px-3">
             <Button look="soft" onClick={() => setStep({ kind: "pick" })}>Bez kódu</Button>
             {camera || denied ? <Button look="soft" onClick={() => setStep({ kind: "type" })}>Opsat kód</Button> : null}
             {mode === "unpack" ? <Button disabled={!bag.length} onClick={() => setStep({ kind: "checkout" })}>Vybaleno</Button> : null}
+            {mode === "home" ? <Button disabled={!total} onClick={onClose}>{total ? `Hotovo (${total})` : "Hotovo"}</Button> : null}
           </div>
         </div>
         <Toast fresh />
       </main>
 
-      {step?.kind === "type" ? <Sheet title="Opsat kód" onClose={() => setStep(undefined)}><CodeForm busy={busy} onFind={find} /></Sheet> : null}
-      {step?.kind === "pick" ? (
+      {step?.kind === "type" ? <Sheet title="Opsat kód" onClose={close}><CodeForm busy={busy} onFind={scan.find} /></Sheet> : null}
+      {step?.kind === "pick" && mode === "home" && !step.weighed ? <HomePicker added={added} onPick={scan.toggle} onClose={close} /> : step?.kind === "pick" ? (
         <ItemPicker
-          title={step.weighed ? "Od pultu. Co to je?" : "Co to je?"} onClose={() => setStep(undefined)}
-          onPick={(ref) => (mode === "unpack" || step.weighed ? setStep({ kind: "weight", ref }) : choose(ref))}
+          title={step.weighed ? "Od pultu. Co to je?" : "Co to je?"} onClose={close}
+          onPick={(ref) => (mode === "unpack" || step.weighed ? setStep({ kind: "weight", ref }) : scan.choose(ref))}
         />
       ) : null}
-      {step?.kind === "weight" ? <WeightSheet itemRef={step.ref} onClose={() => setStep(undefined)} onDone={(g) => choose(step.ref, g)} /> : null}
+      {step?.kind === "weight" ? <WeightSheet itemRef={step.ref} onClose={close} onDone={(g) => scan.choose(step.ref, g)} /> : null}
       {step?.kind === "create" ? (
-        <ProductForm productKey={step.ean} offline={step.offline} onClose={() => setStep(undefined)} onSaved={(ref) => choose(ref)} />
+        <ProductForm productKey={step.ean} initial={step.draft} offline={step.offline} onClose={close} onSaved={(ref) => scan.choose(ref)} />
       ) : null}
       {step?.kind === "add" ? (
-        <AddFlow itemRef={step.ref} grams={step.g} onClose={() => setStep(undefined)} onEatExisting={() => setStep({ kind: "existing", ref: step.ref })} />
+        <AddFlow itemRef={step.ref} grams={step.g} onClose={close} onEatExisting={() => setStep({ kind: "existing", ref: step.ref })} />
       ) : null}
-      {tile ? <TakeSheet tile={tile} onClose={() => setStep(undefined)} /> : null}
+      {pack ? (
+        <LeftSheet
+          pack={pack} onClose={close} onSave={(g) => scan.setLeft(pack, g)}
+          onRemove={() => {
+            scan.remove(pack.key);
+            close();
+          }}
+        />
+      ) : null}
+      {tile ? <TakeSheet tile={tile} onClose={close} /> : null}
       {step?.kind === "checkout" ? (
         <Checkout
-          bought={bag} onClose={() => setStep(undefined)}
+          bought={bag} onClose={close}
           onSaved={() => {
             setBag([]);
-            setStep(undefined);
+            close();
           }}
         />
       ) : null}
@@ -171,6 +114,32 @@ export function ScanScreen({ color, onClose }: { color: Color; onClose: () => vo
   );
 }
 
+/** Ovoce, zelenina a pečivo kód nemají, tak se doma jen ťukají. */
+function HomePicker({ added, onPick, onClose }: { added: Pack[]; onPick: (ref: Ref) => void; onClose: () => void }) {
+  const app = useApp();
+  const [query, setQuery] = useState("");
+  const taken = (ref: Ref) => added.some((p) => p.item.ref === ref);
+  return (
+    <Sheet title="Co máš bez kódu?" onClose={onClose} footer={<Button className="flex-1" onClick={onClose}>Zpátky ke skenování</Button>}>
+      <p className="-mt-2 leading-snug">Odlep všechno, co doma je. Množství odhadnu a kdykoli ho upravíš.</p>
+      <SearchBox value={query} onChange={setQuery} placeholder="Něco jiného, třeba avokádo" />
+      {query ? <FoodGrid query={query} taken={taken} onPick={onPick} /> : <PictureGrid items={START.flatMap(([id]) => app.item(foodRef(id)) ?? [])} taken={taken} onPick={onPick} />}
+    </Sheet>
+  );
+}
+
+function LeftSheet({ pack, onClose, onSave, onRemove }: { pack: Pack; onClose: () => void; onSave: (g: number) => void; onRemove: () => void }) {
+  const [g, setG] = useState<number | undefined>(pack.left);
+  return (
+    <Sheet
+      title={pack.item.name} sticker={bigSticker(pack.item)} onClose={onClose}
+      footer={<><Button look="danger" className="flex-1" onClick={onRemove}>Nemám to</Button><Button className="flex-1" disabled={!g} onClick={() => g && onSave(g)}>Uložit</Button></>}
+    >
+      <ItemTitle item={pack.item} note="Kolik toho doma je? Načaté balení stačí odhadnout." />
+      <AmountPicker item={pack.item} whole={pack.stock.g} value={g} onChange={setG} />
+    </Sheet>
+  );
+}
 function CodeForm({ busy, onFind }: { busy: boolean; onFind: (code: string) => Promise<void> }) {
   const [code, setCode] = useState("");
   return (
@@ -195,7 +164,7 @@ function WeightSheet({ itemRef, onClose, onDone }: { itemRef: Ref; onClose: () =
   const [pieces, setPieces] = useState<number>();
   if (!item) return null;
   return (
-    <Sheet title={item.name} sticker={bigSticker(item)} onClose={onClose} footer={<Button className="flex-1" disabled={!g} onClick={() => g && onDone(g)}>Hodit do síťovky</Button>}>
+    <Sheet title={item.name} sticker={bigSticker(item)} onClose={onClose} footer={<Button className="flex-1" disabled={!g} onClick={() => g && onDone(g)}>Přidat</Button>}>
       <ItemTitle item={item} note="Váhu najdeš na etiketě nebo účtence." />
       <div className="flex gap-3">
         {item.unitG ? (

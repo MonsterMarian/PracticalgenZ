@@ -10,6 +10,7 @@ Směr: **regál s cenovkami.** Appka si bere řeč českého supermarketu, ktero
 | **Cenovka** (`tag`) | pod každou věcí, u cen | Bílá = v klidu. Žlutá = všimni si (končí do 3 dnů, akce). Červená = hned (dnes, prošlé). |
 | **Čárový kód** (`Barcode`) | dnešní energie, logo | Postup: snědená část je plná, zbytek bledý. |
 | **Účtenka** (`receipt`) | jídelníček dne, shrnutí nákupu | Řádky, součet dole, zubatý okraj. |
+| **Trubice** (`Tube`) | „Máš dost?“ na Dnes | Hladina = kolik z doporučení, čárka = 100 %. Zelená s fajfkou stačí, šrafovaná je odhad. |
 | **Nálepka** (`Sticker`) | kvalita | Oválek jako na jablku s číslem 0–100. |
 
 Na obrazovce je **jedno obří číslo** a **jedno žluté tlačítko**.

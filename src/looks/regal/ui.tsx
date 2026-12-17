@@ -239,9 +239,9 @@ export function AmountRow({ item, name = item.name, hint, value, onChange, onRem
   item: Item; name?: string; hint?: string; value: number | undefined; onChange: (g: number | undefined) => void; onRemove?: () => void;
 }) {
   return (
-    <li className="flex items-center gap-2 border-b py-2 last:border-0">
+    <li className="@container flex items-center gap-2 border-b py-2 last:border-0">
       <label className="flex min-w-0 flex-1 items-center gap-3">
-        <Picture item={item} className="size-12 text-xl" />
+        <Picture item={item} className="size-12 text-xl @max-2xs:hidden" />
         <span className="min-w-0 flex-1 font-semibold leading-tight">{name}{hint ? <span className="mt-0.5 block text-sm font-normal text-muted">{hint}</span> : null}</span>
         <input className="field w-21 text-right tabular-nums" {...useNumberText(value, onChange)} />
         <span className="w-5 text-muted">{item.flags.has("d") ? "ml" : "g"}</span>

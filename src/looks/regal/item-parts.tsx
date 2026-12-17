@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Search, TriangleAlert } from "lucide-react";
+import { Camera, Check, Search, TriangleAlert } from "lucide-react";
 import { priceChange, useApp } from "@/components/app-context";
+import { PhotoButton } from "@/components/photo-button";
 import { Picture, Price, Sticker } from "@/looks/regal/shelf";
 import { Bar, Button, Choice, Field, NumberField, Section, Sheet } from "@/looks/regal/ui";
 import { notify } from "@/lib/toast";
@@ -10,7 +11,7 @@ import { dayOf, formatDay } from "@/lib/days";
 import { guessFood, normalize, pricesOf, searchFoods, type Item } from "@/lib/foods";
 import { formatAmount, formatGrams } from "@/lib/fridge";
 import { ALLERGENS, change, DEPTS, foodRef, newKey, productRef, SHOPS, type Nutrient, type Nutrients, type Product, type Ref, type Shop } from "@/lib/model";
-import { dayTotals, NUTRIENT_NAMES, shareAfter, STOCK_NUTRIENTS, STOCKS } from "@/lib/nutrition";
+import { dayTotals, MICRONUTRIENTS, NUTRIENT_NAMES, shareAfter, STOCK_NUTRIENTS, STOCKS } from "@/lib/nutrition";
 import { labelProblem } from "@/lib/off";
 import { activeSales, byShop, czk, quote, suspicious } from "@/lib/prices";
 import { additiveInfo, forYou, quality, type Quality } from "@/lib/quality";
@@ -116,7 +117,7 @@ const LABEL: Nutrient[] = ["kcal", "fat", "satfat", "carbs", "sugar", "fiber", "
 
 export function NutritionTable({ n, est = [] }: { n: Nutrients; est?: Nutrient[] }) {
   const { settings } = useApp();
-  const rows = ([...LABEL, "vitC", "vitD", "b12", "folate", "iron", "calcium", "magnesium", "potassium"] as Nutrient[])
+  const rows = ([...LABEL, ...MICRONUTRIENTS])
     .filter((k) => n[k] !== undefined && !(k === "kcal" && settings.hideKcal));
   return (
     <div>
@@ -368,6 +369,7 @@ export function ProductForm({ productKey, initial, offline, onClose, onSaved }: 
   const [picked, setPicked] = useState(initial?.food);
   const [g, setG] = useState(initial?.g);
   const [pieces, setPieces] = useState(initial?.pieces);
+  const [img, setImg] = useState(initial?.img);
   const [n, setN] = useState<Nutrients>(initial?.n ?? {});
   const [picker, setPicker] = useState(false);
   const food = picked ?? guessFood(name)?.id;
@@ -379,7 +381,7 @@ export function ProductForm({ productKey, initial, offline, onClose, onSaved }: 
     const label = name.trim() || shown?.name || "";
     commit([
       change("product", key, {
-        ...initial, name: label, food, g, pieces, n: Object.keys(filled).length ? filled : undefined,
+        ...initial, name: label, food, g, pieces, img, n: Object.keys(filled).length ? filled : undefined,
         ...(offline ? { pending: true as const } : {}),
       }),
     ]);
@@ -387,14 +389,18 @@ export function ProductForm({ productKey, initial, offline, onClose, onSaved }: 
   };
   return (
     <Sheet
-      title={initial ? "Opravit výrobek" : offline ? "Bez signálu" : "Tohle ještě neznám"} onClose={onClose}
+      title={initial?.name ? "Opravit výrobek" : offline ? "Bez signálu" : "Tohle ještě neznám"} onClose={onClose}
       footer={<Button className="flex-1" disabled={(!name.trim() && !shown) || Boolean(problem)} onClick={save}>Uložit výrobek</Button>}
     >
-      {initial ? null : (
+      {initial?.name ? null : (
         <p className="-mt-2 text-muted">
           {offline ? "Vyber, co to je. Zbytek si dohledám, až budeš online." : "Stačí název, zbytek můžeš vynechat."}
         </p>
       )}
+      <div className="flex items-end gap-4 border-b-8 border-foreground">
+        <Picture item={{ name: name || "?", img, icon: shown?.icon ?? "neznamy" }} className="size-28 text-5xl" />
+        <PhotoButton onPhoto={setImg} className="press mb-3 flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-control px-5 font-bold"><Camera size={21} strokeWidth={2.5} /> {img ? "Vyfotit znovu" : "Vyfotit"}</PhotoButton>
+      </div>
       <Field label="Název"><input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" /></Field>
       <button type="button" onClick={() => setPicker(true)} className="press flex items-center gap-4 rounded-2xl bg-control p-3 text-left">
         <Picture item={shown ?? { name: "?", icon: "neznamy" }} className="size-16" />

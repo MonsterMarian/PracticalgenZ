@@ -2,18 +2,18 @@
 
 import { useState } from "react";
 import type { Item } from "@/lib/foods";
+import { usePhoto } from "@/lib/photos";
 import type { Quality } from "@/lib/quality";
 
 /** Fotka výrobku, jinak kresba potraviny, u volného textu jeho první písmeno. */
 export function Picture({ item, className = "size-10" }: { item: Pick<Item, "name" | "img" | "icon">; className?: string }) {
-  const [photo, setPhoto] = useState(false);
+  const photo = usePhoto(item.img);
   const [missing, setMissing] = useState(false);
   return (
     <span aria-hidden className={`relative grid shrink-0 place-items-center ${className}`}>
-      {photo ? null : item.icon && !missing ? (
+      {photo ? <img src={photo} alt="" className="absolute max-h-full max-w-full rounded-md bg-white" /> : item.icon && !missing ? (
         <img src={`/food-regal/${item.icon}.svg`} alt="" decoding="async" onError={() => setMissing(true)} className="size-full object-contain" />
       ) : <span className="text-lg font-semibold text-muted">{item.name.slice(0, 1).toUpperCase()}</span>}
-      {item.img ? <img src={item.img} alt="" loading="lazy" onLoad={() => setPhoto(true)} className={`absolute max-h-full max-w-full rounded-md bg-white ${photo ? "" : "opacity-0"}`} /> : null}
     </span>
   );
 }

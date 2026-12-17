@@ -1,18 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, Copy, House, KeyRound, Users, type LucideIcon } from "lucide-react";
-import { stockChange } from "@/components/app-actions";
+import { useState } from "react";
+import { Check, Copy, ScanLine } from "lucide-react";
 import { newsChange, saveSettings, useApp } from "@/components/app-context";
-import { COLORS, START } from "@/components/choices";
-import { Tile } from "@/looks/klasik/food";
-import { PictureGrid } from "@/looks/klasik/item-parts";
+import { COLORS } from "@/components/choices";
+import { Picture } from "@/looks/klasik/food";
+import { Frame, ScanScreen } from "@/looks/klasik/scan-screen";
 import { Avatar, Button, Choice, Field, Group, HoldButton, IconButton, Sheet, Toast } from "@/looks/klasik/ui";
-import { thud, tick } from "@/lib/feel";
-import { defaultExpiry } from "@/lib/fridge";
-import { foodRef, type Ref } from "@/lib/model";
-import { RECIPE_BOOK } from "@/lib/recipe-book";
-import { byUsefulness, matchRecipe } from "@/lib/recipes";
+import { thud } from "@/lib/feel";
+import { foodRef } from "@/lib/model";
 import { commit, createInvite, joinHousehold, leaveHousehold, removeMember, syncNow } from "@/lib/store";
 import { notify } from "@/lib/toast";
 
@@ -34,7 +30,7 @@ function useAction() {
   return { busy, run, problem: error ? <p role="alert" className="shake text-[0.9375rem] font-medium text-danger">{error}</p> : null };
 }
 
-export function Household({ only }: { only?: "invite" | "join" }) {
+export function Household() {
   const app = useApp();
   const me = app.state.members.find((m) => m.id === app.uid);
   const [nick, setNick] = useState(me?.nick ?? "");
@@ -71,7 +67,7 @@ export function Household({ only }: { only?: "invite" | "join" }) {
         ))}
       </div>
 
-      {only === "join" ? null : invite ? (
+      {invite ? (
         <div className="rounded-2xl bg-accent-soft p-4">
           <p className="text-[0.9375rem] font-medium">Kód pro spolubydlící</p>
           <p className="mt-1 flex items-center gap-2 text-3xl font-bold tracking-[0.15em] select-text">{invite}<IconButton label="Zkopírovat kód" className="tracking-normal text-accent" onClick={() => void navigator.clipboard.writeText(invite).then(() => notify("Kód je zkopírovaný."), () => notify("Zkopírovat se nepovedlo, opiš ho."))}><Copy size={20} /></IconButton></p>
@@ -81,34 +77,32 @@ export function Household({ only }: { only?: "invite" | "join" }) {
         <Button busy={busy && !code} disabled={!named} onClick={() => void run(async () => setInvite(await createInvite(nick.trim(), color)))}>Vytvořit kód pro spolubydlící</Button>
       )}
 
-      {only === "invite" ? null : (
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(async () => {
-              await joinHousehold(code, nick.trim(), color, take);
-              commit(newsChange({ ...app, shared: true }, `${nick.trim()} teď bydlí s vámi.`));
-              thud();
-              notify("Jsi v domácnosti.");
-              setCode("");
-            });
-          }}
-        >
-          <Field label="Mám kód od někoho">
-            <input className="field h-14 text-center text-2xl font-semibold uppercase tracking-[0.2em]" maxLength={6} autoCapitalize="characters" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
-          </Field>
-          {code ? (
-            <Choice
-              label="Moje zásoby" value={take ? "take" : "leave"} onChange={(v) => setTake(v === "take")}
-              options={app.shared ? [["take", "Vzít svoje zásoby s sebou"]] : [["take", "Vzít zásoby s sebou"], ["leave", "Nechat je být (smažou se)"]]}
-            />
-          ) : null}
-          <Button type="submit" look="soft" busy={busy && Boolean(code)} disabled={code.trim().length !== 6 || !named}>Připojit se</Button>
-        </form>
-      )}
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run(async () => {
+            await joinHousehold(code, nick.trim(), color, take);
+            commit(newsChange({ ...app, shared: true }, `${nick.trim()} teď bydlí s vámi.`));
+            thud();
+            notify("Jsi v domácnosti.");
+            setCode("");
+          });
+        }}
+      >
+        <Field label="Mám kód od někoho">
+          <input className="field h-14 text-center text-2xl font-semibold uppercase tracking-[0.2em]" maxLength={6} autoCapitalize="characters" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
+        </Field>
+        {code ? (
+          <Choice
+            label="Moje zásoby" value={take ? "take" : "leave"} onChange={(v) => setTake(v === "take")}
+            options={app.shared ? [["take", "Vzít svoje zásoby s sebou"]] : [["take", "Vzít zásoby s sebou"], ["leave", "Nechat je být (smažou se)"]]}
+          />
+        ) : null}
+        <Button type="submit" look="soft" busy={busy && Boolean(code)} disabled={code.trim().length !== 6 || !named}>Připojit se</Button>
+      </form>
       {problem}
-      {app.shared && !only ? <Button look="danger" onClick={() => setConfirm("leave")}>Odejít z domácnosti</Button> : null}
+      {app.shared ? <Button look="danger" onClick={() => setConfirm("leave")}>Odejít z domácnosti</Button> : null}
 
       {confirm ? (
         <Sheet title={confirm === "leave" ? "Odejít z domácnosti?" : `Odebrat: ${confirm.nick}?`} onClose={() => setConfirm(undefined)}>
@@ -140,94 +134,44 @@ export function Household({ only }: { only?: "invite" | "join" }) {
   );
 }
 
-const STEPS = ["home", "stock", "done"] as const;
-const ANSWERS: [id: "alone" | "invite" | "join", name: string, note: string, icon: LucideIcon][] = [
-  ["alone", "S nikým", "Všechno je moje.", House], ["invite", "Se spolubydlícími", "Pošlu jim kód.", Users], ["join", "Už mám kód", "Přidám se k ostatním.", KeyRound],
+const SHELF = ["mleko", "vejce", "jogurt"];
+const STEPS: [title: string, note: string][] = [
+  ["Naskenuj lednici", "Fotku, složení i hodnoty si najdu podle čárového kódu."],
+  ["Řekni, co jíš", "Třeba „tři vejce a osminu másla“. Spočítám to a uberu z lednice."],
+  ["Uvidíš, jestli máš dost", "Bílkoviny, vláknina, vitamíny a minerály, dnes i dlouhodobě."],
 ];
 
-/** První spuštění: s kým bydlíš, co máš doma a hned první užitek. */
+/** První spuštění má jediný úkol: dostat do appky, co je doma. */
 export function Onboarding() {
   const app = useApp();
-  const [step, setStep] = useState<(typeof STEPS)[number]>("home");
-  const [answer, setAnswer] = useState<(typeof ANSWERS)[number][0]>();
-  const [picked, setPicked] = useState<Ref[]>([]);
-  const items = START.flatMap(([id]) => app.item(foodRef(id)) ?? []);
-  const matched = useMemo(() => (step === "done" ? Object.entries(RECIPE_BOOK).map(([id, r]) => matchRecipe(id, r, app.pantry)).sort(byUsefulness) : []), [step, app.pantry]);
-  const ready = matched.filter((m) => m.group === 0);
-  const offer = (ready.length ? ready : matched.filter((m) => m.group === 1)).slice(0, 3);
-  const go = (next: typeof step) => {
-    window.scrollTo({ top: 0 });
-    setStep(next);
-  };
-  const fill = () => {
-    commit(START.flatMap(([id, g]) => {
-      const item = app.item(foodRef(id));
-      return item && picked.includes(item.ref) ? [stockChange(app, item, g, item.place, false, undefined, defaultExpiry(item, item.place))] : [];
-    }));
-    thud();
-    go("done");
-  };
-  const head = (title: string, note?: string) => <div><h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">{title}</h1>{note ? <p className="mt-1.5 leading-snug text-muted">{note}</p> : null}</div>;
+  const [scanning, setScanning] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const finish = () => void saveSettings(app, { onboarded: true });
+  if (scanning) return <ScanScreen first onClose={finish} />;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[42rem] flex-col gap-6 px-4 pb-[calc(1rem+var(--safe-bottom))] pt-[calc(1.25rem+var(--safe-top))]">
-      <div role="progressbar" aria-label="Postup" aria-valuenow={STEPS.indexOf(step) + 1} aria-valuemax={STEPS.length} className="flex gap-1.5">
-        {STEPS.map((s, i) => <span key={s} className={`h-1 flex-1 rounded-full transition-colors ${i <= STEPS.indexOf(step) ? "bg-accent" : "bg-rail"}`} />)}
+      <div aria-hidden className="relative mx-auto my-2 aspect-[3/2] w-full max-w-64 text-edge">
+        <Frame />
+        <div className="absolute inset-x-8 inset-y-10 flex items-end justify-center gap-3">
+          {SHELF.flatMap((id) => app.item(foodRef(id)) ?? []).map((item) => <Picture key={item.ref} item={item} className="h-full flex-1" />)}
+        </div>
+        <span className="absolute inset-x-6 top-[calc(50%-2.75rem)] h-0.5 animate-[klasik-beam_1.8s_ease-in-out_infinite] rounded-full bg-accent" />
       </div>
-      {step === "home" ? (
-        <>
-          {head("S kým sdílíš lednici?")}
-          <div role="group" aria-label="S kým sdílíš lednici" className="flex flex-col gap-2">
-            {ANSWERS.map(([id, name, note, Icon]) => (
-              <button
-                key={id} type="button" aria-pressed={answer === id}
-                onClick={() => {
-                  tick();
-                  setAnswer(id);
-                }}
-                className={`press flex min-h-18 items-center gap-4 rounded-2xl border px-4 text-left ${answer === id ? "border-accent bg-accent-soft" : "bg-card"}`}
-              >
-                <Icon size={22} className={answer === id ? "text-accent" : "text-muted"} />
-                <span><span className="block font-semibold">{name}</span><span className="text-[0.9375rem] text-muted">{note}</span></span>
-              </button>
-            ))}
-          </div>
-          {answer === "invite" || answer === "join" ? <Household key={answer} only={answer} /> : null}
-          <Button className="mt-auto" disabled={!answer} onClick={() => go("stock")}>Pokračovat</Button>
-        </>
-      ) : step === "stock" ? (
-        <>
-          {head("Co máš doma?", "Ťukni na všechno, co tam teď je. Množství odhadnu a kdykoli ho upravíš.")}
-          <PictureGrid
-            items={items} picked={(ref) => picked.includes(ref)}
-            onPick={(ref) => {
-              tick();
-              setPicked((old) => (old.includes(ref) ? old.filter((r) => r !== ref) : [...old, ref]));
-            }}
-          />
-          <div className="sticky bottom-0 -mx-4 -mb-[calc(1rem+var(--safe-bottom))] mt-auto flex border-t bg-background px-4 pb-[calc(1rem+var(--safe-bottom))] pt-3">
-            {picked.length ? <Button className="flex-1" onClick={fill}>Tohle mám doma ({picked.length})</Button> : <Button look="soft" className="flex-1" onClick={() => go("done")}>Teď ne, naskenuju to</Button>}
-          </div>
-        </>
-      ) : (
-        <>
-          {offer.length
-            ? head(ready.length ? "Z toho už něco uvaříš" : "Skoro uvařeno", ready.length ? "Na tohle máš doma všechno." : "Na tohle chybí jen jedna nebo dvě věci.")
-            : head("Hotovo", picked.length ? "Na celý recept to zatím nestačí. V Receptech uvidíš, co dokoupit." : "Naskenuj první věc a zásoby se začnou plnit.")}
-          {offer.length ? (
-            <Group>
-              {offer.map((m) => (
-                <div key={m.id} className="p-4">
-                  <p className="font-semibold leading-snug">{m.recipe.name}</p>
-                  <p className="text-sm text-muted">{m.recipe.minutes} min{m.missing.length ? `, chybí ${m.missing.map((x) => x.item.name.toLowerCase()).join(" a ")}` : ""}</p>
-                  <div className="mt-3 flex gap-2">{m.needs.filter((x) => !x.staple).slice(0, 5).map((x) => <Tile key={x.food} item={x.item} faded={x.state === "missing"} className="size-12" />)}</div>
-                </div>
-              ))}
-            </Group>
-          ) : null}
-          <p className="text-[0.9375rem] text-muted">Věk, váhu ani cíl vyplňovat nemusíš. Kdybys chtěl nebo chtěla přesnější doporučení, je to v Nastavení.</p>
-          <Button className="mt-auto" onClick={() => void saveSettings(app, { onboarded: true })}>Jdeme na to</Button>
-        </>
-      )}
+      <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">Nejdřív naskenuj, co máš doma</h1>
+      <ol className="flex flex-col gap-5">
+        {STEPS.map(([title, note], i) => (
+          <li key={title} className="flex gap-4">
+            <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-full font-semibold ${i ? "bg-control text-muted" : "bg-accent text-accent-foreground"}`}>{i + 1}</span>
+            <p className="leading-snug"><span className="font-semibold">{title}</span><span className="mt-0.5 block text-[0.9375rem] text-muted">{note}</span></p>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-auto flex flex-col gap-2">
+        <Button onClick={() => setScanning(true)}><ScanLine size={20} /> Začít skenovat</Button>
+        <Button look="soft" onClick={finish}>Teď ne</Button>
+        <button type="button" onClick={() => setSharing(true)} className="press min-h-12 rounded-lg text-[0.9375rem] font-medium text-accent">Bydlíš s někým? Sdílejte lednici</button>
+      </div>
+      {sharing ? <Sheet title="Společná lednice" onClose={() => setSharing(false)}><Household /></Sheet> : null}
       <Toast />
     </main>
   );

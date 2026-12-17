@@ -76,7 +76,7 @@ export function AppProvider({ state, children }: { state: State; children: React
       lookup(ean)
         .then((found) => {
           const { pending: _done, ...known } = p;
-          commit([change("product", ean, found ? { ...found, food: p.food ?? found.food, g: p.g ?? found.g } : known)]);
+          commit([change("product", ean, found ? { ...found, name: found.name || p.name, img: p.img ?? found.img, food: p.food ?? found.food, g: p.g ?? found.g } : known)]);
         })
         .catch(() => undefined); // zkusí se znovu po další synchronizaci
     }

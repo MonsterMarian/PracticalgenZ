@@ -3,34 +3,35 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import art from "@/lib/food-art.json";
 import type { Item } from "@/lib/foods";
+import { usePhoto } from "@/lib/photos";
 import { czk } from "@/lib/prices";
 import type { Quality } from "@/lib/quality";
 import { linesOf } from "@/lib/lines";
 
 export type Look = Pick<Item, "name" | "img" | "icon">;
 
-/** Střed, šířka a výška kresby v podílech plátna. Písmeno a fotka zaberou zhruba tři čtvrtiny. */
+/** Střed, šířka a výška samolepky v podílech plátna. */
 const EXTENTS = art as unknown as Record<string, [number, number, number, number]>;
-export const extentOf = (item: Look) => (item.icon && EXTENTS[item.icon]) || ([0.5, 0.5, 0.74, 0.74] as const);
+const PHOTO = [0.5, 0.5, 0.92, 0.92] as const;
+const LETTER = [0.5, 0.5, 0.74, 0.74] as const;
+export const extentOf = (item: Look) => (item.img ? PHOTO : (item.icon && EXTENTS[item.icon]) || LETTER);
 
 /**
- * Samolepka: kresba potraviny, u neznámého výrobku jeho fotka, u volného textu první písmeno.
- * `left` je, kolik zbývá: snědený kus je vykousnutý. `blank` je věc, která chybí celá. `real` ukáže fotku vždycky.
+ * Samolepka: fotka výrobku, jinak kresba potraviny, u volného textu první písmeno.
+ * `left` je, kolik zbývá: snědený kus je vykousnutý. `blank` je věc, která chybí celá.
  */
-export function Picture({ item, left = 1, blank, real, className = "size-14" }: { item: Look; left?: number; blank?: boolean; real?: boolean; className?: string }) {
-  const img = real || !item.icon || item.icon === "neznamy" ? item.img : undefined;
-  const [photo, setPhoto] = useState(false);
+export function Picture({ item, left = 1, blank, className = "size-14" }: { item: Look; left?: number; blank?: boolean; className?: string }) {
+  const photo = usePhoto(item.img);
   const [missing, setMissing] = useState(false);
   const [cx, , width] = extentOf(item);
   const eaten = (cx - width / 2 + (1 - left) * width) * 100;
   const layer = (className: string) => (
     <span className={`absolute inset-0 flex items-center justify-center ${className}`}>
-      {photo ? null : item.icon && !missing ? (
+      {photo ? <img src={photo} alt="" draggable={false} className="photo absolute max-h-[92%] max-w-[92%]" /> : item.icon && !missing ? (
         <img src={`/food/${item.icon}.svg`} alt="" decoding="async" draggable={false} onError={() => setMissing(true)} className="size-full" />
       ) : (
         <span className="display grid size-[72%] -rotate-4 place-items-center rounded-[18%] bg-paper text-[40cqw] leading-none text-paper-ink">{item.name.slice(0, 1).toUpperCase()}</span>
       )}
-      {img ? <img src={img} alt="" loading="lazy" draggable={false} onLoad={() => setPhoto(true)} className={`photo absolute max-h-[92%] max-w-[92%] ${photo ? "" : "opacity-0"}`} /> : null}
     </span>
   );
   return (

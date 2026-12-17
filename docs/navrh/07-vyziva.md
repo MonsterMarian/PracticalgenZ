@@ -6,6 +6,7 @@ Bary se počítají **jen ze záznamů jídla**. Záznam vznikne:
 - ze skenu („sním teď“, i bez lednice: svačina z automatu);
 - z obecné potraviny (jablko);
 - z porce receptu;
+- z jedné věty, řečené nebo napsané (níže);
 - z „Mých jídel“;
 - z fotky jídla (po MVP);
 - z doplňku stravy (níže).
@@ -22,6 +23,13 @@ Záznam jde upravit nebo smazat. Bary se pak přepočítají. Model se počítá
 
 **Den začíná ve 4:00 ráno** **[A]**. Pizza ve 2 v noci patří ještě ke včerejšku.
 
+## Zápis jednou větou
+„Dělám si tři vejce, osminu másla, trochu pepře a tři plátky šunky, celkem je jich v balení osm.“
+- **Řeč na text** převádí rozpoznávač v telefonu (`src/lib/dictation.ts`). Kde není, píše se.
+- **Text na suroviny** rozebírá `src/lib/spoken.ts`: pravidla v telefonu, zdarma a bez signálu, není to jazykový model. Zná potraviny z appky a výrobky z domova, kusy, plátky, lžíce, zlomky balení a „trochu“. Co nepozná, vypíše.
+- Přednost má to, co je doma. Zlomek balení a plátek se počítají z jeho skutečné velikosti. Řečený počet plátků v balení se u výrobku zapamatuje.
+- Před uložením je vidět každé množství, kolik zbude doma a posun barů. Uložením se jídlo zapíše a ubere z lednice, Zpět vrátí obojí.
+
 ## Doplňky stravy
 Vitamín D v kapslích, multivitamín nebo hořčík zásadně mění bary, a bez nich by appka radila špatně.
 - **Zadání:** doplněk se naskenuje (je-li v databázi), nebo zadá ručně (název + obsah živin v jedné dávce).
@@ -36,8 +44,13 @@ Vitamín D v kapslích, multivitamín nebo hořčík zásadně mění bary, a be
 |---|---|---|
 | Energie a makra | energie, bílkoviny, sacharidy, tuky, vláknina, voda | omega-3 |
 | Hlídat (nepřekroč) | sůl, cukry, nasycené tuky | alkohol, kofein |
-| Vitamíny | C, D, B12, folát | A, E, K, B1, B2, B3, B5, B6, B7 |
-| Minerály | železo, vápník, hořčík, draslík | zinek, selen, jód, fosfor |
+| Vitamíny | A, C, D, B12, folát | E, K, B1, B2, B3, B5, B6, B7 |
+| Minerály | železo, vápník, hořčík, draslík, zinek | selen, jód, fosfor |
+
+Jód by dával smysl jako další, ale USDA SR Legacy ho neuvádí a číslo bez dat by lhalo.
+
+## „Máš dost?“
+Hlavní otázka přehledu ve všech vzhledech: kolik z 12 živin (bez vody) je v zeleném pásmu, od nejslabší. Přepíná se **Dnes** (dnešní příjem proti doporučení) a **Dlouhodobě** (zásoba v těle). Dokud je zásoba odhad, otevře se Dnes. Pod tím je, co z domova nejslabší živinu doplní. Recepty jsou až v detailu živiny a na konci lišty.
 
 **Referenční hodnoty:**
 - Zdroj: **EFSA** (hodnoty v [11](11-cisla-pro-vypocty.md)). Pro každou živinu podle věku, pohlaví, těhotenství a kojení:
@@ -93,9 +106,11 @@ bar  = Z / (D · τ)
 | vláknina | 1 | 200 |
 | draslík | 2 | 150 |
 | vápník | 7 | 150 |
+| zinek | 7 | 150 |
 | vitamín D | 21 | 250 |
 | hořčík | 30 | 150 |
 | vitamín C | 34 | 130 |
+| vitamín A | 60 | 200 |
 | folát | 60 | 200 |
 | železo | 60 | 300 |
 | vitamín B12 | 60 | 400 |

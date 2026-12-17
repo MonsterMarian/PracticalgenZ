@@ -151,10 +151,12 @@ export function IconButton({ label, className = "", ...props }: React.ComponentP
   return <button type="button" aria-label={label} title={label} {...props} className={`press grid size-11 shrink-0 place-items-center rounded-xl active:bg-control ${className}`} />;
 }
 
+export const FAB = "press flex h-13 items-center gap-2 rounded-2xl font-semibold shadow-[0_6px_20px_rgb(0_0_0/0.35)]";
+
 /** Hlavní akce obrazovky, vždycky na stejném místě pod palcem. */
 export function Fab({ icon: Icon, children, onClick }: { icon: LucideIcon; children: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="fab press flex h-13 items-center gap-2 rounded-2xl bg-accent pl-4 pr-5 font-semibold text-accent-foreground shadow-[0_6px_20px_rgb(0_0_0/0.35)]">
+    <button type="button" onClick={onClick} className={`fab ${FAB} bg-accent pl-4 pr-5 text-accent-foreground`}>
       <Icon size={21} strokeWidth={2.25} /> {children}
     </button>
   );

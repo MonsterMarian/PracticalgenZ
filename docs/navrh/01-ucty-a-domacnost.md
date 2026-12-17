@@ -15,10 +15,9 @@ Každý uživatel je **vždy právě v jedné domácnosti** **[A]**. Kdo nikoho 
 
 ### První spuštění
 1. Registrace nebo přihlášení.
-2. Otázka: **„Bydlíš s někým, s kým chceš sdílet lednici?“**
-   - Ne → vznikne domácnost o jednom členu a uživatel pokračuje do appky.
-   - Ano, chci je pozvat → vznikne domácnost a ukáže se pozvánka.
-   - Ano, mám kód → připojí se k existující domácnosti.
+2. **„Nejdřív naskenuj, co máš doma“:** tři kroky (naskenuj, řekni, co jíš, uvidíš, jestli máš dost) a tlačítko rovnou do skeneru v režimu **Mám doma** ([04](04-skenovani.md)). „Teď ne“ pustí dál.
+   - Sdílení lednice (pozvat, zadat kód) je odkaz dole, nepřekáží. Bez něj vznikne domácnost o jednom členu.
+   - Dokud není nic doma nebo nic zapsaného, drží první dva kroky na přehledu.
 3. Nastavení domácnosti **„Co je v lednici“**: *Všechno společné* / *Každý své*. Určuje jen výchozí hodnotu přepínače Společné/Moje u nových zásob.
 4. Krátký profil (všechno nepovinné), viz [07](07-vyziva.md).
 

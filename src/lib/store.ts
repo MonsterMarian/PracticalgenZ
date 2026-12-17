@@ -253,16 +253,16 @@ export function startStore(): () => void {
   const follow = () => {
     const uid = getUser()?.id;
     if (uid === state?.uid) return;
-    if (uid) {
-      open(uid);
-      schedule(0);
-    } else close();
+    if (!uid) return close();
+    open(uid);
+    schedule(0);
   };
   const wake = () => schedule(0);
   const off = subscribeUser(follow);
   document.addEventListener("visibilitychange", wake);
   window.addEventListener("online", wake);
   follow();
+  wake();
   return () => {
     off();
     document.removeEventListener("visibilitychange", wake);

@@ -144,8 +144,9 @@ Volby v appce tedy sedí. **Kontrola podle EFSA** (18–29 let, PAL 1,6): muž 1
 | folát | 60 | 200 | — (strop τ) |
 | železo | 60 | 300 | 120 → 60 (strop τ) |
 | vitamín B12 | 60 | 400 | 365 → 60 (strop τ) |
-| po MVP: jód, vit. A | 60 | 200 | strop τ |
-| po MVP: zinek | 7 | 150 | |
+| vitamín A | 60 | 200 | strop τ |
+| zinek | 7 | 150 | — |
+| po MVP: jód | 60 | 200 | strop τ |
 
 ## 4. Krevní testy
 | Test | Nízký | Hraniční | V normě | Vysoký | Zdroj |

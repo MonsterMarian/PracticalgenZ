@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { MoreVertical, Plus, ShoppingCart } from "lucide-react";
-import { entriesOf, oftenBought, type Entry } from "@/components/app-actions";
+import { entriesOf, oftenBought, type Bought, type Entry } from "@/components/app-actions";
 import { addToList, saveHouse, useApp } from "@/components/app-context";
-import { Checkout, type Bought } from "@/looks/klasik/add-flow";
+import { Checkout } from "@/looks/klasik/add-flow";
 import { Tile } from "@/looks/klasik/food";
 import { amountOf, FoodGrid, ItemDetail, ItemHeader, PictureGrid, SearchBox } from "@/looks/klasik/item-parts";
 import { Button, Choice, Empty, Fab, Field, Group, IconButton, NumberField, PageHead, Sheet, Stepper, Switch } from "@/looks/klasik/ui";

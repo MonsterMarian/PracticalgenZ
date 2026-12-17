@@ -17,6 +17,14 @@ export function stockChange(app: AppData, item: Item, g: number, place: Place, m
   });
 }
 
+/** Co se přineslo z obchodu a ještě to není v lednici. */
+export interface Bought {
+  ref: Ref;
+  count: number;
+  g?: number;
+  mine?: boolean;
+}
+
 /** Cena balení předvyplněná z toho, co domácnost ví. */
 export function knownPrice(app: AppData, item: Item, g: number, shop: Shop | undefined): number | undefined {
   const q = quote(pricesOf(item.ref, app.state.price, app.state.product), shop, app.now);
@@ -29,6 +37,14 @@ export function boughtChanges(app: AppData, items: Item[]): Change[] {
     .filter(([, s]) => items.some((i) => s.ref === i.ref || (i.food && s.ref === `f:${i.food.id}`)))
     .map(([key]) => change("shop", key, null));
 }
+
+export const WATER = foodRef("voda");
+
+/** Co už má nový člověk za sebou: něco je doma a něco je zapsané. Sklenice vody se nepočítá. */
+export const firstSteps = ({ state }: AppData): { stocked: boolean; logged: boolean } => ({
+  stocked: Object.keys(state.stock).length > 0,
+  logged: Object.values(state.eat).some((e) => e.ref !== WATER),
+});
 
 /** Stejná věc od víc lidí je jeden řádek. */
 export interface Entry {

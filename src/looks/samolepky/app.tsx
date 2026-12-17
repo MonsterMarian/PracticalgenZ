@@ -17,11 +17,11 @@ import { watchClosely } from "@/lib/store";
 
 type Over = "scan" | "profile";
 
-/** Cesta jídla zleva doprava. Pořadí odpovídá barvám v lib/feel.ts. */
-const STOPS = ["Koupit", "Doma", "Uvařit", "Dnes"];
+/** Cesta jídla zleva doprava, recepty až na konci. Pořadí odpovídá barvám v lib/feel.ts. */
+const STOPS = ["Koupit", "Doma", "Dnes", "Uvařit"];
 const BUY = 0;
-const HOME = 1;
-const COOK = 2;
+const DAY = 2;
+const COOK = 3;
 
 const go = (path: HTMLElement | null, stop: number) => path?.scrollTo({ left: stop * path.clientWidth, behavior: still() ? "instant" : "smooth" });
 
@@ -44,7 +44,7 @@ export default function App() {
 
 function Home() {
   const { state, settings } = useApp();
-  const [at, setAt] = useState(HOME);
+  const [at, setAt] = useState(DAY);
   const [over, setOver] = useState<Over>();
   const close = () => setOver(undefined);
   useBack(over ? close : undefined);
@@ -63,7 +63,7 @@ function Path({ at, onStop, onOpen }: { at: number; onStop: (stop: number) => vo
   const [start] = useState(at);
   const path = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
-  useBack(at === HOME ? undefined : () => go(path.current, HOME));
+  useBack(at === DAY ? undefined : () => go(path.current, DAY));
 
   useLayoutEffect(() => {
     paint(COLORS[start]);
@@ -80,8 +80,8 @@ function Path({ at, onStop, onOpen }: { at: number; onStop: (stop: number) => vo
     return [
       <ListScreen key="buy" />,
       <FridgeScreen key="home" onScan={() => onOpen("scan")} onProfile={() => onOpen("profile")} onCook={cook} />,
+      <TodayScreen key="day" onCook={cook} onScan={() => onOpen("scan")} />,
       <RecipesScreen key="cook" wish={wish} onWish={setWish} />,
-      <TodayScreen key="day" onCook={cook} />,
     ];
   }, [wish, onOpen]);
   return (

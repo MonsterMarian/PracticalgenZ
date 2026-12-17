@@ -40,7 +40,7 @@ maslo|173430|Máslo|máslo|Mléčné|L|2||40|30|f|milk|
 smetana|170857|Smetana na vaření|smetana 12|Mléčné|L|1||20|3||milk|smetana
 smetana-slehani|170859|Smetana ke šlehání|šlehačka smetana 31 33|Mléčné|L|1||14|3||milk|smetana
 zakysana-smetana|171257|Zakysaná smetana|kysaná smetana|Mléčné|L|1||21|4||milk|smetana
-vejce|171287|Vejce|vajíčka slepičí|Mléčné|L|1|55|25|25||egg|
+vejce|171287|Vejce|vajíčka vajec slepičí|Mléčné|L|1|55|25|25||egg|
 kureci-prsa|171077|Kuřecí prsa|kuře kuřecí prsní řízky|Maso a uzeniny|L|1||3|1|m||kureci
 kureci-stehna|173627|Kuřecí stehna|kuře stehenní řízky horní|Maso a uzeniny|L|1||3|1|m||kureci
 kruti-prsa|171098|Krůtí prsa|krůta krůtí|Maso a uzeniny|L|1||3|1|m||kureci
@@ -75,14 +75,14 @@ kiwi|168153|Kiwi|kivi|Ovoce a zelenina|L|1|75|14|2|v||
 ananas|169124|Ananas|ananas|Ovoce a zelenina|S|1||6|3|v||
 meloun|167765|Meloun vodní|meloun|Ovoce a zelenina|S|1||10|3|v||
 avokado|171705|Avokádo|avokádo hass|Ovoce a zelenina|S|1|150|5|1|v||
-brambory|170026|Brambory|brambora|Ovoce a zelenina|S|1|120|30|30|||
+brambory|170026|Brambory|brambora bramborová kaše|Ovoce a zelenina|S|1|120|30|30|||
 batat|168482|Batát|batáty sladké brambory|Ovoce a zelenina|S|1|200|20|5|v||
 mrkev|170393|Mrkev|mrkve karotka|Ovoce a zelenina|L|1|80|21|7|v||
 cibule|170000|Cibule|cibule žlutá červená|Ovoce a zelenina|S|1|100|40|7|v||
 cesnek|169230|Česnek|stroužek česneku|Ovoce a zelenina|S|1|4|60|20|v||
 jarni-cibulka|170005|Jarní cibulka|cibulka|Ovoce a zelenina|L|1|15|7|5|v||
 porek|169246|Pórek|pór|Ovoce a zelenina|L|1|150|10|5|v||
-rajce|170457|Rajče|rajčata cherry|Ovoce a zelenina|L|1|100|7|2|v||
+rajce|170457|Rajče|rajčata rajčete cherry|Ovoce a zelenina|L|1|100|7|2|v||
 okurka|168409|Okurka salátová|okurka hadovka|Ovoce a zelenina|L|1|350|7|3|v||
 paprika|170108|Paprika|paprika červená kapie|Ovoce a zelenina|L|1|150|8|4|v||
 salat|169249|Salát|hlávkový ledový rukola|Ovoce a zelenina|L|1||5|2|v||
@@ -131,7 +131,7 @@ olej-olivovy|171413|Olej olivový|extra panenský|Trvanlivé|S|2||500|180|f,v||o
 cukr|169655|Cukr|cukr krystal krupice|Trvanlivé|S|2||900|900|b||
 med|169640|Med|med květový|Trvanlivé|S|2||700|700|h||
 dzem|169641|Džem|marmeláda džem jahodový|Trvanlivé|S|4||500|30|||
-sul|173468|Sůl|sůl jedlá|Trvanlivé|S|2||900|900|b||
+sul|173468|Sůl|sůl soli jedlá|Trvanlivé|S|2||900|900|b||
 pepr|170931|Pepř|pepř černý|Trvanlivé|S|1||700|700|b||
 paprika-mleta|171329|Mletá paprika|paprika sladká koření|Trvanlivé|S|1||700|300|b||
 kecup|168556|Kečup|kečup|Trvanlivé|S|4||300|40|||
@@ -157,7 +157,7 @@ voda|173647|Voda|voda kohoutková pramenitá|Nápoje|S|1||365|5|d||
 cola|174852|Cola|kola kofola coca pepsi limonáda|Nápoje|S|4||180|4|d||
 energy|173210|Energetický nápoj|energy drink red bull monster semtex|Nápoje|S|4|250|365|1|d,e||
 dzus|169098|Pomerančový džus|džus juice|Nápoje|S|1||180|4|d,v||
-kava|171890|Káva černá|káva espresso překapávaná|Nápoje|S|1||365|90|d||
+kava|171890|Káva černá|káva kafe espresso překapávaná|Nápoje|S|1||365|90|d||
 caj|173227|Čaj černý|čaj|Nápoje|S|1||700|300|d||
 pivo|168746|Pivo|pivo desítka dvanáctka ležák|Nápoje|S|3|500|180|1|d,a|gluten|
 vino|173190|Víno|víno červené bílé|Nápoje|S|3|750|900|4|d,a||
@@ -167,7 +167,8 @@ sojove-mleko|175215|Sójový nápoj|sójové mléko rostlinné|Nápoje|S|4||200|
 const NUTRIENTS = {
   1008: "kcal", 1003: "protein", 1005: "carbs", 1004: "fat", 1079: "fiber", 1051: "water", 1093: "sodium",
   2000: "sugar", 1258: "satfat", 1162: "vitC", 1114: "vitD", 1178: "b12", 1190: "folate", 1186: "folicAcid",
-  1089: "iron", 1087: "calcium", 1090: "magnesium", 1092: "potassium", 1018: "alcohol",
+  1089: "iron", 1087: "calcium", 1090: "magnesium", 1092: "potassium", 1095: "zinc", 1018: "alcohol",
+  1106: "vitA", 1105: "retinol", 1107: "betaCarotene", 1108: "alphaCarotene", 1120: "cryptoxanthin",
 };
 
 const dir = process.argv[2];
@@ -175,7 +176,7 @@ if (!dir) throw new Error("Chybí složka s CSV z USDA.");
 
 const rows = TABLE.trim().split("\n").map((line) => {
   const cells = line.split("|");
-  if (cells.length !== 14) throw new Error(`Řádek má ${cells.length} sloupců místo 14: ${line}`);
+  if (cells.length !== 13) throw new Error(`Řádek má ${cells.length} sloupců místo 13: ${line}`);
   return cells;
 });
 const wanted = new Set(rows.map((r) => r[1]));
@@ -197,10 +198,12 @@ const foods = rows.map(([id, fdc, name, syn, dept, place, nova, unitG, shelf, op
   const v = values.get(fdc);
   if (!v || !names.has(fdc)) throw new Error(`USDA ${fdc} (${id}) v datech není.`);
   if (process.argv.includes("--check")) console.log(`${id.padEnd(20)} ${names.get(fdc)}`);
-  const { sodium = 0, folicAcid = 0, alcohol = 0, ...n } = v;
+  const { sodium = 0, folicAcid = 0, alcohol = 0, retinol, betaCarotene = 0, alphaCarotene = 0, cryptoxanthin = 0, ...n } = v;
   n.salt = (sodium * 2.5) / 1000;
   // Kyselinu listovou přidávají jen v USA, český folát je jen ten z jídla.
   if (n.folate !== undefined) n.folate = Math.max(0, n.folate - 1.7 * folicAcid);
+  // USDA (RAE) bere karotenoidy dvakrát přísněji než EFSA (RE), ze které jsou doporučené dávky.
+  if (retinol !== undefined) n.vitA = retinol + betaCarotene / 6 + (alphaCarotene + cryptoxanthin) / 12;
   const list = (s) => (s ? s.split(",") : undefined);
   return {
     id, name, syn, dept, place: { L: "lednice", M: "mrazak", S: "spiz" }[place], nova: Number(nova),
@@ -214,7 +217,7 @@ if (new Set(foods.map((f) => f.id)).size !== foods.length) throw new Error("Dvě
 
 writeFileSync("src/lib/foods.json", `[\n${foods.map((f) => JSON.stringify(f)).join(",\n")}\n]\n`);
 console.log(`${foods.length} potravin`);
-const all = Object.values(NUTRIENTS).filter((k) => !["sodium", "folicAcid", "alcohol"].includes(k));
+const all = Object.values(NUTRIENTS).filter((k) => !["sodium", "folicAcid", "alcohol", "retinol", "betaCarotene", "alphaCarotene", "cryptoxanthin"].includes(k));
 for (const f of foods) {
   const missing = all.filter((k) => f.n[k] === undefined);
   if (missing.length) console.log(`  bez hodnoty: ${f.id}: ${missing.join(", ")}`);

@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import { MoreVertical } from "lucide-react";
-import { Checkout, type Bought } from "@/looks/samolepky/add-flow";
-import { entriesOf, oftenBought, type Entry } from "@/components/app-actions";
+import { Checkout } from "@/looks/samolepky/add-flow";
+import { entriesOf, oftenBought, type Bought, type Entry } from "@/components/app-actions";
 import { addToList, saveHouse, useApp } from "@/components/app-context";
 import { amountOf, bigSticker, FoodGrid, ItemDetail, ItemTitle, PictureGrid, SearchBox } from "@/looks/samolepky/item-parts";
 import { Bag } from "@/looks/samolepky/pile";

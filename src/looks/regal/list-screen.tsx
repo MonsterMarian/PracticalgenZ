@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Check, MoreHorizontal, Plus } from "lucide-react";
-import { Checkout, type Bought } from "@/looks/regal/add-flow";
-import { entriesOf, oftenBought, type Entry } from "@/components/app-actions";
+import { Checkout } from "@/looks/regal/add-flow";
+import { entriesOf, oftenBought, type Bought, type Entry } from "@/components/app-actions";
 import { addToList, saveHouse, useApp } from "@/components/app-context";
 import { Rest } from "@/looks/regal/fridge-screen";
 import { amountOf, FoodGrid, ItemDetail, ItemHeader, PictureGrid, SearchBox } from "@/looks/regal/item-parts";

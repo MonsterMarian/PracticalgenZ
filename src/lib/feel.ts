@@ -15,7 +15,7 @@ export const thud = (): void => {
 export const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Barvy míst ze samolepky/look.css v pořadí, jak jdou za sebou na cestě. `me` je mimo ni. */
-export const COLORS = ["buy", "home", "cook", "day"] as const;
+export const COLORS = ["buy", "home", "day", "cook"] as const;
 export type Color = (typeof COLORS)[number] | "me";
 
 /** Obarví celou obrazovku. Prohlížeč při tom přepočítá úplně všechno, do skrolu to nepatří. */

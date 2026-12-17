@@ -155,7 +155,7 @@ export function Pile({ things, vessel, launches, tilts, className = "" }: {
             className="invisible absolute left-0 top-0 block will-change-transform"
             style={{ transformOrigin: `${cx * 100}% ${cy * 100}%`, clipPath: `inset(${(cy - h / 2) * 100}% ${(1 - cx - w / 2) * 100}% ${(1 - cy - h / 2) * 100}% ${(cx - w / 2) * 100}%)` }}
           >
-            <Picture item={{ name: t.item.name, icon: t.item.icon }} blank={t.blank} className="size-full" />
+            <Picture item={t.item} blank={t.blank} className="size-full" />
             {t.mark ? <span className="flag display absolute left-1/2 top-1/2 -translate-1/2 text-lg">{t.mark}</span> : null}
           </Tag>
         );

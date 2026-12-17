@@ -1,11 +1,12 @@
 import { addDays, DAY, dayOf, mondayOf, startOf } from "@/lib/days";
 import type { Item } from "@/lib/foods";
+import type { Pack } from "@/lib/fridge";
 import type { Day, Eat, Goal, Health, Nutrient, Nutrients, Supplement } from "@/lib/model";
 
 /** Čísla a jejich zdroje: docs/navrh/11-cisla-pro-vypocty.md */
 
 export type StockNutrient =
-  | "water" | "protein" | "fiber" | "potassium" | "calcium" | "vitD" | "magnesium" | "vitC" | "folate" | "iron" | "b12";
+  | "water" | "protein" | "fiber" | "potassium" | "calcium" | "vitA" | "vitD" | "magnesium" | "vitC" | "folate" | "iron" | "b12" | "zinc";
 
 interface StockInfo {
   name: string;
@@ -28,6 +29,7 @@ export const STOCKS: Record<StockNutrient, StockInfo> = {
   protein: { name: "Bílkoviny", unit: "g", tau: 1, cap: 2, group: "zaklad" },
   fiber: { name: "Vláknina", unit: "g", tau: 1, cap: 2, group: "zaklad" },
   water: { name: "Voda", unit: "ml", tau: 0.5, cap: 1.5, group: "zaklad" },
+  vitA: { name: "Vitamín A", unit: "µg", tau: 60, cap: 2, upper: 3000, upperSupplementsOnly: true, group: "vitaminy", note: LONG },
   vitC: { name: "Vitamín C", unit: "mg", tau: 34, cap: 1.3, group: "vitaminy" },
   vitD: { name: "Vitamín D", unit: "µg", tau: 21, cap: 2.5, upper: 100, group: "vitaminy", note: "Jen z jídla a doplňků, slunce nepočítám." },
   b12: { name: "Vitamín B12", unit: "µg", tau: 60, cap: 4, group: "vitaminy", note: LONG },
@@ -36,8 +38,10 @@ export const STOCKS: Record<StockNutrient, StockInfo> = {
   calcium: { name: "Vápník", unit: "mg", tau: 7, cap: 1.5, upper: 2500, group: "mineraly" },
   magnesium: { name: "Hořčík", unit: "mg", tau: 30, cap: 1.5, upper: 250, upperSupplementsOnly: true, group: "mineraly" },
   potassium: { name: "Draslík", unit: "mg", tau: 2, cap: 1.5, group: "mineraly" },
+  zinc: { name: "Zinek", unit: "mg", tau: 7, cap: 1.5, upper: 25, group: "mineraly" },
 };
 export const STOCK_NUTRIENTS = Object.keys(STOCKS) as StockNutrient[];
+export const MICRONUTRIENTS = STOCK_NUTRIENTS.filter((n) => STOCKS[n].group !== "zaklad");
 /** Uprostřed věty: „železo“, ale „vitamín C“. */
 export const stockInText = (n: StockNutrient): string => STOCKS[n].name[0].toLowerCase() + STOCKS[n].name.slice(1);
 
@@ -107,6 +111,8 @@ export function targetsFor(h: Health | undefined, year = new Date().getFullYear(
 
   const perKg = goal === "svaly" ? 1.6 : h?.states?.includes("sport") ? 1.4 : 0.83;
   const highPressure = (h?.systolic ?? 0) >= 120 || (h?.diastolic ?? 0) >= 70;
+  // Fytáty z luštěnin a celozrnného zinek vážou, bez masa je ho proto potřeba víc.
+  const zinc = h?.states?.includes("vegan") ? bySex(16.3, 12.7) : bySex(11.7, 9.3);
   return {
     kcal: goal === "zdrave" ? undefined : kcal,
     floor,
@@ -116,6 +122,7 @@ export function targetsFor(h: Health | undefined, year = new Date().getFullYear(
       protein: (h?.weight ? perKg * h.weight : REFERENCE_PROTEIN) + body(0, 9, 19),
       fiber: 25,
       water: bySex(2500, 2000) + body(0, 300, 700),
+      vitA: body(bySex(750, 650), 700, 1300),
       vitC: body(bySex(110, 95), 105, 155),
       vitD: 15,
       b12: body(4, 4.5, 5),
@@ -125,6 +132,7 @@ export function targetsFor(h: Health | undefined, year = new Date().getFullYear(
       calcium: age < 25 ? 1000 : 950,
       magnesium: body(bySex(350, 300), 300, 300),
       potassium: lactating ? 4000 : highPressure ? 3510 : 3500,
+      zinc: zinc + body(0, 1.6, 2.9),
     },
     // Na obalech je jen cukr celkem, ne volný, proto referenční hodnota z obalu 90 g.
     limits: { salt: 5, sugar: 90, satfat: (0.1 * kcal) / 9 },
@@ -286,19 +294,74 @@ export function shareAfter(level: Level, n: StockNutrient, amount: number, targe
 
 export type Tone = "danger" | "warn" | "good" | "over" | "muted";
 
-export function stockTone(level: Level): Tone {
+function stockTone(level: Level): Tone {
   if (level.over) return "over";
   if (level.estimate) return "muted";
-  return level.share < 0.5 ? "danger" : level.share < 0.8 ? "warn" : "good";
+  return level.share < 0.5 ? "danger" : level.share < ENOUGH ? "warn" : "good";
 }
+
+/** Od jakého podílu se bere, že je toho dost. */
+const ENOUGH = 0.8;
 
 export const limitTone = (share: number): Tone => (share > 1 ? "danger" : share >= 0.8 ? "warn" : "good");
 
 /** Tři nejslabší zásoby. Odhady se nepočítají. */
 export function weakest(model: Model, count = 3): StockNutrient[] {
-  return STOCK_NUTRIENTS.filter((n) => !model.levels[n].estimate && model.levels[n].share < 0.8)
+  return STOCK_NUTRIENTS.filter((n) => !model.levels[n].estimate && model.levels[n].share < ENOUGH)
     .sort((a, b) => model.levels[a].share - model.levels[b].share)
     .slice(0, count);
+}
+
+// --- mám dost? -----------------------------------------------------------------------
+
+export interface Enough {
+  n: StockNutrient;
+  share: number;
+  tone: Tone;
+  enough: boolean;
+}
+
+/**
+ * Všechny živiny kromě vody od nejslabší. `today` je dnešní příjem proti doporučenému,
+ * jinak zásoba v těle. Dopoledne nikdo dost nemá, proto dnešek nikdy nesvítí červeně.
+ */
+export function enoughOf(model: Model, targets: Targets, today: boolean): Enough[] {
+  return STOCK_NUTRIENTS.filter((n) => n !== "water")
+    .map((n): Enough => {
+      const level = model.levels[n];
+      const share = today ? level.today / targets.daily[n] : level.share;
+      const enough = share >= ENOUGH;
+      return { n, share, enough, tone: !today ? stockTone(level) : level.over ? "over" : enough ? "good" : "muted" };
+    })
+    .sort((a, b) => a.share - b.share);
+}
+
+/** Dokud je část zásob v těle jen odhad, má smysl ukazovat dnešek. */
+export const knowsBody = (model: Model): boolean => STOCK_NUTRIENTS.every((n) => !model.levels[n].estimate);
+
+const HELPS = 0.1;
+
+/** Kolik se toho běžně sní najednou. */
+export const portionG = (item: Item): number => item.unitG ?? (item.flags.has("d") ? 250 : item.flags.has("f") ? 20 : 100);
+
+/** Co je doma a doplní to nejvíc, v jedné porci aspoň desetinu dne. */
+export function helpers(packs: Pack[], n: StockNutrient, targets: Targets, count = 3): Pack[] {
+  const gives = (p: Pack) => ((p.item.n[n] ?? 0) * Math.min(portionG(p.item), p.left)) / 100 / targets.daily[n];
+  const seen = new Set<string>();
+  return packs
+    .filter((p) => !p.item.flags.has("b") && !p.item.flags.has("a") && gives(p) >= HELPS)
+    .sort((a, b) => gives(b) - gives(a))
+    .filter((p) => !seen.has(p.item.ref) && seen.add(p.item.ref))
+    .slice(0, count);
+}
+
+/** Nejslabší živina, se kterou pomůže něco, co už doma je. */
+export function fromHome(list: Enough[], packs: Pack[], targets: Targets): { n: StockNutrient; packs: Pack[] } | undefined {
+  for (const { n, enough } of list) {
+    const found = enough ? [] : helpers(packs, n, targets);
+    if (found.length) return { n, packs: found };
+  }
+  return undefined;
 }
 
 export interface Week {
