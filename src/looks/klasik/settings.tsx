@@ -67,7 +67,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <Row icon={LogOut} title="Odhlásit se" onClick={() => void signOutHere()} />
         <Row icon={Trash2} title="Smazat moje data" danger onClick={() => setPanel("delete")} />
       </Group>
-      {APP_VERSION ? <p className="text-center text-sm text-muted">Verze {APP_VERSION}, aktualizuje se sama</p> : null}
+      {APP_VERSION ? <p className="text-center text-sm text-muted">Verze {APP_VERSION}</p> : null}
 
       {panel === "home" ? <Sheet title="Domácnost" onClose={close}><Household /></Sheet> : null}
       {panel === "body" ? <Sheet title="Tělo a cíl" onClose={close}><Body /></Sheet> : null}
