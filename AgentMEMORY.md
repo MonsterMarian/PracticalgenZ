@@ -44,6 +44,7 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`). **Repozit�
 - Fáze 1 „kopírování konkurence“ = přebírat nápady a UX, ne kód/grafiku/texty.
 
 ## Log
+- 2026-12-21 — „když vyfotím nákup s věcmi, co kupuju pravidelně, ať je AI sama doplní do lednice“ → nová kapitola Fotka nákupu v `04-skenovani.md` (po MVP, zatím jen návrh).
 - 2026-12-17 20:45 — „lokni ji na výšku jako ostatní, všechno na GitHub, nechat soukromý“ → `screenOrientation="portrait"` v manifestu, z nastavení pryč „aktualizuje se sama“.
 - 2026-12-17 20:25 — „ať se to vždycky stahuje z GitHubu, i u ostatních Android appek“ → živé aktualizace tady, opravy v MicroWins, S/_ave, BetterNotes, mpL a VibeCode. Auto_gamer nemá repozitář na GitHubu, není odkud stahovat. `main` posunutý na `vzhledy`.
 - 2026-12-17 16:10 — „víc intuitivní pro nové, hodně skenovat, fotky, recepty nejsou hlavní, jestli má dost, hlas jako v Better Notes“ → viz Hotovo; opraveno i mizení velikosti balení z Open Food Facts a zastavená synchronizace po přepnutí vzhledu.

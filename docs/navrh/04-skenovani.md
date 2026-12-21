@@ -8,6 +8,7 @@
 | **Vybalit nákup** | ano | sériové skenování celé tašky najednou |
 | **Bez kódu** | ano | mřížka obecných potravin (ovoce, zelenina, pečivo) + množství |
 | **Účtenka** | po MVP | fotka účtenky → všechny položky i ceny najednou |
+| **Fotka nákupu** | po MVP | fotka nákupu (účtenka nebo věci na stole) → pravidelné věci se samy uloží do lednice |
 | **Fotka jídla** | po MVP | fotka talíře → odhad jídla a porce |
 
 Tlačítko **Skenovat** je na hlavní obrazovce a v liště vždy. Otevře rovnou kameru, přepínač režimů je nahoře.
@@ -62,6 +63,23 @@ Pro chvíli, kdy člověk přijde s taškou a chce všechno naházet do lednice.
 5. **Uložit:** stejné jako u vybalení nákupu (zásoby, ceny, odškrtnutí seznamu).
 6. **Dvojí nahrání stejné účtenky** (stejný obchod, datum, čas a celková částka) appka pozná a zeptá se.
 7. Fotka účtenky se po uložení **smaže** a zůstanou jen přečtená data **[A]**.
+
+## Fotka nákupu — pravidelné věci samy (po MVP) **[U]**
+Uživatel přijde z nákupu, vyfotí ho a věci, které kupuje pořád, už nemusí nikde odklikávat.
+1. **Fotka:** účtenka (postup výše), nebo věci vyskládané na stole či v tašce. Jde i víc fotek.
+2. **AI vrátí seznam věcí:** u každé název, značku nebo kód, pokud je vidět, počet kusů a jistotu rozpoznání.
+3. **Pravidelná věc** = výrobek, který domácnost za posledních 60 dní koupila aspoň 2×, nebo je připnutý v **Často kupuju** ([05](05-nakupni-seznam.md)).
+4. **Pravidelné věci s vysokou jistotou se uloží hned, bez ptaní.** Do zásoby se doplní všechno, co appka o věci ví z minulých nákupů:
+   - velikost balení a počet kusů z fotky,
+   - místo (lednice / mrazák / spíž) a Moje/Společné jako minule,
+   - spotřebujte do odhadem z obvyklé trvanlivosti,
+   - cena z účtenky, jinak poslední známá (označená jako předvyplněná, viz [06](06-ceny.md)),
+   - odškrtnutí odpovídajících položek z nákupního seznamu.
+5. **Ostatní věci** (nové, nejisté, nebo AI váhá mezi dvěma výrobky) jdou do krátkého seznamu ke kontrole, stejného jako u Vybalit nákup: ťuk potvrdí, jde vybrat jiný výrobek nebo naskenovat kód.
+6. **Výsledek:** „Uloženo 9 věcí, 2 ke kontrole.“ U automaticky uložených je **Zpět** (celé uložení) a každou jde ťuknutím opravit nebo odebrat.
+7. **Učení:** když uživatel automaticky uloženou věc opraví na jiný výrobek, appka si to zapamatuje jako paměť zkratek u účtenky a ta věc se příště sama neuloží, dokud ji 2× nepotvrdí.
+8. **Stejný nákup dvakrát** (účtenka i fotka věcí, nebo dvě fotky téže tašky během 2 hodin): appka spáruje věci místo zdvojení a zeptá se jen na rozdíly.
+9. **Vypínač** v nastavení: „Pravidelné věci ukládat samy“ (výchozí zapnuto). Vypnuto = všechno jde do seznamu ke kontrole.
 
 ## Fotka jídla (po MVP)
 1. Fotka talíře.

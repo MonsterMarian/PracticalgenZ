@@ -89,7 +89,7 @@ MVP uzavře celou smyčku bez placené AI.
 6c. Hodnocení kvality: skóre, tři dílčí proužky, ~40 důvodů s účinky a zdroji, varování „Pro tebe“. Lepší alternativy až po MVP.
 7. Recepty: databáze plus vlastní recepty domácnosti, řazení podle lednice, filtr ceny a vybavení, „uvařeno“.
 
-**Po MVP (v tomto pořadí):** účtenka (AI) → všechny živiny → učení z váhy → fotka jídla (AI) → AI recepty → krevní testy → hodinky.
+**Po MVP (v tomto pořadí):** účtenka a fotka nákupu s automatickým uložením pravidelných věcí (AI) → všechny živiny → učení z váhy → fotka jídla (AI) → AI recepty → krevní testy → hodinky.
 
 ## Fáze projektu
 | Fáze | Obsah | Výstup |
