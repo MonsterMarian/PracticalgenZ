@@ -162,6 +162,10 @@ const bar = (wrap, wrapDark, choc, chocDark) =>
   solid(box(26, 12, 48, 46, 3), choc, chocDark, many([[26, 12], [42, 12], [58, 12], [26, 27], [42, 27], [58, 27], [26, 42], [42, 42], [58, 42]], (x, y) => shape(box(x + 2.5, y + 2.5, 11.5, 10.5, 1.5), "#fff", ' opacity=".14"')), -7, 0) +
   shape("M23 46L30 42L37 47L44 42L51 47L58 42L65 47L72 42L77 46V50H23Z", "#E9EEF0") + solid("M23 49H77V91Q77 95 73 95H27Q23 95 23 91Z", wrap, wrapDark, "", -8, 0);
 
+const spice = (fill, cap, dark) =>
+  solid(box(32, 44, 36, 51, 6), "#E5EDEF", "#B4C3C7", inside(box(35, 54, 30, 38, 4), shape(box(35, 54, 30, 38, 4), fill) + shape("M35 54H65V60Q50 66 35 59Z", "#F3F8F8")), -6, 0) +
+  solid("M30 46V34Q30 24 50 24Q70 24 70 34V46Z", cap, dark, "", -6, 0) + many([[42, 32], [50, 29], [58, 32], [50, 35]], (x, y) => dot(x, y, 1.3, "#F3F8F8"));
+
 const ART = {
   // pečivo
   chleb: solid(loaf, "#CC8A47", "#9C602A", line("M28 60Q34 70 30 82", "#F0CC96", 5) + line("M45 55Q51 67 47 82", "#F0CC96", 5) + line("M62 57Q69 68 65 82", "#F0CC96", 5)) + gleam(22, 63, 3, 7, 30, 0.35),
@@ -335,6 +339,12 @@ const ART = {
   caj: carry("#2F8F5A", "#1C643C", dot(0, 0, 17, "#F3FBEF") + M.leaf()) + line("M50 25Q56 14 72 20Q84 25 83 44", "#8FA3A8", 1.8) + shape(box(76, 43, 14, 17, 2), "#FFD34A") + dusk(box(76, 43, 14, 17, 2), 0.05) + at(83, 52, M.leaf("#E08A12", "#E08A12"), 0.32),
   pivo: solid("M44 14H56V30C56 40 68 42 68 55V89Q68 95 62 95H38Q32 95 32 89V55C32 42 44 40 44 30Z", "#8A4E1E", "#5A2E0E", "", -7, 0) + solid(box(42, 6, 16, 9, 2), "#F2C02E", "#BC8C0C", "", -5, 0) + shape("M32 58H68V83H32Z", "#FBF6E2") + dusk("M61 58H68V83H61Z", 0.14) + at(49, 70, dot(0, 0, 9.500, "#2F8438") + M.wheat("#FFD75A"), 0.75) + shape("M44 24H56V30H44Z", "#FBF6E2") + shine("M36 54Q36 48 40 45V56H36Z", 0.4),
   vino: solid("M43 14H57V36C57 44 69 46 69 58V89Q69 95 63 95H37Q31 95 31 89V58C31 46 43 44 43 36Z", "#2F4A38", "#182A1F", "", -7, 0) + solid(box(42, 4, 16, 22, 2.500), "#8E1F3C", "#5E0F25", "", -5, 0) + shape("M31 62H69V84H31Z", "#F8F1E2") + dusk("M62 62H69V84H62Z", 0.14) + at(49, 73, many([[-5, -3], [1, -4], [6, -2], [-2, 2], [4, 3], [1, 8]], (x, y) => dot(x, y, 3.400, "#8E1F3C")), 0.9) + shine("M35 56Q35 51 39 48V58H35Z", 0.35),
+
+  // koření
+  majoranka: spice("#7E9A4E", "#4E7A2E", "#33541C"),
+  "kmin-rimsky": spice("#A9793C", "#8A5A2B", "#5F3B18"),
+  chilli: spice("#B3261A", "#2B302D", "#151917"),
+  kari: spice("#E0A21E", "#D06A08", "#9A4C04"),
 
   // co není ve foods.json
   jidlo: solid("M12 52H88L80 89Q79 95 73 95H27Q21 95 20 89Z", "#F3F8F8", "#BFCFD2", shape("M16 66H84L80 89Q79 95 73 95H27Q21 95 20 89Z", "#E8923C") + many([[32, 76], [48, 72], [64, 78], [40, 87], [57, 88], [73, 71]], (x, y) => dot(x, y, 4, "#C5521F")) + many([[40, 72], [56, 80], [30, 86], [70, 85]], (x, y) => oval(x, y, 3, 1.6, "#4B9437", 30)), -5, 0) + solid(box(8, 42, 84, 12, 5), "#2FA39A", "#1D746D", "", -8, 0) + shine("M20 58H24L28 88H25Z", 0.6),

@@ -156,7 +156,7 @@ export function searchFoods(query: string): Food[] {
 }
 
 /** Slova, která se v názvech výrobků opakují a sama o druhu nic neřeknou. */
-const VAGUE = new Set(["bily", "bila", "bile", "cerny", "cervene", "cervena", "zelene", "mekky", "cerstvy", "konzerve", "syr", "konzumni", "horka", "mlecna"]);
+const VAGUE = new Set(["bily", "bila", "bile", "cerny", "cervene", "cervena", "zelene", "mekky", "cerstvy", "konzerve", "syr", "konzumni", "horka", "mlecna", "chilli", "kari", "kminem"]);
 
 /** Stejné slovo v jiném tvaru: „šunkový“ a „šunka“, „vločky“ a „vloček“. */
 function sameStem(a: string, b: string): boolean {

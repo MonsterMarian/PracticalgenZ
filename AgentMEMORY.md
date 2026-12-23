@@ -1,6 +1,6 @@
 # AgentMEMORY — practic GenZ
 
-Aktualizováno: 2026-12-17 20:45
+Aktualizováno: 2026-12-23 22:41
 
 ## Cíl repa
 Android appka pro „broke“ studenty a lidi na začátku kariéry. Tři funkce:
@@ -20,7 +20,8 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`). **Repozit�
 - Účet, skener (kód, vybalit nákup, bez kódu), lednice, jídelníček se zásobami v těle, recepty (30 vlastních + vlastní domácnosti), nákup, ceny, kvalita, domácnost, profil, export a smazání dat.
 - Nový uživatel: úvod vede rovnou do skeneru „Mám doma“, přehled začíná otázkou „Máš dost?“ (12 živin), recepty jsou až na konci, jídlo jde zapsat jednou větou (hlas nebo text) a ubere se z lednice. Fotky výrobků zůstávají v telefonu. Ve všech třech vzhledech.
 - Živé aktualizace z GitHubu (`live-update.ts`, vydání `npm run ota:bundle`). Celý koloběh ověřený v telefonu s místní náhradou GitHubu. **Repozitář je soukromý, takže telefon nic nestáhne (404)** a nová verze jde do telefonu přes APK kabelem.
-- Ověřeno: 107 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
+- **Recepty mají zdroje** (tabulka v `docs/navrh/08-recepty.md`: Apetit, Rohlík Chef, BBC Good Food, Skrblík). Nový recept jen se zdrojem, vlastními slovy; test hlídá, že postup zmíní každou surovinu. Vlastní recept nejde uložit bez postupu.
+- Ověřeno: 110 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
 - Ověřeno na telefonu (Redmi 12, Android 15, HyperOS): všechny tři vzhledy, klávesnice, tlačítko Zpět, plynulost, dotaz na kameru.
 - Neověřeno: čtení kódů skutečnou kamerou, hlas skutečným mikrofonem, focení výrobku v telefonu, haptika, ostrá Supabase.
 
@@ -43,7 +44,10 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`). **Repozit�
 - Technologie (návrh agenta, podle MW/BN): Next.js statický export + Capacitor + OTA. Všechny nativní pluginy (ML Kit, kamera, lokální i push notifikace, Health Connect?) musí být v první APK — OTA je nedoručí.
 - Fáze 1 „kopírování konkurence“ = přebírat nápady a UX, ne kód/grafiku/texty.
 
+- Přidání potraviny: řádek do `scripts/foods.mjs` + kresba do `scripts/food-art.mjs`. Dnešní `foods.mjs` ale přeháže pořadí živin a u 6 potravin změní vitamín A v posledním místě, proto se do `foods.json` vložily jen nové řádky. `food-regal` se už negeneruje: kresba je kopie z `public/food` bez bílého okraje a s `viewBox="0 0 100 100"`. USDA CSV je v `practic GenZ/zdroje/soubory/`.
+
 ## Log
+- 2026-12-23 22:41 — „oprav recepty“ → 25 z 30 receptů přepsaných podle zdrojů, doplněné chilli, římský kmín, majoránka a kari, povinný postup u vlastního receptu, balík vydaný.
 - 2026-12-17 20:45 — „lokni ji na výšku jako ostatní, všechno na GitHub, nechat soukromý“ → `screenOrientation="portrait"` v manifestu, z nastavení pryč „aktualizuje se sama“.
 - 2026-12-17 20:25 — „ať se to vždycky stahuje z GitHubu, i u ostatních Android appek“ → živé aktualizace tady, opravy v MicroWins, S/_ave, BetterNotes, mpL a VibeCode. Auto_gamer nemá repozitář na GitHubu, není odkud stahovat. `main` posunutý na `vzhledy`.
 - 2026-12-17 16:10 — „víc intuitivní pro nové, hodně skenovat, fotky, recepty nejsou hlavní, jestli má dost, hlas jako v Better Notes“ → viz Hotovo; opraveno i mizení velikosti balení z Open Food Facts a zastavená synchronizace po přepnutí vzhledu.

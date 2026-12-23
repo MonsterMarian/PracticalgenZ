@@ -13,9 +13,47 @@
 | živiny na porci | **počítá je appka ze surovin**, nikdy se nepřebírají z textu receptu |
 
 ## Zdroje receptů
-1. **Databáze:** zdroj zatím není vybraný **[F1: české recepty s licencí, která dovoluje použití]**. **Záloha [A]:** vlastní startovní sada ~50 levných receptů. Vygeneruje je AI, ručně se zkontrolují a uloží jako data appky.
+1. **Databáze:** zdroj s licencí, která dovoluje použití, zatím není vybraný **[F1]**. **Záloha [A]:** vlastní sada 30 levných receptů v `src/lib/recipe-book.ts`. Původně ji napsala AI. **2026-12-23 je porovnaná s vydanými recepty** (Apetit, Rohlík Chef, BBC Good Food, Skrblík) a poměry, časy i postupy jsou podle nich opravené, viz [Podle čeho jsou recepty](#podle-čeho-jsou-recepty). Text je vlastní, ze zdrojů se nepřebírá.
 2. **Vlastní recepty domácnosti** **[A, v MVP]:** recepty od mámy, oblíbené. Vidí je jen domácnost. Zadávají se ve formuláři: suroviny vybrané z obecných potravin a postup.
 3. **AI recepty (po MVP)** **[U]**, viz níže.
+
+## Podle čeho jsou recepty
+Ze zdroje jsou poměry, časy a pořadí kroků. Není to přesná kopie: suroviny jsou zjednodušené na to, co je levné a v sadě potravin, a dávka přepočítaná.
+
+| Recept | Zdroj |
+|---|---|
+| Ovesná kaše s banánem | [Apetit](https://www.apetitonline.cz/recept/dokonala-ovesna-kase) |
+| Vločky přes noc | [Rohlík Chef](https://www.rohlik.cz/chef/969-ovesna-kase-pres-noc), [BBC Good Food](https://www.bbcgoodfood.com/recipes/overnight-oats) |
+| Banánové lívanečky | [Cookpad](https://cookpad.com/us/recipes/730146), [BBC Good Food](https://www.bbcgoodfood.com/recipes/banana-oat-pancakes) |
+| Chleba s avokádem a vejcem | [BBC Good Food](https://www.bbcgoodfood.com/recipes/egg-avocado-open-sandwich) |
+| Banánové smoothie s borůvkami | [BBC Good Food](https://www.bbcgoodfood.com/recipes/blueberry-banana-power-smoothie), [Apetit](https://www.apetitonline.cz/recept/bananove-smoothie) |
+| Omeleta se sýrem | [Apetit](https://www.apetitonline.cz/recept/francouzska-omeleta) |
+| Hustá čočková polévka | [Apetit](https://www.apetitonline.cz/recept/cockova-polevka-s-rajcaty), [Apetit](https://www.apetitonline.cz/recept/husta-cockova-polevka) |
+| Těstoviny s rajčatovou omáčkou | [BBC Good Food](https://www.bbcgoodfood.com/recipes/penne-spicy-tomato-sauce) |
+| Těstoviny s tuňákem a kukuřicí | [BBC Good Food](https://www.bbcgoodfood.com/recipes/creamy-tuna-sweetcorn-pasta-sauce) |
+| Chilli s rýží | [Apetit](https://www.apetitonline.cz/recept/vydatne-chilli-con-carne), [Apetit](https://www.apetitonline.cz/recept/chilli-con-carne) |
+| Cizrna na kokosu | [Rohlík Chef](https://www.rohlik.cz/chef/21063-kari-s-cizrnou), [BBC Good Food](https://www.bbcgoodfood.com/recipes/tomato-chickpea-curry) |
+| Smažená rýže s vejcem | [Apetit](https://www.apetitonline.cz/recept/orientalni-smazena-ryze-s-vejcem), [BBC Good Food](https://www.bbcgoodfood.com/recipes/egg-fried-rice) |
+| Kuře s rýží a brokolicí | [BBC Good Food](https://www.bbcgoodfood.com/recipes/healthy-chicken-stir-fry) |
+| Pečené brambory s tvarohem | [Apetit](https://www.apetitonline.cz/recept/nove-brambory-s-maslem-tvarohem-s-pazitkou), [Rohlík Chef](https://www.rohlik.cz/chef/13399-brambory-s-tvarohem) |
+| Bramboračka | [Apetit](https://www.apetitonline.cz/recept/tradicni-bramboracka) |
+| Pita s hummusem | [BBC Good Food](https://www.bbcgoodfood.com/recipes/minted-hummus-pockets) |
+| Toust se šunkou a sýrem | [Rohlík Chef](https://www.rohlik.cz/chef/993-zapecene-tousty-se-sunkou-a-syrem) |
+| Kuskus s balkánským sýrem | [Rohlík Chef](https://www.rohlik.cz/chef/953-kuskus), [Apetit](https://www.apetitonline.cz/recept/salat-z-kuskusu-s-fetou-cuketami) |
+| Kuskus s cizrnou z konvice | [Rohlík Chef](https://www.rohlik.cz/chef/799-kuskus-s-cizrnou-a-rajcaty) |
+| Vylepšené instantní nudle | [Apetit](https://www.apetitonline.cz/recept/salat-z-instantnich-nudli), [BBC Good Food](https://www.bbcgoodfood.com/recipes/egg-drop-chicken-noodle-soup) Přesný protějšek není, zdroje jsou pro nudle s méně kořením a pro vejce ve vývaru. |
+| Vejce v rajčatech | [Rohlík Chef](https://www.rohlik.cz/chef/15774-shakshuka), [BBC Good Food](https://www.bbcgoodfood.com/recipes/shakshuka) |
+| Zapečený květák se sýrem | [BBC Good Food](https://www.bbcgoodfood.com/recipes/cauliflower-potato-bake) |
+| Losos s bramborem z jednoho plechu | [Skrblík](https://www.skrblik.cz/navod/jak-upect-lososa), [Rohlík Chef](https://www.rohlik.cz/chef/18755-losos-se-zeleninou-z-jednoho-plechu) |
+| Tofu se zeleninou a rýží | [Rohlík Chef](https://www.rohlik.cz/chef/24858-tofu-se-zeleninou-z-jedne-panve) |
+| Fazolový salát bez vaření | [BBC Good Food](https://www.bbcgoodfood.com/recipes/easy-italian-bean-salad) |
+| Pohanka se žampiony | [Rohlík Chef](https://www.rohlik.cz/chef/24517-pohanka-se-zampiony-a-vejcem) |
+| Dýňový krém | [Apetit](https://www.apetitonline.cz/recept/dynova-polevka-s-kokosovym-mlekem) |
+| Brambora z mikrovlnky | [BBC Good Food](https://www.bbcgoodfood.com/recipes/microwave-jacket-potatoes-with-swedish-prawn-salad) |
+| Tvaroh s ovocem | [Rohlík Chef](https://www.rohlik.cz/chef/21804-tvarohovy-krem-s-ovocem) Zdroj má navíc šlehačku. |
+| Jablko s arašídovým máslem | bez zdroje, jen se krájí |
+
+**Nový recept** patří do sady jen se zdrojem v téhle tabulce. Že postup zmíní každou surovinu, hlídá test.
 
 ## Základní zásoby („mám vždycky“)
 Sůl, pepř, olej, cukr, mouka nebo koření se nesledují v lednici, ale recepty je potřebují.

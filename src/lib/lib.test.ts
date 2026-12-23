@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { addDays, dayOf, formatDay, formatDiaryDay, mondayOf, startOf } from "@/lib/days";
 import { readCode } from "@/lib/ean";
-import { FOODS, foodById, guessFood, resolve, searchFoods, type Item } from "@/lib/foods";
+import { FOODS, foodById, guessFood, normalize, resolve, searchFoods, type Food, type Item } from "@/lib/foods";
 import { daysLeft, formatAmount, freshness, packsOf, take, tilesOf, urgency, usable, wasted } from "@/lib/fridge";
 import { linesOf } from "@/lib/lines";
 import { foodRef, productRef, type Change, type Eat, type Health, type Kinds, type Move, type Price, type Product, type Stock } from "@/lib/model";
@@ -65,7 +65,7 @@ describe("potraviny", () => {
   it.each([
     ["Kostelecká šunka nejvyšší jakosti", "sunka"], ["Mléko polotučné 1,5 %", "mleko"], ["Jihočeský eidam 30%", "eidam"],
     ["Ovesné vločky jemné", "vlocky"], ["Hořká čokoláda 70 %", "cokolada-horka"], ["Coca-Cola", "cola"], ["Rajčata krájená", "rajcata-konzerva"],
-    ["Pilsner Urquell pivo", "pivo"], ["Špagety č. 5", "testoviny"], ["Xyz", undefined],
+    ["Pilsner Urquell pivo", "pivo"], ["Špagety č. 5", "testoviny"], ["Tuňák s chilli", "tunak"], ["Chilli mleté", "chilli"], ["Xyz", undefined],
   ])("%s → %s", (name, id) => expect(guessFood(name)?.id).toBe(id));
 
   it("hledá bez diakritiky a podle synonym", () => {
@@ -365,6 +365,20 @@ describe("recepty", () => {
     }
   });
 
+  it("postup řekne, co s každou surovinou", () => {
+    for (const [id, r] of Object.entries(RECIPE_BOOK)) {
+      const steps = normalize(r.steps.join(" "));
+      const said = (food: string) => {
+        if (food === "sul") return /osol|soli/.test(steps);
+        if (food === "pepr") return /pepr/.test(steps);
+        const { name, syn, dept } = foodById(food) as Food;
+        const words = [name, syn].flatMap((x) => normalize(x).split(" "));
+        return words.some((x) => ` ${steps}`.includes(` ${x.slice(0, 3)}`)) || /vsechno dej/.test(steps) || (dept === "Ovoce a zelenina" && /ovoce|zeleninu/.test(steps));
+      };
+      expect(r.ingredients.map((i) => i.food).filter((x) => !said(x)), id).toEqual([]);
+    }
+  });
+
   const omelette = RECIPE_BOOK.omeleta;
 
   it("gouda nahradí eidam, cizí zásoba ne, nepovinná surovina nevadí", () => {
@@ -394,7 +408,7 @@ describe("recepty", () => {
   it("uvařením ubude surovina a zbytek je jídlo po porcích se stejnými živinami", () => {
     const soup = RECIPE_BOOK["cockova-polevka"];
     const m = matchRecipe("c", soup, pantry({ a: s("cocka", 500), b: s("mrkev", 100) }));
-    const done = cook(m, m.needs.map((x) => x.g), 4, 1, { owner: null }, "u", at(0));
+    const done = cook(m, m.needs.map((x) => (x.optional ? 0 : x.g)), 4, 1, { owner: null }, "u", at(0));
     const get = <K extends keyof Kinds>(kind: K) => done.changes.filter((c: Change) => c.kind === kind).map((c) => c.data as Kinds[K]);
     expect(get("move").map((x) => [x.stock, x.g])).toEqual([["a", -250], ["b", -100]]);
     const products = { [done.dish ?? ""]: get("product")[0] };

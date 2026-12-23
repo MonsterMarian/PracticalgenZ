@@ -153,6 +153,10 @@ susenky|174950|Sušenky|sušenky máslové bebe|Trvanlivé|S|4||150|14||gluten,m
 chipsy|169677|Brambůrky|chipsy čipsy bohemia|Trvanlivé|S|4||120|4|||
 popcorn|170246|Popcorn|kukuřice na popcorn|Trvanlivé|S|1||300|14|w||
 instantni-nudle|171177|Instantní nudle|čínská polévka vifon ramen|Trvanlivé|S|4|60|200|1||gluten|
+majoranka|170928|Majoránka|majoránka sušená drhnutá|Trvanlivé|S|1||700|300|b||
+kmin-rimsky|170923|Římský kmín|římský kmín mletý|Trvanlivé|S|1||700|300|b||
+chilli|170932|Chilli mleté|chilli koření pálivé kajenský pepř|Trvanlivé|S|1||700|300|b||
+kari|170924|Kari koření|kari směs curry|Trvanlivé|S|1||700|300|b||
 voda|173647|Voda|voda kohoutková pramenitá|Nápoje|S|1||365|5|d||
 cola|174852|Cola|kola kofola coca pepsi limonáda|Nápoje|S|4||180|4|d||
 energy|173210|Energetický nápoj|energy drink red bull monster semtex|Nápoje|S|4|250|365|1|d,e||

@@ -283,7 +283,7 @@ function RecipeForm({ onClose }: { onClose: () => void }) {
   const [parts, setParts] = useState<{ food: string; g: number | undefined }[]>([]);
   const [steps, setSteps] = useState("");
   const [picker, setPicker] = useState(false);
-  const ready = name.trim() && parts.length && parts.every((p) => p.g);
+  const ready = name.trim() && parts.length && parts.every((p) => p.g) && steps.trim();
   const save = () => {
     commit([change("recipe", newKey(), {
       name: name.trim(), servings, minutes: minutes ?? 0, type, equipment,
