@@ -73,7 +73,7 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
         <Row title="Odhlásit se" onClick={() => void signOutHere()} />
         <Row title="Smazat moje data" danger onClick={() => setPanel("delete")} />
       </ul>
-      {APP_VERSION ? <p className="text-center text-[0.9375rem] text-muted">Verze {APP_VERSION}</p> : null}
+      {APP_VERSION ? <p className="text-center text-[0.9375rem] text-muted">Verze {APP_VERSION}, aktualizuje se sama</p> : null}
 
       {panel === "home" ? <Sheet title="Domácnost" onClose={close}><Household /></Sheet> : null}
       {panel === "body" ? <Sheet title="Tělo a cíl" onClose={close}><Body /></Sheet> : null}

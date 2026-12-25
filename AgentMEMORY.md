@@ -1,6 +1,6 @@
 # AgentMEMORY — practic GenZ
 
-Aktualizováno: 2026-12-25 18:20
+Aktualizováno: 2026-12-25 18:26
 
 ## Cíl repa
 Android appka pro „broke“ studenty a lidi na začátku kariéry. Tři funkce:
@@ -11,7 +11,7 @@ Společná smyčka: sken → lednice → sním celé/část (např. 0,5) → pos
 
 ## Stav a jak spustit
 MVP je naprogramované podle `docs/navrh/` (Next.js statický export + Capacitor). Příkazy a mapa kódu jsou v `README.md`.
-Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`). **Repozitář zůstává soukromý, rozhodl uživatel 2026-12-17.**
+Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`). **Repozitář je veřejný od 2026-12-25 [U]** (dřív soukromý), aby telefon stahoval živé aktualizace bez přihlášení jako ostatní appky. Před zveřejněním prošla historie kontrolou na tajemství; nic tajného ani `zdroje/soubory/` do repa nesmí.
 **Hlavní dokument: `docs/navrh/`** (README = přehled + MVP + fáze). Seznam konkurence: `docs/podobne-aplikace.md`.
 
 **Schéma `genz_` je nasazené ve sdílené databázi od 2026-12-16.** Přihlášená synchronizace z appky proti ostré databázi ještě vyzkoušená není, jen proti místní kopii. Vzhled má tři verze v jedné appce, přepínají se v nastavení: Klasika (výchozí, jako ostatní appky uživatele), Samolepky, Regál (8,3/10). Popis a postup smazání verze: `docs/navrh/12-vzhled.md`. Uživatel ještě nevybral.
@@ -19,7 +19,7 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`). **Repozit�
 ## Hotovo
 - Účet, skener (kód, vybalit nákup, bez kódu), lednice, jídelníček se zásobami v těle, recepty (30 vlastních + vlastní domácnosti), nákup, ceny, kvalita, domácnost, profil, export a smazání dat.
 - Nový uživatel: úvod vede rovnou do skeneru „Mám doma“, přehled začíná otázkou „Máš dost?“ (12 živin), recepty jsou až na konci, jídlo jde zapsat jednou větou (hlas nebo text) a ubere se z lednice. Fotky výrobků zůstávají v telefonu. Ve všech třech vzhledech.
-- Živé aktualizace z GitHubu (`live-update.ts`, vydání `npm run ota:bundle`). Celý koloběh ověřený v telefonu s místní náhradou GitHubu. **Repozitář je soukromý, takže telefon nic nestáhne (404)** a nová verze jde do telefonu přes APK kabelem.
+- Živé aktualizace z GitHubu (`live-update.ts`, vydání `npm run ota:bundle` + push na `main`). Od zveřejnění repa fungují i v telefonu bez kabelu. APK v telefonu (2026.12.17.2025) obsahuje všechny nativní změny z `android/`, nové APK zatím netřeba.
 - **Recepty mají zdroje** (tabulka v `docs/navrh/08-recepty.md`: Apetit, Rohlík Chef, BBC Good Food, Skrblík). Nový recept jen se zdrojem, vlastními slovy; test hlídá, že postup zmíní každou surovinu. Vlastní recept nejde uložit bez postupu.
 - Ověřeno: 110 testů (schéma včetně RLS na PGlite), průchod celou appkou v prohlížeči proti místní kopii databáze se dvěma účty, APK se sestaví.
 - Ověřeno na telefonu (Redmi 12, Android 15, HyperOS): všechny tři vzhledy, klávesnice, tlačítko Zpět, plynulost, dotaz na kameru.
@@ -50,6 +50,7 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`). **Repozit�
 - Přidání potraviny: řádek do `scripts/foods.mjs` + kresba do `scripts/food-art.mjs`. Dnešní `foods.mjs` ale přeháže pořadí živin a u 6 potravin změní vitamín A v posledním místě, proto se do `foods.json` vložily jen nové řádky. `food-regal` se už negeneruje: kresba je kopie z `public/food` bez bílého okraje a s `viewBox="0 0 100 100"`. USDA CSV je v `practic GenZ/zdroje/soubory/`.
 
 ## Log
+- 2026-12-25 18:26 — „ať jdou další verze přes GitHub automaticky jako u ostatních“ → uživatel zvolil zveřejnit repo (API PATCH private=false), text „aktualizuje se sama“ zpět v nastavení, balík 2026.12.25.17.25.
 - 2026-12-25 18:20 — „ukazuje datum spotřeby, i když jsem ho nevyfotil; ptá se na gramy; neptá se na počet“ → odhad data pryč (i staré skryté), gramy i z textu balení, otázka na počet kusů po skenu. Balík 2026.12.25.17.19 vydaný, telefon nepřipojený, v telefonu neověřeno.
 - 2026-12-23 23:28 — „Připojeno, instaluj“ → recepty 2026.12.23.21.37 jsou v telefonu a ověřené. APK v telefonu (2026.12.17.2025) je podepsané debug klíčem z jiného počítače (27e732e5…), odsud (601fcceb…) přes ni nejde instalovat, odinstalace = ztráta místních dat. Cesta bez instalace: rozbalený balík z `ota/` přes `adb push` + `run-as cz.practicalgenz.app tar xf` do `files/bundles/<verze>`, přes DevTools nastavit `practicgenz:ota:pending` a znovu načíst stránku.
 - 2026-12-23 22:41 — „oprav recepty“ → 25 z 30 receptů přepsaných podle zdrojů, doplněné chilli, římský kmín, majoránka a kari, povinný postup u vlastního receptu, balík vydaný.

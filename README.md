@@ -14,7 +14,7 @@ Před prvním sestavením APK v čerstvém klonu založ `android/local.propertie
 
 ## Živé aktualizace
 
-Appka si nový web stahuje sama z větve `main` na GitHubu a nasadí ho při dalším startu nebo po minutě mimo appku. Vydání: `npm run ota:bundle`, commit a push na `main`. Telefon stahuje bez přihlášení, takže to funguje jen s veřejným repozitářem. **Tenhle je soukromý, nová verze se proto do telefonu dostává přes APK kabelem.**
+Appka si nový web stahuje sama z větve `main` na GitHubu a nasadí ho při dalším startu nebo po minutě mimo appku. Vydání: `npm run ota:bundle`, commit a push na `main`. Telefon stahuje bez přihlášení, proto je repozitář veřejný (od 2026-12-25) a nesmí do něj nic tajného.
 
 - Když nová verze do deseti vteřin nenaběhne, vrátí se web z APK a vadný balík se už nestáhne.
 - Nové APK je potřeba jen při změně v `android/` nebo nativního pluginu.
