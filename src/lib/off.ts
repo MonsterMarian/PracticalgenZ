@@ -3,7 +3,7 @@ import { ALLERGENS, type Allergen, type Nutrient, type Nutrients, type Product }
 
 /** Open Food Facts, licence ODbL: uvedení zdroje je v Profilu. */
 const API = "https://world.openfoodfacts.org/api/v2/product";
-// `quantity` appka nečte, ale když se o něj neřekne, server vedle `nutriments` zamlčí i `product_quantity`.
+// Když se o `quantity` neřekne, server vedle `nutriments` zamlčí i `product_quantity`. A když chybí číslo, vezme se gramáž z textu.
 const FIELDS = [
   "product_name", "product_name_cs", "brands", "quantity", "product_quantity", "nutriments", "additives_tags", "allergens_tags",
   "nova_group", "ingredients_text", "ingredients_text_cs", "categories_tags", "image_front_url",
@@ -44,6 +44,14 @@ const text = (x: unknown) => (typeof x === "string" && x.trim() ? x.trim() : und
 const number = (x: unknown) => (x !== undefined && x !== null && x !== "" && Number.isFinite(Number(x)) ? Number(x) : undefined);
 const list = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : []);
 
+const UNIT_G: Record<string, number> = { kg: 1000, g: 1, l: 1000, dl: 100, cl: 10, ml: 1 };
+
+/** Text z obalu na gramy nebo mililitry: „500 g“, „0,5 l“, „6 x 330 ml“. */
+export function quantityG(quantity: string | undefined): number | undefined {
+  const m = quantity?.replace(/,/g, ".").match(/(?:(\d+)\s*[x×*]\s*)?(\d+(?:\.\d+)?)\s*(kg|g|ml|cl|dl|l)\b/i);
+  return m ? Number(m[1] ?? 1) * Number(m[2]) * UNIT_G[m[3].toLowerCase()] : undefined;
+}
+
 /** Databázi píšou dobrovolníci, takže se z ní bere jen to, co má správný tvar a dává smysl. Když znají jen fotku, je jméno prázdné. */
 export function parseProduct(p: Json): Product | undefined {
   const brand = text(p.brands)?.split(",").at(-1)?.trim();
@@ -62,7 +70,7 @@ export function parseProduct(p: Json): Product | undefined {
   const fruitVeg = number(raw["fruits-vegetables-legumes-estimate-from-ingredients_100g"]);
   const nova = number(p.nova_group);
   const alcohol = number(raw.alcohol_100g);
-  const g = number(p.product_quantity);
+  const g = number(p.product_quantity) ?? quantityG(text(p.quantity));
   const categories = list(p.categories_tags);
   return {
     name: name.charAt(0).toUpperCase() + name.slice(1),

@@ -10,7 +10,6 @@ import { notify } from "@/lib/toast";
 import { formatDay, today } from "@/lib/days";
 import { thud } from "@/lib/feel";
 import { pricesOf } from "@/lib/foods";
-import { defaultExpiry } from "@/lib/fridge";
 import { change, newKey, PLACES, type Change, type Place, type Ref, type Shop } from "@/lib/model";
 import { scale } from "@/lib/nutrition";
 import { czk, portionOf, suspicious } from "@/lib/prices";
@@ -53,7 +52,7 @@ export function AddFlow({ itemRef, grams, start, onClose, onEatExisting }: {
   const [at, setAt] = useState<string>();
   const [place, setPlace] = useState<Place>(item?.place ?? "lednice");
   const [mine, setMine] = useState(app.shared && app.house.own === "mine");
-  const [expires, setExpires] = useState(item ? (defaultExpiry(item, place) ?? "") : "");
+  const [expires, setExpires] = useState("");
   const [shop, setShop] = useState(app.settings.shop);
   const [price, setPrice] = useState(() => (item && pack ? knownPrice(app, item, pack, app.settings.shop) : undefined));
   const [picker, setPicker] = useState(false);
@@ -137,13 +136,10 @@ export function AddFlow({ itemRef, grams, start, onClose, onEatExisting }: {
           <Section title="Místo, spotřeba a cena" note={summary}>
             <Segments
               label="Kam" options={PLACE_OPTIONS} value={place}
-              onChange={(p) => {
-                setPlace(p);
-                setExpires(defaultExpiry(item, p) ?? "");
-              }}
+              onChange={setPlace}
             />
             {app.shared ? <Choice label="Čí to je" options={[["shared", "Společné"], ["mine", "Moje"]]} value={mine ? "mine" : "shared"} onChange={(v) => setMine(v === "mine")} /> : null}
-            <Field label="Spotřebovat do" hint="Je to jen odhad, přepiš ho podle obalu.">
+            <Field label="Spotřebovat do" hint="Opiš z obalu. Bez data žádné neukážu.">
               <input type="date" className="field" value={expires} onChange={(e) => setExpires(e.target.value)} />
             </Field>
             <div className="flex gap-3">
@@ -218,7 +214,7 @@ export function Checkout({ bought, onClose, onSaved }: { bought: Bought[]; onClo
       if (!item || isText(l) || !l.g) return [];
       const g = l.g;
       return [
-        ...Array.from({ length: l.count }, () => stockChange(app, item, g, l.place, l.mine, l.price, defaultExpiry(item, l.place))),
+        ...Array.from({ length: l.count }, () => stockChange(app, item, g, l.place, l.mine, l.price)),
         ...(l.price && shop ? [priceChange(app, l.ref, shop, l.price, g)] : []),
       ];
     });

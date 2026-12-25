@@ -8,7 +8,7 @@ import { AddFlow, Checkout } from "@/looks/klasik/add-flow";
 import { Tile } from "@/looks/klasik/food";
 import { TakeSheet } from "@/looks/klasik/fridge-screen";
 import { amountOf, FoodGrid, ItemHeader, ItemPicker, PictureGrid, ProductForm, SearchBox } from "@/looks/klasik/item-parts";
-import { AmountPicker, Button, Field, IconButton, NumberField, Segments, Sheet, Toast } from "@/looks/klasik/ui";
+import { AmountPicker, Button, Field, IconButton, NumberField, Segments, Sheet, Stepper, Toast } from "@/looks/klasik/ui";
 import { START } from "@/lib/foods";
 import { tilesOf, type Pack } from "@/lib/fridge";
 import { foodRef, PLACES, type Ref } from "@/lib/model";
@@ -55,6 +55,7 @@ export function ScanScreen({ first, onClose }: { first?: boolean; onClose: () =>
         <div className={`relative z-1 pb-[calc(1rem+var(--safe-bottom))] ${camera ? "bg-black/70" : ""}`}>
           <div className="mx-auto flex max-w-[42rem] flex-col gap-3 px-4 pt-3">
             <p role="status" className="min-h-6 text-center font-medium">{scan.status}</p>
+            {scan.count ? <div className="card px-3 py-1"><Stepper label="Kolik je kusů?" value={scan.count} onChange={scan.setCount} /></div> : null}
             {mode === "unpack" && bag.length ? (
               <ul className={LIST}>
                 {bag.map((b) => {

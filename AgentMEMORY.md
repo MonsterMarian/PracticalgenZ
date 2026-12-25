@@ -1,6 +1,6 @@
 # AgentMEMORY — practic GenZ
 
-Aktualizováno: 2026-12-23 22:41
+Aktualizováno: 2026-12-25 18:20
 
 ## Cíl repa
 Android appka pro „broke“ studenty a lidi na začátku kariéry. Tři funkce:
@@ -31,7 +31,10 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`). **Repozit�
 3. Vynecháno z návrhu: push a lokální notifikace (plugin lokálních už v APK je, upozornění na spotřebu tak může přijít živou aktualizací), QR pozvánka, účtenky a fotky jídel přes AI, Health Connect, Realtime (místo něj dotaz po 10 s na otevřeném seznamu).
 ## Rozhodnutí a poznámky
 - **Hlas je rozpoznávač telefonu + pravidla, ne jazykový model.** Uživatel řekl „AI“, ale platí i „provoz zdarma“ a „AI službu řeší uživatel později“. Skutečný model by potřeboval jeho klíč a funkci na serveru; vstup i výstup `understand()` v `spoken.ts` by zůstal stejný.
-- Open Food Facts: `product_quantity` přijde jen tehdy, když se spolu s `nutriments` žádá i `quantity`. Server s fotkami bývá pomalý (6–60 s).
+- **Datum spotřeby appka neodhaduje [U 2026-12-25]:** ukazuje jen datum zadané z obalu, zkrácení po otevření a uvařené jídlo. Staré odhady v datech zůstaly, `packsOf` je skrývá (shoda s `defaultExpiry` ke dni přidání). `defaultExpiry` dál slouží uvařeným jídlům a přesunu do mrazáku.
+- Po skenu výrobku (Mám doma, Nákup) se skener ptá „Kolik je kusů?“ (stepper pod stavovým řádkem, `count`/`setCount` v `use-scan.ts`), doma přidá/ubere kopie záznamu `stock`. Ověřeno v prohlížeči ve všech třech vzhledech.
+- Dev server: konfigurace `practicalgenz` je v `Android/.claude/launch.json` (port 3005), test s falešnou session v `practicalgenz:auth`.
+- Open Food Facts: `product_quantity` přijde jen tehdy, když se spolu s `nutriments` žádá i `quantity`. Server s fotkami bývá pomalý (6–60 s). Když `product_quantity` chybí, gramy se čtou z textu `quantity` („6 x 0,5 l“, `quantityG`). Uložený výrobek bez gramů se při dalším skenu znovu dohledá.
 - Osobní projekt, programují AI agenti (Claude + jiná AI). Jen **Android**, jen **CZ**. Provoz zdarma (AI službu řeší uživatel později).
 - Uživatel chce plán **detailní** — postupy krok za krokem, okrajové případy, jak se data mění v čase. Povrchní seznam funkcí nestačí.
 - **DB + přihlášení [U]:** sdílený Supabase projekt s MicroWins (MW) a BetterNotes (BN): `mgxbvayypbrrbdzurgcj`. MW = `C:\Users\mvystavel\Grav-Projekty\Android\MicroWins`, BN = `...\Android\BetterNotes`. E-mail + heslo, Confirm email vypnuté, žádný Google login. Vzory: `MicroWins/DATABAZE.md`, `src/lib/account.ts`, `src/lib/sync*.ts`, `supabase/schema.sql`.
@@ -47,6 +50,8 @@ Repo: https://github.com/MonsterMarian/PracticalgenZ (větev `main`). **Repozit�
 - Přidání potraviny: řádek do `scripts/foods.mjs` + kresba do `scripts/food-art.mjs`. Dnešní `foods.mjs` ale přeháže pořadí živin a u 6 potravin změní vitamín A v posledním místě, proto se do `foods.json` vložily jen nové řádky. `food-regal` se už negeneruje: kresba je kopie z `public/food` bez bílého okraje a s `viewBox="0 0 100 100"`. USDA CSV je v `practic GenZ/zdroje/soubory/`.
 
 ## Log
+- 2026-12-25 18:20 — „ukazuje datum spotřeby, i když jsem ho nevyfotil; ptá se na gramy; neptá se na počet“ → odhad data pryč (i staré skryté), gramy i z textu balení, otázka na počet kusů po skenu. Balík 2026.12.25.17.19 vydaný, telefon nepřipojený, v telefonu neověřeno.
+- 2026-12-23 23:28 — „Připojeno, instaluj“ → recepty 2026.12.23.21.37 jsou v telefonu a ověřené. APK v telefonu (2026.12.17.2025) je podepsané debug klíčem z jiného počítače (27e732e5…), odsud (601fcceb…) přes ni nejde instalovat, odinstalace = ztráta místních dat. Cesta bez instalace: rozbalený balík z `ota/` přes `adb push` + `run-as cz.practicalgenz.app tar xf` do `files/bundles/<verze>`, přes DevTools nastavit `practicgenz:ota:pending` a znovu načíst stránku.
 - 2026-12-23 22:41 — „oprav recepty“ → 25 z 30 receptů přepsaných podle zdrojů, doplněné chilli, římský kmín, majoránka a kari, povinný postup u vlastního receptu, balík vydaný.
 - 2026-12-17 20:45 — „lokni ji na výšku jako ostatní, všechno na GitHub, nechat soukromý“ → `screenOrientation="portrait"` v manifestu, z nastavení pryč „aktualizuje se sama“.
 - 2026-12-17 20:25 — „ať se to vždycky stahuje z GitHubu, i u ostatních Android appek“ → živé aktualizace tady, opravy v MicroWins, S/_ave, BetterNotes, mpL a VibeCode. Auto_gamer nemá repozitář na GitHubu, není odkud stahovat. `main` posunutý na `vzhledy`.

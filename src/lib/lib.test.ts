@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { addDays, dayOf, formatDay, formatDiaryDay, mondayOf, startOf } from "@/lib/days";
 import { readCode } from "@/lib/ean";
 import { FOODS, foodById, guessFood, normalize, resolve, searchFoods, type Food, type Item } from "@/lib/foods";
-import { daysLeft, formatAmount, freshness, packsOf, take, tilesOf, urgency, usable, wasted } from "@/lib/fridge";
+import { daysLeft, defaultExpiry, formatAmount, freshness, packsOf, take, tilesOf, urgency, usable, wasted } from "@/lib/fridge";
 import { linesOf } from "@/lib/lines";
 import { foodRef, productRef, type Change, type Eat, type Health, type Kinds, type Move, type Price, type Product, type Stock } from "@/lib/model";
 import { bodyModel, eatRecord, enoughOf, fromHome, lossBlocked, STOCK_NUTRIENTS, targetsFor, weekBudget, weekWatch, type Diary } from "@/lib/nutrition";
-import { labelProblem, parseProduct } from "@/lib/off";
+import { labelProblem, parseProduct, quantityG } from "@/lib/off";
 import { bag, bodyOf, floor, pan, poseOf, settle, step } from "@/lib/pile";
 import { portionOf, quote, suspicious } from "@/lib/prices";
 import { forYou, quality } from "@/lib/quality";
@@ -85,6 +85,8 @@ describe("Open Food Facts", () => {
     expect(p).toMatchObject({ food: "parky", g: 240, additives: ["e250"], allergens: ["mustard"], img: undefined });
     expect(parseProduct({ product_name: "X", nutriments: { "energy-kcal_100g": 1500 } })?.n).toBeUndefined();
     expect(parseProduct({ product_name: "X" })?.additives).toBeUndefined();
+    expect(parseProduct({ product_name: "Pivo", quantity: "6 x 0,5 l" })?.g).toBe(3000);
+    expect([quantityG("500g"), quantityG("1,5 L"), quantityG("Balení 2 kg"), quantityG("4 ks"), quantityG(undefined)]).toEqual([500, 1500, 2000, undefined, undefined]);
     expect(parseProduct({})).toBeUndefined();
     expect(parseProduct({ image_front_url: "https://zly.example/x.jpg" })).toBeUndefined();
     expect(labelProblem({ kcal: 1088, fat: 22, carbs: 2, protein: 13 })).toMatch(/kJ|kcal/);
@@ -130,6 +132,13 @@ describe("lednice", () => {
     const packs = packsOf(stock, { 1: move("a", -10) }, {});
     expect(packs.find((p) => p.key === "a")?.expires).toBe("2026-12-19");
     expect(tilesOf(packs)).toHaveLength(2);
+  });
+
+  it("datum, které si appka dřív sama odhadla, neukazuje", () => {
+    const item = resolve(foodRef("sunka"), {})!;
+    const guess = defaultExpiry(item, "lednice", Date.parse(at(1)))!;
+    const packs = packsOf({ g: { ...stock.c, owner: null, expires: guess }, o: { ...stock.c, owner: null, expires: "2027-01-02" } }, {}, {});
+    expect(packs.map((p) => [p.key, p.expires])).toEqual([["o", "2027-01-02"], ["g", undefined]]);
   });
 
   it("vyhozené počítá za zaplacenou cenu", () => {

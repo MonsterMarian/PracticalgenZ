@@ -44,7 +44,9 @@ export function packsOf(
       // V mrazáku otevření nic nezkracuje.
       const afterOpening = openedAt && item.open !== undefined && s.place !== "mrazak"
         ? addDays(today(Date.parse(openedAt)), item.open) : undefined;
-      const expires = [s.expires, afterOpening].filter((d): d is string => Boolean(d)).sort()[0];
+      // Starší verze datum spotřeby samy odhadovaly. Takový odhad se neukazuje, jen datum z obalu (a uvařené jídlo).
+      const guessed = !item.product?.dish && s.expires === defaultExpiry(item, s.place, Date.parse(s.at));
+      const expires = [guessed ? undefined : s.expires, afterOpening].filter((d): d is string => Boolean(d)).sort()[0];
       return [{ key, stock: s, item, left, opened: openedAt, expires }];
     })
     .sort((a, b) => (a.expires ?? LAST).localeCompare(b.expires ?? LAST) || a.stock.at.localeCompare(b.stock.at));

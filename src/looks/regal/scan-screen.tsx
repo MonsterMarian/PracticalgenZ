@@ -8,7 +8,7 @@ import { AddFlow, Checkout } from "@/looks/regal/add-flow";
 import { TakeSheet } from "@/looks/regal/fridge-screen";
 import { amountOf, FoodGrid, ItemHeader, ItemPicker, PictureGrid, ProductForm, SearchBox } from "@/looks/regal/item-parts";
 import { Picture } from "@/looks/regal/shelf";
-import { AmountPicker, Button, Field, IconButton, NumberField, Segments, Sheet, Toast } from "@/looks/regal/ui";
+import { AmountPicker, Button, Field, IconButton, NumberField, Segments, Sheet, Stepper, Toast } from "@/looks/regal/ui";
 import { searchFoods, START } from "@/lib/foods";
 import { tilesOf, type Pack } from "@/lib/fridge";
 import { foodRef, productRef, type Ref } from "@/lib/model";
@@ -48,6 +48,7 @@ export function ScanScreen({ first, onClose }: { first?: boolean; onClose: () =>
 
         <div className="relative z-1 flex flex-col gap-4 pb-[calc(1.25rem+var(--safe-bottom))]">
           <p role="status" className="min-h-6 px-5 text-center font-medium">{scan.status}</p>
+          {scan.count ? <div className="px-5"><Stepper label="Kolik je kusů?" value={scan.count} onChange={scan.setCount} /></div> : null}
           {mode === "unpack" ? (
             <Belt>
               {bag.map((b) => {

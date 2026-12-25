@@ -8,7 +8,7 @@ import { AddFlow, Checkout } from "@/looks/samolepky/add-flow";
 import { TakeSheet } from "@/looks/samolepky/fridge-screen";
 import { amountOf, bigSticker, FoodGrid, ItemPicker, ItemTitle, PictureGrid, ProductForm, SearchBox } from "@/looks/samolepky/item-parts";
 import { Bag } from "@/looks/samolepky/pile";
-import { AmountPicker, Button, Field, IconButton, NumberField, Segments, Sheet, Toast } from "@/looks/samolepky/ui";
+import { AmountPicker, Button, Field, IconButton, NumberField, Segments, Sheet, Stepper, Toast } from "@/looks/samolepky/ui";
 import { paint, type Color } from "@/lib/feel";
 import { START } from "@/lib/foods";
 import { tilesOf, type Pack } from "@/lib/fridge";
@@ -51,6 +51,7 @@ export function ScanScreen({ color, first, onClose }: { color: Color; first?: bo
 
         <div className="relative z-1 flex flex-col gap-4 pb-[calc(1.25rem+var(--safe-bottom))]">
           <p role="status" className="min-h-6 px-5 text-center text-lg font-semibold">{scan.status}</p>
+          {scan.count ? <div className="px-5"><Stepper label="Kolik je kusů?" value={scan.count} onChange={scan.setCount} /></div> : null}
           {mode === "code" ? null : (
             <div className="px-5 pt-14">
               <Bag

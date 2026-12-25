@@ -6,7 +6,7 @@ import { useApp } from "@/components/app-context";
 import { readCode } from "@/lib/ean";
 import { tick } from "@/lib/feel";
 import { resolve, USUAL_PACK } from "@/lib/foods";
-import { defaultExpiry, type Pack } from "@/lib/fridge";
+import type { Pack } from "@/lib/fridge";
 import { change, newKey, productRef, type Product, type Ref } from "@/lib/model";
 import { lookup } from "@/lib/off";
 import { hasCamera, startScanner } from "@/lib/scanner";
@@ -38,6 +38,8 @@ export function useScan() {
   /** Co se uložilo od otevření skeneru, nejnovější první. */
   const [added, setAdded] = useState<string[]>([]);
   const [denied, setDenied] = useState(false);
+  /** Poslední naskenovaný výrobek, aby šlo hned říct, kolik je kusů. Doma `keys` jsou jeho uložené kusy. */
+  const [last, setLast] = useState<{ ref: Ref; g?: number; keys: string[] }>();
   const camera = hasCamera() && !denied;
   const close = () => setStep(undefined);
 
@@ -47,10 +49,11 @@ export function useScan() {
     if (!item) return;
     const g = known ?? item.packG ?? (item.product ? undefined : USUAL_PACK.get(item.food?.id ?? ""));
     if (!g) return setStep({ kind: "weight", ref });
-    const stock = stockChange(app, item, g, item.place, app.shared && app.house.own === "mine", undefined, defaultExpiry(item, item.place));
+    const stock = stockChange(app, item, g, item.place, app.shared && app.house.own === "mine");
     commit([stock]);
     tick();
     setAdded((old) => [stock.key, ...old]);
+    setLast(item.product ? { ref, keys: [stock.key] } : undefined);
     setMessage(`${item.name}, uloženo.`);
   };
 
@@ -59,6 +62,7 @@ export function useScan() {
     if (step?.kind !== "pick" || mode === "unpack") close();
     if (mode === "home") return store(ref, g);
     tick();
+    setLast({ ref, g, keys: [] });
     setBag((old) => (old.some((b) => b.ref === ref && b.g === g)
       ? old.map((b) => (b.ref === ref && b.g === g ? { ...b, count: b.count + 1 } : b))
       : [{ ref, count: 1, g }, ...old]));
@@ -71,14 +75,21 @@ export function useScan() {
     if (code.kind === "notFood") return setMessage("Tohle není potravina.");
     if (code.kind === "invalid") return setMessage("Kód nesedí, zkus to ještě jednou.");
     if (code.kind === "weighed") return setStep({ kind: "pick", weighed: true });
-    if (app.state.product[code.ean]) return choose(productRef(code.ean));
+    const known = app.state.product[code.ean];
+    if (known?.g) return choose(productRef(code.ean));
     setBusy(true);
     try {
       const found = await lookup(code.ean);
+      // Dřív uložený výrobek bez gramáže: třeba ji databáze mezitím zná.
+      if (known) {
+        if (found?.g) commit([change("product", code.ean, { ...known, g: found.g })]);
+        return choose(productRef(code.ean));
+      }
       if (!found?.name) return setStep({ kind: "create", ean: code.ean, offline: false, draft: found ?? undefined });
       commit([change("product", code.ean, found)]);
       choose(productRef(code.ean));
     } catch {
+      if (known) return choose(productRef(code.ean));
       setStep({ kind: "create", ean: code.ean, offline: true });
     } finally {
       setBusy(false);
@@ -110,8 +121,28 @@ export function useScan() {
     setMessage("");
   };
 
+  const lastKeys = last?.keys.filter((k) => added.includes(k)) ?? [];
+  const count = !last ? 0 : mode === "home" ? lastKeys.length : (bag.find((b) => b.ref === last.ref && b.g === last.g)?.count ?? 0);
+  /** Kolik je kusů posledního výrobku: doma se kusy přidají nebo uberou, v nákupu se přepíše počet. */
+  const setCount = (n: number) => {
+    if (!last || n < 1) return;
+    if (mode === "unpack") return setBag((old) => old.map((b) => (b.ref === last.ref && b.g === last.g ? { ...b, count: n } : b)));
+    const first = getState()?.stock[lastKeys[0]];
+    if (!first) return;
+    const more = Array.from({ length: Math.max(0, n - lastKeys.length) }, () => change("stock", newKey(), { ...first, at: new Date().toISOString() }));
+    const gone = lastKeys.slice(n);
+    commit([...more, ...gone.map((k) => change("stock", k, null))]);
+    setAdded((old) => [...more.map((c) => c.key), ...old.filter((k) => !gone.includes(k))]);
+    setLast({ ...last, keys: [...lastKeys.slice(0, n), ...more.map((c) => c.key)] });
+  };
+
   return {
-    app, mode, setMode, step, setStep, close, busy, camera, denied, choose, find, bag, setBag,
+    app, mode, setMode: (m: ScanMode) => {
+      setMode(m);
+      setLast(undefined);
+    },
+    /** Kolik kusů má poslední výrobek, 0 = neptat se. */
+    count: count && last && mode !== "code" ? count : 0, setCount, step, setStep, close, busy, camera, denied, choose, find, bag, setBag,
     status: busy ? "Hledám výrobek…" : message || (camera ? (mode === "code" ? "Namiř na čárový kód." : "Skenuj jednu věc za druhou.") : ""),
     /** Uložená balení z téhle návštěvy skeneru. */
     added: added.flatMap((key): Pack[] => app.packs.filter((p) => p.key === key)),
